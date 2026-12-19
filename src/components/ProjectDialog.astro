@@ -1,0 +1,267 @@
+---
+/**
+ * A project as an overlay on the one-pager. Every project has its own URL
+ * (/<lang>/work/<slug>/): that route renders the one-pager with this dialog open, so links can
+ * be shared and work without JavaScript. With JavaScript, src/scripts/project-overlay.ts opens
+ * it as a modal dialog without a page load.
+ */
+import { render } from 'astro:content';
+import Button from './Button.astro';
+import Figure from './Figure.astro';
+import Gallery from './Gallery.astro';
+import { site } from '../config/site';
+import { localePath, otherLang, useTranslations, type Lang } from '../i18n/utils';
+import { slugOf, typeColor, type Project } from '../lib/projects';
+
+interface Props {
+	project: Project;
+	lang: Lang;
+	next?: Project;
+	/** rendered open: on the route of this project */
+	open?: boolean;
+	/** the project exists in the other language */
+	hasTranslation: boolean;
+}
+
+const { project, lang, next, open = false, hasTranslation } = Astro.props;
+const t = useTranslations(lang);
+const slug = slugOf(project);
+const { title, summary, type, organization, role, period, team, cover, links } = project.data;
+const { Content } = await render(project);
+const facts = [
+	{ label: t('case.role'), value: role },
+	{ label: t('case.organization'), value: organization },
+	{ label: t('case.period'), value: period },
+	{ label: t('case.team'), value: team },
+].filter((fact) => fact.value);
+const id = `project-${slug}`;
+---
+
+<dialog
+	class="project-dialog"
+	id={id}
+	aria-labelledby={`${id}-title`}
+	open={open}
+	data-slug={slug}
+	data-href={localePath(lang, `work/${slug}/`)}
+	data-alternate={localePath(otherLang(lang), hasTranslation ? `work/${slug}/` : '')}
+	data-title={`${title} · ${site.name}`}
+>
+	<div class="project-dialog__sheet" data-material="filled-1">
+		<div class="project-dialog__bar" data-size="xl">
+			<Button href={localePath(lang)} class="project-dialog__close" material="filled-2" icon="close" label={t('case.close')} data-close />
+		</div>
+
+		<article class="project-dialog__content">
+			<header class="project-dialog__header">
+				<p class="project-dialog__type">
+					<span class="project-dialog__mark" data-material="vibrant" data-color={typeColor[type]} aria-hidden="true"></span>
+					{t(`work.type.${type}` as const)}
+				</p>
+				<h2 class="h3 project-dialog__title" id={`${id}-title`}>{title}</h2>
+				<p class="lead">{summary}</p>
+				<dl class="project-dialog__facts">
+					{
+						facts.map((fact) => (
+							<div>
+								<dt data-emphasis="low">{fact.label}</dt>
+								<dd>{fact.value}</dd>
+							</div>
+						))
+					}
+				</dl>
+				{
+					links.length > 0 && (
+						<ul class="project-dialog__links" role="list" data-size="lg" aria-label={t('case.links')}>
+							{links.map((link) => (
+								<li>
+									<Button href={link.url} material="filled-2" external externalLabel={t('external')} iconEnd="external">
+										{link.label}
+									</Button>
+								</li>
+							))}
+						</ul>
+					)
+				}
+			</header>
+
+			<Figure src={cover.src} alt={cover.alt} ratio="16/9" wide eager={open} />
+
+			<div class="prose">
+				<Content components={{ Figure, Gallery }} />
+			</div>
+		</article>
+
+		{
+			next && (
+				<a class="project-dialog__next" href={localePath(lang, `work/${slugOf(next)}/`)} data-project={slugOf(next)}>
+					<span data-emphasis="low">{t('case.next')}</span>
+					<span class="h4">{next.data.title}</span>
+				</a>
+			)
+		}
+	</div>
+</dialog>
+
+<style>
+	/* the dialog covers the viewport and scrolls, the sheet inside is the visible panel */
+	.project-dialog {
+		position: fixed;
+		inset: 0;
+		z-index: 50;
+		inline-size: 100%;
+		block-size: 100%;
+		max-inline-size: none;
+		max-block-size: none;
+		margin: 0;
+		padding: var(--base-size-800) var(--base-size-400) 0;
+		border: 0;
+		background: transparent;
+		color: inherit;
+		overflow-y: auto;
+		overscroll-behavior: contain;
+	}
+
+	.project-dialog:not([open]) {
+		display: none;
+	}
+
+	/* without JavaScript the dialog is open but not modal: dim the page by itself */
+	.project-dialog[open]:not(:modal) {
+		background: rgb(0 0 0 / 0.4);
+	}
+
+	.project-dialog::backdrop {
+		background: rgb(0 0 0 / 0.4);
+		backdrop-filter: blur(6px);
+		transition: opacity 0.3s;
+	}
+
+	.project-dialog__sheet {
+		--page-padding: var(--base-size-600);
+		container-type: inline-size;
+		position: relative;
+		max-inline-size: 60rem;
+		min-block-size: 100%;
+		margin-inline: auto;
+		padding-block-end: var(--base-size-1600);
+		border-start-start-radius: var(--radius-500);
+		border-start-end-radius: var(--radius-500);
+		background: var(--background-enabled);
+		box-shadow: 0 0 2rem rgb(0 0 0 / 0.12);
+		transition:
+			translate 0.4s cubic-bezier(0.2, 0.8, 0.2, 1),
+			opacity 0.3s;
+	}
+
+	@starting-style {
+		.project-dialog[open] .project-dialog__sheet {
+			translate: 0 3rem;
+			opacity: 0;
+		}
+
+		.project-dialog[open]::backdrop {
+			opacity: 0;
+		}
+	}
+
+	.project-dialog__bar {
+		position: sticky;
+		inset-block-start: 0;
+		z-index: 1;
+		display: flex;
+		justify-content: flex-end;
+		padding: var(--base-size-400);
+		pointer-events: none;
+	}
+
+	.project-dialog__bar :global(.button) {
+		pointer-events: auto;
+	}
+
+	.project-dialog__content {
+		max-inline-size: calc(36rem + 2 * var(--page-padding));
+		margin-inline: auto;
+		padding-inline: var(--page-padding);
+	}
+
+	.project-dialog__type {
+		display: flex;
+		align-items: center;
+		gap: var(--base-size-150);
+		font-size: var(--font-size-small);
+		line-height: var(--line-height-small);
+	}
+
+	.project-dialog__mark {
+		inline-size: var(--base-size-200);
+		block-size: var(--base-size-200);
+		border-radius: var(--radius-full);
+		background: var(--background-enabled);
+	}
+
+	.project-dialog__title {
+		margin-block-end: var(--base-size-200);
+	}
+
+	.project-dialog__facts {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+		gap: var(--grouped-content-elements);
+		margin-block: var(--grouped-content-collections);
+		padding-block: var(--grouped-content-elements);
+		border-block: var(--border-width) solid var(--border-enabled-decorative);
+	}
+
+	.project-dialog__facts dt {
+		color: var(--text-enabled);
+		font-size: var(--font-size-small);
+		line-height: var(--line-height-small);
+	}
+
+	.project-dialog__facts dd {
+		margin: 0;
+	}
+
+	.project-dialog__links {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--same-content-elements);
+		padding: 0;
+		list-style: none;
+	}
+
+	.project-dialog__next {
+		display: grid;
+		gap: var(--base-size-100);
+		max-inline-size: calc(36rem);
+		margin: calc(2 * var(--grouped-content-collections)) auto 0;
+		padding: var(--base-size-600);
+		border: var(--border-width) solid var(--border-enabled-decorative);
+		border-radius: var(--radius-300);
+		text-decoration: none;
+	}
+
+	.project-dialog__next:hover {
+		border-color: var(--border-enabled);
+	}
+
+	.project-dialog__next span[data-emphasis] {
+		color: var(--text-enabled);
+		font-size: var(--font-size-small);
+	}
+
+	@media (width < 48em) {
+		.project-dialog {
+			padding: var(--base-size-400) 0 0;
+		}
+
+		.project-dialog__sheet {
+			--page-padding: var(--base-size-500);
+		}
+
+		.project-dialog__next {
+			margin-inline: var(--page-padding);
+		}
+	}
+</style>

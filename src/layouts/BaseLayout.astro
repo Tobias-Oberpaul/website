@@ -17,9 +17,11 @@ interface Props {
 	description?: string;
 	/** social preview image in public/ */
 	image?: string;
+	/** the one-pager (home and project routes) */
+	onePage?: boolean;
 }
 
-const { lang, route, alternateRoute = route, title, description, image = 'og-image.png' } = Astro.props;
+const { lang, route, alternateRoute = route, title, description, image = 'og-image.png', onePage = false } = Astro.props;
 const t = useTranslations(lang);
 const pageTitle = title ? `${title} · ${site.name}` : site.name;
 const pageDescription = description ?? t('meta.description');
@@ -62,11 +64,12 @@ const alternateHref = localePath(otherLang(lang), alternateRoute);
 	</head>
 	<body>
 		<a class="skip-link" href="#main">{t('skip')}</a>
-		<Header lang={lang} route={route} alternateHref={alternateHref} />
+		<Header lang={lang} alternateHref={alternateHref} onePage={onePage} />
 		<main id="main" tabindex="-1">
 			<slot />
 		</main>
 		<Footer lang={lang} />
+		<slot name="overlays" />
 		<script>
 			// remember the language when the visitor switches, the root page uses it
 			document.querySelectorAll<HTMLAnchorElement>('a[hreflang]').forEach((link) =>

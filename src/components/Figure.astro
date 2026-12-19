@@ -32,7 +32,14 @@ const { src, alt, caption, ratio = '16/9', wide = false, eager = false } = Astro
 				decoding="async"
 			/>
 		) : (
-			<div class="figure__media figure__placeholder" role="img" aria-label={alt} style={`aspect-ratio: ${ratio}`} data-material="filled-3">
+			<div
+				class="figure__media figure__placeholder"
+				role={alt ? 'img' : undefined}
+				aria-label={alt || undefined}
+				aria-hidden={alt ? undefined : 'true'}
+				style={`aspect-ratio: ${ratio}`}
+				data-material="filled-3"
+			>
 				<span aria-hidden="true">{ratio.replace('/', ' : ')}</span>
 			</div>
 		)
@@ -47,8 +54,9 @@ const { src, alt, caption, ratio = '16/9', wide = false, eager = false } = Astro
 		margin: var(--grouped-content-collections) 0;
 	}
 
+	/* wider than the text column: the page width or the width of the project sheet (container) */
 	.figure--wide {
-		inline-size: min(var(--page-width) - 2 * var(--page-padding), 100vw - 2 * var(--page-padding));
+		inline-size: min(var(--page-width) - 2 * var(--page-padding), 100cqi - 2 * var(--page-padding));
 		margin-inline: 50%;
 		translate: -50%;
 	}

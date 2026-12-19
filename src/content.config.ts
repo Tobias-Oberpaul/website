@@ -19,8 +19,6 @@ const projects = defineCollection({
 		period: z.string(),
 		team: z.string().optional(),
 		tags: z.array(z.string()).default([]),
-		/** shown on the home page */
-		featured: z.boolean().default(false),
 		/** sort order, ascending */
 		order: z.number(),
 		/** path in public/, without the base path. Without src a placeholder is shown */

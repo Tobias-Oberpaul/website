@@ -4,25 +4,26 @@ import { localePath, otherLang, useTranslations, type Lang } from '../i18n/utils
 
 interface Props {
 	lang: Lang;
-	/** route of this page without the language, for the active state */
-	route: string;
 	/** link to this page in the other language */
 	alternateHref: string;
+	/** true on the one-pager: the navigation jumps to sections, elsewhere it opens the one-pager */
+	onePage: boolean;
 }
 
-const { lang, route, alternateHref } = Astro.props;
+const { lang, alternateHref, onePage } = Astro.props;
 const t = useTranslations(lang);
 const other = otherLang(lang);
+const home = onePage ? '' : localePath(lang);
 const items = [
-	{ label: t('nav.work'), href: localePath(lang, 'work/'), active: route.startsWith('work/') },
-	{ label: t('nav.about'), href: localePath(lang, 'about/'), active: route === 'about/' },
-	{ label: t('nav.contact'), href: '#contact', active: false },
+	{ label: t('nav.work'), href: `${home}#work` },
+	{ label: t('nav.about'), href: `${home}#about` },
+	{ label: t('nav.contact'), href: '#contact' },
 ];
 ---
 
 <header class="header" data-size="lg">
 	<div class="header__inner">
-		<a class="header__logo" href={localePath(lang)} aria-label={`Tobias Oberpaul, ${t('nav.home')}`}>o.</a>
+		<a class="header__logo" href={onePage ? '#top' : localePath(lang)} aria-label={`Tobias Oberpaul, ${t('nav.home')}`}>o.</a>
 
 		<Button
 			class="header__toggle"
@@ -42,11 +43,7 @@ const items = [
 					{
 						items.map((item) => (
 							<li>
-								<Button
-									href={item.href}
-									material="filled-2"
-									aria-current={item.active ? (route.split('/').length > 2 ? 'true' : 'page') : undefined}
-								>
+								<Button href={item.href} material="filled-2">
 									{item.label}
 								</Button>
 							</li>
@@ -55,7 +52,14 @@ const items = [
 				</ul>
 			</nav>
 			<div class="header__tools">
-				<Button href={alternateHref} material="filled-2" hreflang={other} lang={other} aria-label={t('lang.switchLabel')}>
+				<Button
+					class="lang-switch"
+					href={alternateHref}
+					material="filled-2"
+					hreflang={other}
+					lang={other}
+					aria-label={t('lang.switchLabel')}
+				>
 					{other.toUpperCase()}
 				</Button>
 				<Button
@@ -84,7 +88,7 @@ const items = [
 		toggle.addEventListener('click', () => setOpen(toggle.getAttribute('aria-expanded') !== 'true'));
 		// close after choosing an anchor on the same page and with Escape
 		menu.addEventListener('click', (event) => {
-			if ((event.target as Element).closest('a[href^="#"]')) setOpen(false);
+			if ((event.target as Element).closest('a[href*="#"]')) setOpen(false);
 		});
 		document.addEventListener('keydown', (event) => {
 			if (event.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true') {

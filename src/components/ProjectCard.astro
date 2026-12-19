@@ -1,7 +1,7 @@
 ---
 import Figure from './Figure.astro';
 import { localePath, useTranslations, type Lang } from '../i18n/utils';
-import { slugOf, type Project } from '../lib/projects';
+import { slugOf, typeColor, type Project } from '../lib/projects';
 
 interface Props {
 	project: Project;
@@ -12,7 +12,8 @@ const { project, lang, headingLevel = 3 } = Astro.props;
 const t = useTranslations(lang);
 const { title, summary, type, organization, period, cover, tags } = project.data;
 const Heading = `h${headingLevel}` as 'h2' | 'h3';
-const color = { professional: 'blue', collaborative: 'violet', independent: 'green' }[type];
+const color = typeColor[type];
+const slug = slugOf(project);
 ---
 
 <article class="project-card" data-type={type}>
@@ -23,7 +24,13 @@ const color = { professional: 'blue', collaborative: 'violet', independent: 'gre
 			{t(`work.type.${type}` as const)}
 		</p>
 		<Heading class="project-card__title h4">
-			<a class="project-card__link" href={localePath(lang, `work/${slugOf(project)}/`)}>{title}</a>
+			<a
+				class="project-card__link"
+				href={localePath(lang, `work/${slug}/`)}
+				data-project={slug}
+				aria-haspopup="dialog"
+				aria-controls={`project-${slug}`}>{title}</a
+			>
 		</Heading>
 		<p class="project-card__summary">{summary}</p>
 		<p class="project-card__meta" data-emphasis="low">

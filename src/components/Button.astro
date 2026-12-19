@@ -55,13 +55,15 @@ const Tag = href ? 'a' : 'button';
 		align-items: center;
 		justify-content: center;
 		gap: var(--content-gap);
-		box-sizing: border-box;
-		min-block-size: calc(
+		/* single-line height of the Foundation (README, "Size") */
+		--button-height: calc(
 			max(var(--content-height), var(--text-line-height) + 2 * var(--content-padding-block)) + 2 *
 				var(--component-padding-block)
 		);
-		padding: calc(var(--component-padding-block) + var(--content-padding-block))
-			calc(var(--component-padding-inline) + var(--content-padding-inline));
+		/* single line: the height is the formula, the border is drawn inside and adds nothing */
+		box-sizing: border-box;
+		block-size: var(--button-height);
+		padding: 0 calc(var(--component-padding-inline) + var(--content-padding-inline));
 		border: var(--border-width) solid var(--border-enabled-decorative);
 		/* per corner, so the button can be attached (R-12) */
 		border-start-start-radius: var(--border-radius-start-start);
@@ -83,9 +85,11 @@ const Tag = href ? 'a' : 'button';
 		padding-inline: var(--text-padding-inline);
 	}
 
+	/* icon-only: always square, as wide as the single-line height, icon centered */
 	.button--icon {
-		aspect-ratio: 1;
-		padding-inline: calc(var(--component-padding-block) + var(--content-padding-block));
+		flex: none;
+		inline-size: var(--button-height);
+		padding: 0;
 	}
 
 	.button:hover {

@@ -3,7 +3,12 @@ import type { Lang } from '../i18n/utils';
 
 export type Project = CollectionEntry<'projects'>;
 export type ProjectType = Project['data']['type'];
-export const projectTypes: ProjectType[] = ['professional', 'collaborative', 'independent'];
+/** Foundation color of the type mark */
+export const typeColor: Record<ProjectType, string> = {
+	professional: 'blue',
+	collaborative: 'violet',
+	independent: 'green',
+};
 
 /** 'en/hack4rail' -> 'hack4rail' */
 export const slugOf = (project: Project) => project.id.split('/').slice(1).join('/');

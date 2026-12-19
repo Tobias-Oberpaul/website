@@ -23,21 +23,29 @@ npm run check:product   # Foundation checks (target size, attaching) on every bu
 | --- | --- |
 | Name, email, links, CV file, draft flag | `src/config/site.ts` |
 | Interface texts (navigation, buttons, labels), EN and DE | `src/i18n/ui.ts` |
-| Home and about texts, experience, skills, values, talks | `src/data/profile.ts` |
+| One-pager: sections and their order | `src/components/OnePage.astro` |
+| Texts of the one-pager: intro, about, experience, skills, values, talks | `src/data/profile.ts` |
+| Project overlay: layout / behavior | `src/components/ProjectDialog.astro` / `src/scripts/project-overlay.ts` |
 | Projects, one MDX file per language | `src/content/projects/<en\|de>/<slug>.mdx` |
 | Images | `public/`, referenced without the base path, for example `work/hack4rail/cover.jpg` |
 | Imprint, privacy policy | `src/pages/[lang]/imprint.astro`, `privacy.astro` |
 | Design tokens (copy) | `src/styles/foundation.css`, update with `npm run sync:foundation` |
 
+## Structure
+
+A one-pager per language (`/en/`, `/de/`): intro, work, about, talks & media, contact. Imprint and privacy policy are separate pages.
+
+Projects open as an overlay (modal dialog) on the one-pager. Every project has its own URL, `/<lang>/work/<slug>/`: opening a project changes the URL without a page load, Back closes it, and the URL can be shared. Loaded directly, the route renders the one-pager with the project open. Escape, the close button and a click beside the panel close it, focus returns to the card. Without JavaScript the links still work and load the project route.
+
 ## Languages
 
-Every page exists at `/en/…` and `/de/…` under the same path. The root page forwards to the language the visitor chose before, otherwise to the browser language, otherwise to English. The language switch keeps the current page.
+Every page exists at `/en/…` and `/de/…` under the same path. The root page forwards to the language the visitor chose before, otherwise to the browser language, otherwise to English. The language switch keeps the current page, including an open project.
 
 ## Projects
 
-Frontmatter fields are defined in `src/content.config.ts`. `type` is `professional`, `collaborative` or `independent` and is shown on every card and case study. `featured: true` puts a project on the home page, `order` sorts, `draft: true` hides it in production.
+Frontmatter fields are defined in `src/content.config.ts`. `type` is `professional`, `collaborative` or `independent` and is shown on every card and in the overlay. `order` sorts, `draft: true` hides a project in production. "Next project" in the overlay follows the order and starts again at the first.
 
-The body is free MDX, so every project can tell its story in its own structure. Two components are available without import:
+The body is free MDX, so every project can tell its story in its own structure. Use `###` for headings (the project title is the `h2`). Two components are available without import:
 
 ```mdx
 <Figure src="work/hack4rail/flow.png" alt="User flow of the prototype" caption="…" ratio="16/9" wide />

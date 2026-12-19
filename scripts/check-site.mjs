@@ -5,11 +5,10 @@
  *
  *   npm run check:product
  */
-import { spawn } from 'node:child_process';
 import { createReadStream, existsSync, readdirSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { extname, join, normalize, relative } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import config from '../astro.config.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
@@ -54,7 +53,45 @@ const walk = (dir) => {
 walk(dist);
 const urls = pages.map((page) => `http://localhost:${port}${base}/${page}/`);
 
-const check = spawn('node', ['scripts/check-product.mjs', ...urls, '--widths', '1280,390'], { cwd: foundation, stdio: 'inherit' });
-const code = await new Promise((resolve) => check.on('exit', resolve));
+/*
+ * Same checks as the Foundation's check-product.mjs, with one addition: on a project route the
+ * page behind the open overlay is inert (modal dialog) and cannot be clicked, so it is hidden
+ * before measuring. The page itself is checked on /<lang>/, the overlay on its route.
+ */
+const { launchBrowser } = await import(pathToFileURL(join(foundation, 'scripts/lib/browser.mjs')).href);
+const tools = ['target-size.js', 'attached.js'].map((file) => join(foundation, 'tools', file));
+const browser = await launchBrowser();
+const page = await browser.newPage();
+let total = 0;
+for (const url of urls) {
+	for (const width of [1280, 390]) {
+		await page.setViewportSize({ width, height: 900 });
+		await page.goto(url, { waitUntil: 'load' });
+		await page.evaluate(() => {
+			if (!document.querySelector('dialog.project-dialog[open]')) return;
+			for (const element of document.querySelectorAll('body > :not(dialog.project-dialog[open])')) {
+				element.style.visibility = 'hidden';
+			}
+		});
+		for (const path of tools) await page.addScriptTag({ path });
+		const results = await page.evaluate(() => {
+			const plain = (violations) => violations.map(({ element, ...rest }) => rest);
+			return {
+				'Target size (R-03)': plain(globalThis.targetSize.check()).map(
+					({ target, size, reason, neighbor }) => `${target} ${size}: ${reason} ${neighbor}`
+				),
+				'Attaching (R-12)': plain(globalThis.attached.check(document, { prefix: '' })).map(
+					({ container, component, reason }) => `${component} in ${container}: ${reason}`
+				),
+			};
+		});
+		for (const [rule, violations] of Object.entries(results)) {
+			total += violations.length;
+			console.log(`${url.replace(/^http:\/\/localhost:\d+/, '')} @ ${width} px, ${rule}: ${violations.length} violation(s)`);
+			for (const violation of violations) console.log(`  ${violation}`);
+		}
+	}
+}
+await browser.close();
 server.close();
-process.exit(code ?? 1);
+process.exit(total > 0 ? 1 : 0);
