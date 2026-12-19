@@ -1,0 +1,277 @@
+---
+/**
+ * Travel Assistant: three moments of a conversation, rebuilt as UI with the Foundation of this
+ * site, after the product. view: the sentence with its tags, a follow-up question, the
+ * connections. Sample data, no timetable query.
+ */
+import Button from '../components/Button.astro';
+import type { Lang } from '../i18n/utils';
+
+interface Props {
+	lang: Lang;
+	view: 'sentence' | 'question' | 'connections';
+}
+const { lang, view } = Astro.props;
+const text = {
+	en: {
+		sentence: [
+			{ text: 'On' },
+			{ tag: 'Sunday', color: 'red' },
+			{ text: 'at' },
+			{ tag: '09:00', color: 'green' },
+			{ text: 'from' },
+			{ tag: 'München Hbf', color: 'blue' },
+			{ text: 'to' },
+			{ tag: 'Berlin Hbf', color: 'blue' },
+			{ text: 'with' },
+			{ tag: 'my daughter', color: 'violet' },
+		],
+		request: [{ text: 'On' }, { tag: 'Fri, 25 Dec', color: 'red' }, { text: 'to' }, { tag: 'Wien Hbf', color: 'blue' }],
+		confirm: ['All right: ', 'on Fri, 25 Dec, to Wien Hbf', '.'],
+		ask: ['Are you starting at ', 'München Hbf', '? Your location is not available, so I suggest the main station.'],
+		answers: ['Yes, from München Hbf', 'Other station', 'Ask for location again'],
+		recommended: 'Recommended',
+		direct: 'direct',
+		change: '1 change',
+		book: 'Book',
+		later: 'Later connections from 11:00',
+		next: ['No changes', 'More time to change'],
+	},
+	de: {
+		sentence: [
+			{ text: 'Am' },
+			{ tag: 'Sonntag', color: 'red' },
+			{ text: 'um' },
+			{ tag: '09:00', color: 'green' },
+			{ text: 'von' },
+			{ tag: 'München Hbf', color: 'blue' },
+			{ text: 'nach' },
+			{ tag: 'Berlin Hbf', color: 'blue' },
+			{ text: 'mit' },
+			{ tag: 'meiner Tochter', color: 'violet' },
+		],
+		request: [{ text: 'Am' }, { tag: 'Fr, 25.12.', color: 'red' }, { text: 'nach' }, { tag: 'Wien Hbf', color: 'blue' }],
+		confirm: ['Alles klar: ', 'am Fr, 25.12., nach Wien Hbf', '.'],
+		ask: ['Startest du in ', 'München Hbf', '? Dein Standort ist nicht verfügbar, deshalb schlage ich den Hauptbahnhof vor.'],
+		answers: ['Ja, ab München Hbf', 'Anderer Bahnhof', 'Standort erneut abfragen'],
+		recommended: 'Empfohlen',
+		direct: 'direkt',
+		change: '1 Umstieg',
+		book: 'Buchen',
+		later: 'Spätere Verbindungen ab 11:00',
+		next: ['Ohne Umstieg', 'Entspannter umsteigen'],
+	},
+}[lang];
+const connections = [
+	{ time: '09:25 – 13:24', duration: '3 h 59 min', changes: 0, trains: 'ICE 1100', recommended: true },
+	{ time: '09:54 – 14:05', duration: '4 h 11 min', changes: 1, trains: 'ICE 722 · ICE 800' },
+	{ time: '10:30 – 14:23', duration: '3 h 53 min', changes: 0, trains: 'ICE 1600' },
+];
+type Part = { text?: string; tag?: string; color?: string };
+---
+
+<div class="trip" data-size="md">
+	{
+		view === 'sentence' && (
+			<p class="trip__sentence" data-material="filled-1">
+				{(text.sentence as Part[]).map((part) =>
+					part.tag ? (
+						<span class="trip__tag" data-color={part.color} data-material="outlined">
+							{part.tag}
+						</span>
+					) : (
+						` ${part.text} `
+					)
+				)}
+			</p>
+		)
+	}
+
+	{
+		view === 'question' && (
+			<div class="trip__chat">
+				<p class="trip__request" data-color="blue" data-material="filled-2">
+					{(text.request as Part[]).map((part) =>
+						part.tag ? (
+							<span class="trip__tag" data-color={part.color} data-material="filled-1">
+								{part.tag}
+							</span>
+						) : (
+							` ${part.text} `
+						)
+					)}
+				</p>
+				<div class="trip__answer">
+					<span class="trip__avatar" data-color="blue" data-material="vibrant" aria-hidden="true" />
+					<div class="trip__answer-body">
+						<p>
+							{text.confirm[0]}
+							<strong>{text.confirm[1]}</strong>
+							{text.confirm[2]}
+						</p>
+						<p>
+							{text.ask[0]}
+							<strong>{text.ask[1]}</strong>
+							{text.ask[2]}
+						</p>
+						<div class="demo__row">
+							<Button material="inverted">{text.answers[0]}</Button>
+							<Button material="outlined">{text.answers[1]}</Button>
+							<Button material="outlined">{text.answers[2]}</Button>
+						</div>
+					</div>
+				</div>
+			</div>
+		)
+	}
+
+	{
+		view === 'connections' && (
+			<div class="trip__connections">
+				<ul class="trip__list">
+					{connections.map((item) => (
+						<li
+							class="trip__connection"
+							data-material={item.recommended ? 'filled-2' : 'filled-1'}
+							data-color={item.recommended ? 'successful' : undefined}
+						>
+							<div>
+								<p class="trip__time">
+									<span class="demo-time">{item.time}</span>
+									{item.recommended && (
+										<span class="trip__tag" data-material="outlined">
+											{text.recommended}
+										</span>
+									)}
+								</p>
+								<p class="demo-muted">
+									{item.duration} · {item.changes ? text.change : text.direct} · {item.trains}
+								</p>
+							</div>
+							<Button material="inverted">{text.book}</Button>
+						</li>
+					))}
+				</ul>
+				<p class="trip__later demo-muted">{text.later}</p>
+				<div class="demo__row">
+					{text.next.map((label) => (
+						<Button material="outlined">{label}</Button>
+					))}
+				</div>
+			</div>
+		)
+	}
+</div>
+
+<style>
+	.trip {
+		font-size: var(--text-font-size);
+		line-height: var(--text-line-height);
+	}
+
+	.trip p {
+		margin: 0;
+	}
+
+	/* a recognized value: colored by its kind (day, time, station, travellers) like in the product */
+	.trip__tag {
+		padding: 0.1em 0.55em;
+		border: var(--border-width) solid var(--border-enabled-decorative);
+		border-radius: var(--radius-full);
+		background: var(--background-enabled);
+		color: var(--text-enabled);
+		white-space: nowrap;
+	}
+
+	.trip__sentence {
+		padding: var(--base-size-400) var(--base-size-500);
+		border: var(--border-width) solid var(--border-enabled);
+		border-radius: var(--radius-400);
+		background: var(--background-enabled);
+		color: var(--text-enabled);
+		font-size: 1.15em;
+		line-height: 2.1;
+	}
+
+	.trip__chat {
+		display: grid;
+		gap: var(--grouped-content-collections);
+	}
+
+	.trip__request {
+		justify-self: end;
+		padding: var(--base-size-200) var(--base-size-500);
+		border-radius: var(--radius-full);
+		background: var(--background-enabled);
+		color: var(--text-enabled);
+		line-height: 2.1;
+	}
+
+	.trip__answer {
+		display: flex;
+		align-items: start;
+		gap: var(--base-size-400);
+	}
+
+	.trip__avatar {
+		flex: none;
+		inline-size: 2em;
+		block-size: 2em;
+		border-radius: var(--radius-full);
+		background: var(--background-enabled);
+	}
+
+	.trip__answer-body {
+		display: grid;
+		justify-items: start;
+		gap: var(--base-size-200);
+	}
+
+	.trip__answer-body .demo__row {
+		margin-block-start: var(--base-size-300);
+	}
+
+	.trip__connections {
+		display: grid;
+		gap: var(--base-size-400);
+	}
+
+	.trip__list {
+		display: grid;
+		gap: var(--base-size-200);
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.trip__connection {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--base-size-400);
+		padding: var(--base-size-400) var(--base-size-500);
+		border: var(--border-width) solid var(--border-enabled-decorative);
+		border-radius: var(--radius-300);
+		background: var(--background-enabled);
+		color: var(--text-enabled);
+	}
+
+	.trip__time {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--base-size-300);
+		font-size: 1.2em;
+	}
+
+	.trip__time .trip__tag {
+		font-size: calc(1em / 1.2);
+	}
+
+	.trip__later {
+		padding: var(--base-size-300);
+		border: var(--border-width) solid var(--border-enabled-decorative);
+		border-radius: var(--radius-300);
+		text-align: center;
+	}
+</style>

@@ -1,0 +1,164 @@
+---
+/**
+ * DB UX Design System: the principle of the Themebuilder, rebuilt with the Foundation of this
+ * site. Pick a color and a mode, and every component in the preview follows, because each one
+ * only binds to semantic tokens. Not the tool itself: that is linked in the text.
+ */
+import Button from '../components/Button.astro';
+import type { Lang } from '../i18n/utils';
+
+interface Props {
+	lang: Lang;
+}
+const { lang } = Astro.props;
+const text = {
+	en: {
+		color: 'Primary color',
+		mode: 'Mode',
+		hues: { blue: 'Blue', green: 'Green', violet: 'Violet', red: 'Red' },
+		modes: { light: 'Light', dark: 'Dark' },
+		title: 'Your trip to Vienna',
+		body: 'Seat reservation included.',
+		link: 'Show conditions',
+		book: 'Book',
+		details: 'Details',
+		tags: ['ICE', 'direct', '1st class'],
+		info: 'Track change: the train departs from track 14.',
+	},
+	de: {
+		color: 'Primärfarbe',
+		mode: 'Modus',
+		hues: { blue: 'Blau', green: 'Grün', violet: 'Violett', red: 'Rot' },
+		modes: { light: 'Hell', dark: 'Dunkel' },
+		title: 'Deine Reise nach Wien',
+		body: 'Sitzplatzreservierung inklusive.',
+		link: 'Bedingungen anzeigen',
+		book: 'Buchen',
+		details: 'Details',
+		tags: ['ICE', 'direkt', '1. Klasse'],
+		info: 'Gleiswechsel: Der Zug fährt von Gleis 14.',
+	},
+}[lang];
+---
+
+<div class="themebuilder" data-demo data-size="sm">
+	<div class="themebuilder__controls">
+		<div class="themebuilder__control">
+			<p>{text.color}</p>
+			<div class="demo__row" data-demo-set="data-color" role="group" aria-label={text.color}>
+				{
+					Object.entries(text.hues).map(([hue, label], i) => (
+						<Button material="vibrant" data-color={hue} data-value={hue} aria-pressed={i === 0 ? 'true' : 'false'}>
+							{label}
+						</Button>
+					))
+				}
+			</div>
+		</div>
+		<div class="themebuilder__control">
+			<p>{text.mode}</p>
+			<div data-attached="horizontal" data-demo-set="data-scheme" role="group" aria-label={text.mode}>
+				{
+					Object.entries(text.modes).map(([mode, label], i) => (
+						<Button material="filled-2" data-value={mode} aria-pressed={i === 0 ? 'true' : 'false'}>
+							{label}
+						</Button>
+					))
+				}
+			</div>
+		</div>
+	</div>
+
+	<div class="themebuilder__preview" data-demo-target data-color="blue" data-scheme="light" data-material="filled-1">
+		<p class="themebuilder__title">{text.title}</p>
+		<p>
+			{text.body} <span class="themebuilder__link">{text.link}</span>
+		</p>
+		<div class="demo__row">
+			{
+				text.tags.map((tag) => (
+					<span class="themebuilder__tag" data-material="filled-2">
+						{tag}
+					</span>
+				))
+			}
+		</div>
+		<p class="themebuilder__info" data-material="filled-2">{text.info}</p>
+		<div class="demo__row">
+			<Button material="inverted">{text.book}</Button>
+			<Button material="outlined">{text.details}</Button>
+		</div>
+	</div>
+</div>
+
+<style>
+	.themebuilder {
+		display: grid;
+		grid-template-columns: minmax(14rem, 1fr) minmax(18rem, 1.4fr);
+		align-items: start;
+		gap: var(--base-size-500);
+		font-size: var(--text-font-size);
+		line-height: var(--text-line-height);
+	}
+
+	.themebuilder p {
+		margin: 0;
+	}
+
+	.themebuilder__controls,
+	.themebuilder__control {
+		display: grid;
+		justify-items: start;
+		gap: var(--grouped-content-elements);
+	}
+
+	.themebuilder__controls {
+		gap: var(--grouped-content-collections);
+	}
+
+	.themebuilder__preview {
+		display: grid;
+		justify-items: start;
+		gap: var(--grouped-content-elements);
+		padding: var(--base-size-500);
+		border: var(--border-width) solid var(--border-enabled-decorative);
+		border-radius: var(--radius-300);
+		background: var(--background-enabled);
+		color: var(--text-enabled);
+		transition:
+			background 0.2s,
+			color 0.2s;
+	}
+
+	.themebuilder__title {
+		font-size: 1.4em;
+		line-height: 1.3;
+		font-weight: var(--font-weight-bold);
+	}
+
+	/* looks like a link of the product; not a real one, it would lead nowhere */
+	.themebuilder__link {
+		text-decoration: underline;
+		text-underline-offset: 0.2em;
+	}
+
+	.themebuilder__tag {
+		padding: 0.1em 0.6em;
+		border-radius: var(--radius-full);
+		background: var(--background-enabled);
+		color: var(--text-enabled);
+	}
+
+	.themebuilder__info {
+		padding: var(--base-size-300) var(--base-size-400);
+		border-radius: var(--radius-200);
+		background: var(--background-enabled);
+		color: var(--text-enabled);
+	}
+
+	@media (width < 40em) {
+		.themebuilder {
+			grid-template-columns: 1fr;
+		}
+	}
+</style>

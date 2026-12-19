@@ -83,6 +83,16 @@ The body is free MDX, so every project can tell its story in its own structure. 
 
 Without `src`, `Figure` shows a placeholder in the given ratio.
 
+Preferred over images: a coded visual from `src/visuals/` as the content of `Figure` (no `src`, the `alt` names the group). Available without import: `Densities`, `Palette`, `Themebuilder`, `Trip`, `Companion`. New ones are registered in `src/components/ProjectDialog.astro`. No material from the old oberpaul.com; why: [docs/site.decision-case-figures.md](docs/site.decision-case-figures.md).
+
+```mdx
+<Figure alt="…" caption="…" wide>
+  <Palette lang="de" />
+</Figure>
+```
+
+The content config must not import Astro components (only `src/demos/keys.ts`): otherwise the dev server fails to load it and shows no projects.
+
 ## Design tokens
 
 The site binds only to public Foundation tokens and sets modes as attributes: `data-material="filled-1"` and `data-shape="rounded"` on `<html>`, `outlined` (the default material: no fill, decorative border) on the buttons of the one-pager, `filled-2` on the buttons in overlays, `filled-3` on image placeholders, `data-size` on the container of a button. Dark mode follows the system setting. The design system itself is not part of this repository (see `.gitignore`), the site keeps a copy of `dist/foundation.css`.

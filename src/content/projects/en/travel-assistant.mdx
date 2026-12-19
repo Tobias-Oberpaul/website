@@ -26,19 +26,25 @@ Free text is usually handled with large language models. That adds compute, runn
 
 You type or dictate something like "tomorrow at 9 from Munich to Berlin with my daughter". Day, time, stations and travellers turn into tags right inside the sentence, colored by their kind. Nothing is interpreted behind your back: each tag opens a searchable picker, and when you correct an earlier value, everything that depends on it updates.
 
-<Figure src="work/travel-assistant/sentence.jpg" alt="Input field with the sentence: Sunday 20 December at 09:00 from München Hbf to Berlin Hbf with my daughter; date, time and stations are colored tags" caption="The recognized parts become tags in the sentence: day, time, start and destination." ratio="1600/221" wide eager />
+<Figure alt="Input field with a sentence in which day, time, stations and travellers are colored tags" caption="The recognized parts become tags in the sentence: day, time, start, destination and travellers." wide>
+	<Trip lang="en" view="sentence" />
+</Figure>
 
 ### One question at a time
 
 When something is missing, the assistant asks for it, one question at a time, with likely answers to pick directly. The most probable answer is preselected and confirmed with Enter.
 
-<Figure src="work/travel-assistant/question.jpg" alt="The assistant confirms Friday 25 December to Wien Hbf and asks whether the trip starts at München Hbf, with three answer buttons" caption="Missing start: one question, three answers, the likely one first." ratio="1600/461" wide />
+<Figure alt="The assistant confirms Friday 25 December to Wien Hbf and asks whether the trip starts at München Hbf, with three answer buttons" caption="Missing start: one question, three answers, the likely one first." wide>
+	<Trip lang="en" view="question" />
+</Figure>
 
 ### Real connections, booked where they are sold
 
 Timetables come from [Transitous](https://transitous.org) on open GTFS data, stations from the Trainline station database (about 6,700 searchable). The open data has no fares, so the app shows none and hands the chosen connection over to bahn.de, SBB or ÖBB with the trip details filled in where the operator supports it.
 
-<Figure src="work/travel-assistant/connections.jpg" alt="A list of connections from München Hbf to Berlin Hbf with times, duration, changes and a book button each; the recommended one is highlighted" caption="Connections from the open timetable, the recommended one highlighted, with follow-up options below." ratio="1500/1000" />
+<Figure alt="A list of connections from München Hbf to Berlin Hbf with times, duration, changes and a book button each; the recommended one is highlighted" caption="Connections (sample data), the recommended one highlighted, with follow-up options below.">
+	<Trip lang="en" view="connections" />
+</Figure>
 
 ### Speaking instead of typing
 

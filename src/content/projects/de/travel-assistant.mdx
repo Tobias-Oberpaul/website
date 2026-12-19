@@ -26,19 +26,25 @@ Freitext wird meist mit großen Sprachmodellen verarbeitet. Das kostet Rechenlei
 
 Man tippt oder diktiert etwa „morgen um 9 von München nach Berlin mit meiner Tochter“. Tag, Uhrzeit, Bahnhöfe und Reisende werden direkt im Satz zu Tags, farbig nach ihrer Art. Nichts wird im Verborgenen interpretiert: Jeder Tag öffnet eine durchsuchbare Auswahl, und wer eine frühere Angabe korrigiert, sieht alles davon Abhängige aktualisiert.
 
-<Figure src="work/travel-assistant/sentence.jpg" alt="Eingabefeld mit dem Satz: So, 20.12. um 09:00 von München Hbf nach Berlin Hbf mit meiner Tochter; Tag, Zeit und Bahnhöfe sind farbige Tags" caption="Die erkannten Angaben werden zu Tags im Satz: Tag, Uhrzeit, Start und Ziel." ratio="1600/221" wide eager />
+<Figure alt="Eingabefeld mit einem Satz, in dem Tag, Uhrzeit, Bahnhöfe und Reisende farbige Tags sind" caption="Die erkannten Angaben werden zu Tags im Satz: Tag, Uhrzeit, Start, Ziel und Reisende." wide>
+	<Trip lang="de" view="sentence" />
+</Figure>
 
 ### Eine Frage nach der anderen
 
 Fehlt etwas, fragt der Assistent danach, eine Frage nach der anderen, mit passenden Antworten zum direkten Auswählen. Die wahrscheinlichste Antwort ist vorausgewählt und wird mit Enter bestätigt.
 
-<Figure src="work/travel-assistant/question.jpg" alt="Der Assistent bestätigt Fr, 25.12. nach Wien Hbf und fragt, ob die Reise in München Hbf beginnt, mit drei Antwort-Buttons" caption="Start fehlt: eine Frage, drei Antworten, die wahrscheinliche zuerst." ratio="1600/461" wide />
+<Figure alt="Der Assistent bestätigt Fr, 25.12. nach Wien Hbf und fragt, ob die Reise in München Hbf beginnt, mit drei Antwort-Buttons" caption="Start fehlt: eine Frage, drei Antworten, die wahrscheinliche zuerst." wide>
+	<Trip lang="de" view="question" />
+</Figure>
 
 ### Echte Verbindungen, gebucht beim Anbieter
 
 Die Fahrpläne kommen von [Transitous](https://transitous.org) auf offenen GTFS-Daten, die Bahnhöfe aus der Trainline-Bahnhofsdatenbank (rund 6.700 durchsuchbar). Offene Daten enthalten keine Preise, deshalb zeigt die App keine und übergibt die gewählte Verbindung an bahn.de, SBB oder ÖBB, mit vorausgefüllten Reisedaten, wo der Anbieter das unterstützt.
 
-<Figure src="work/travel-assistant/connections.jpg" alt="Eine Liste von Verbindungen von München Hbf nach Berlin Hbf mit Zeiten, Dauer, Umstiegen und je einem Buchen-Button; die empfohlene ist hervorgehoben" caption="Verbindungen aus dem offenen Fahrplan, die empfohlene hervorgehoben, darunter passende nächste Schritte." ratio="1500/1000" />
+<Figure alt="Eine Liste von Verbindungen von München Hbf nach Berlin Hbf mit Zeiten, Dauer, Umstiegen und je einem Buchen-Button; die empfohlene ist hervorgehoben" caption="Verbindungen (Beispieldaten), die empfohlene hervorgehoben, darunter passende nächste Schritte.">
+	<Trip lang="de" view="connections" />
+</Figure>
 
 ### Sprechen statt tippen
 

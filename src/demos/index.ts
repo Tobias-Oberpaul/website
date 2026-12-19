@@ -9,8 +9,11 @@ import Journey from './Journey.astro';
 import Modes from './Modes.astro';
 import PassengerInformation from './PassengerInformation.astro';
 import TravelAssistant from './TravelAssistant.astro';
+import type { DemoKey } from './keys';
 
-export const demos = {
+export type { DemoKey };
+
+export const demos: Record<DemoKey, typeof DesignSystem> = {
 	'design-system': DesignSystem,
 	'travel-assistant': TravelAssistant,
 	'ai-companion': AiCompanion,
@@ -18,5 +21,3 @@ export const demos = {
 	journey: Journey,
 	modes: Modes,
 };
-
-export type DemoKey = keyof typeof demos;
