@@ -1,0 +1,5 @@
+{
+	"source": "db-ux-design-system.svg",
+	"background": { "colors": ["#e9ecfb", "#b9c2ff", "#d7f3ea", "#ffffff"], "seed": 7 },
+	"camera": { "azimuth": -28, "elevation": 20 }
+}

@@ -27,7 +27,7 @@ npm run check:product   # Foundation checks (target size, attaching) on every bu
 | Texts of the one-pager: intro, about, experience | `src/data/profile.ts` |
 | Project overlay: layout / behavior | `src/components/ProjectDialog.astro` / `src/scripts/project-overlay.ts` |
 | Projects, one MDX file per language | `src/content/projects/<en\|de>/<slug>.mdx` |
-| Images | `public/`, referenced without the base path, for example `work/hack4rail/cover.jpg` |
+| Project visuals (coded, no raster images) | `src/visuals/<name>.json` and an optional flat `<name>.svg`, built to `/visuals/<name>.svg` |
 | Imprint, privacy policy | `src/pages/[lang]/imprint.astro`, `privacy.astro` |
 | Design tokens (copy) | `src/styles/foundation.css`, update with `npm run sync:foundation` |
 
@@ -38,6 +38,23 @@ A one-pager per language (`/en/`, `/de/`): intro, work, about, and a footer with
 The site has as few elements as possible. Why each one exists, what was removed and what is open: [docs/site.decision-minimal-elements.md](docs/site.decision-minimal-elements.md) `proposed`. A new element needs a reason there.
 
 Projects open as an overlay (modal dialog) on the one-pager. Every project has its own URL, `/<lang>/work/<slug>/`: opening a project changes the URL without a page load, Back closes it, and the URL can be shared. Loaded directly, the route renders the one-pager with the project open. Escape, the close button and a click beside the panel close it, focus returns to the card. Without JavaScript the links still work and load the project route.
+
+## Visuals
+
+Project visuals are generated at build time as plain SVG: a soft gradient background and, optionally, a flat SVG extruded into 3D. A spec in `src/visuals/<name>.json`:
+
+```json
+{
+	"source": "hack4rail.svg",
+	"background": { "colors": ["#e8f6f1", "#9fe3c9", "#bfd9ff"], "seed": 11 },
+	"camera": { "azimuth": -24, "elevation": 18 },
+	"depth": 10,
+	"gap": 14,
+	"size": 0.62
+}
+```
+
+All fields are optional; without `source` the visual is only the background. The first color is the base, the others become soft spots; the same seed gives the same picture. The source SVG may contain rect, circle, ellipse and polygon with hex fills and `translate()`. Use it in a project as `cover.src: visuals/<name>.svg`. Status and direction: [docs/site.decision-coded-visuals.md](docs/site.decision-coded-visuals.md) `exploring`.
 
 ## Languages
 
@@ -50,7 +67,7 @@ Frontmatter fields are defined in `src/content.config.ts`. `type` is `profession
 The body is free MDX, so every project can tell its story in its own structure. Use `###` for headings (the project title is the `h2`). Two components are available without import:
 
 ```mdx
-<Figure src="work/hack4rail/flow.png" alt="User flow of the prototype" caption="…" ratio="16/9" wide />
+<Figure src="visuals/hack4rail-flow.svg" alt="User flow of the prototype" caption="…" ratio="16/9" wide />
 
 <Gallery>
   <Figure src="…" alt="…" ratio="9/16" />
