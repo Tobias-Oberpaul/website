@@ -147,19 +147,24 @@ const placeData = (slot: number) => points[order[slot]];
 
 	</div>
 
+	<!-- full screen: close top right, caption and actions in a fixed bar, only the photo moves -->
 	<dialog class="cloud-viewer" aria-label={t('cloud.enlarge')}>
-		<figure class="cloud-viewer__figure">
+		<div class="cloud-viewer__top" data-size="xl">
+			<Button material="filled-2" icon="close" label={t('cloud.closePhoto')} data-viewer-close />
+		</div>
+		<div class="cloud-viewer__stage">
 			<span class="cloud-viewer__media">
 				<img class="cloud-viewer__image" alt="" />
 			</span>
-			<figcaption class="cloud-viewer__caption"></figcaption>
-		</figure>
-		<div class="cloud-viewer__gallery" data-size="xl" hidden>
-			<Button material="filled-2" icon="arrowLeft" label={t('cloud.previous')} data-gallery="-1" />
-			<span class="cloud-viewer__count" aria-live="polite"></span>
-			<Button material="filled-2" icon="arrowRight" label={t('cloud.next')} data-gallery="1" />
 		</div>
-		<div class="cloud-viewer__controls" data-size="xl">
+		<div class="cloud-viewer__bar" data-size="xl">
+			<!-- the image has the same text as alt -->
+			<p class="cloud-viewer__caption" aria-hidden="true"></p>
+			<div class="cloud-viewer__gallery" hidden>
+				<Button material="filled-2" icon="arrowLeft" label={t('cloud.previous')} data-gallery="-1" />
+				<span class="cloud-viewer__count" aria-live="polite"></span>
+				<Button material="filled-2" icon="arrowRight" label={t('cloud.next')} data-gallery="1" />
+			</div>
 			<span class="cloud-viewer__play" hidden>
 				<Button
 					class="cloud-viewer__toggle"
@@ -175,7 +180,6 @@ const placeData = (slot: number) => points[order[slot]];
 					<circle class="cloud-viewer__ring-progress" cx="26" cy="26" r="24" pathLength="100" />
 				</svg>
 			</span>
-			<Button material="filled-2" icon="close" label={t('cloud.closePhoto')} data-viewer-close />
 		</div>
 	</dialog>
 </dialog>
@@ -485,7 +489,8 @@ const placeData = (slot: number) => points[order[slot]];
 			}
 		});
 		viewer.addEventListener('click', (event) => {
-			if (event.target === viewer || (event.target as Element).closest('[data-viewer-close]')) viewer.close();
+			const target = event.target as Element;
+			if (target === viewer || target.matches('.cloud-viewer__stage, .cloud-viewer__top, .cloud-viewer__bar') || target.closest('[data-viewer-close]')) viewer.close();
 		});
 	}
 </script>
@@ -777,7 +782,8 @@ const placeData = (slot: number) => points[order[slot]];
 		z-index: 0;
 		display: grid;
 		gap: var(--base-size-100);
-		padding-block-start: var(--base-size-500);
+		/* clear of the turned photos of the fan */
+		padding-block-start: var(--base-size-1000);
 		color: var(--text-enabled);
 		text-align: center;
 		opacity: 0;
@@ -926,62 +932,72 @@ const placeData = (slot: number) => points[order[slot]];
 		}
 	}
 
-	/* the photo large */
+	/* the photo large: full screen, the bars stay, the photo is centered in the space between */
 	.cloud-viewer {
-		max-inline-size: min(92vw, 110rem);
-		max-block-size: 92vh;
-		padding: 0;
+		position: fixed;
+		inset: 0;
+		display: grid;
+		grid-template-rows: auto minmax(0, 1fr) auto;
+		inline-size: 100%;
+		block-size: 100%;
+		max-inline-size: none;
+		max-block-size: none;
+		margin: 0;
+		padding: var(--base-size-500);
 		border: 0;
 		background: transparent;
-		overflow: visible;
+		color: #fff;
+	}
+
+	.cloud-viewer:not([open]) {
+		display: none;
 	}
 
 	.cloud-viewer::backdrop {
-		background: rgb(0 0 0 / 0.8);
+		background: rgb(0 0 0 / 0.88);
 	}
 
-	.cloud-viewer__figure {
+	.cloud-viewer__top {
+		display: flex;
+		justify-content: flex-end;
+	}
+
+	.cloud-viewer__stage {
 		display: grid;
-		gap: var(--base-size-300);
-		margin: 0;
+		place-items: center;
+		min-block-size: 0;
+		padding-block: var(--base-size-400);
+	}
+
+	.cloud-viewer__media {
+		display: block;
+		max-inline-size: 100%;
 	}
 
 	.cloud-viewer__image {
 		display: block;
 		max-inline-size: 100%;
-		max-block-size: calc(92vh - 4rem);
+		/* the space between the two bars */
+		max-block-size: calc(100dvh - 2 * var(--base-size-500) - 2 * var(--base-size-400) - 2 * 3rem);
 		inline-size: auto;
 		block-size: auto;
 		border-radius: var(--radius-300);
 	}
 
-	.cloud-viewer__caption {
+	.cloud-viewer__bar {
 		display: flex;
 		align-items: center;
-		min-block-size: 2.5rem;
-		padding-inline-end: 10rem;
-		color: #fff;
+		gap: var(--grouped-content-elements);
+		min-block-size: 3rem;
+	}
+
+	.cloud-viewer__caption {
+		flex: 1;
+		margin: 0;
 		font-size: var(--font-size-small);
 	}
 
-	.cloud-viewer__media {
-		display: block;
-	}
-
-	.cloud-viewer__controls {
-		position: absolute;
-		inset-block-start: var(--base-size-300);
-		inset-inline-end: var(--base-size-300);
-		z-index: 3;
-		display: flex;
-		gap: var(--same-content-elements);
-	}
-
 	.cloud-viewer__gallery {
-		position: absolute;
-		/* in the caption row, right */
-		inset-block-end: 0;
-		inset-inline-end: 0;
 		display: flex;
 		align-items: center;
 		gap: var(--base-size-300);
