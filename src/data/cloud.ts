@@ -20,6 +20,8 @@ const roles: Record<string, Record<Lang, string>> = {
 	'invited attendee': { en: 'Invited attendee', de: 'Eingeladener Gast' },
 	interview: { en: 'Interview', de: 'Interview' },
 	'book interview': { en: 'Book interview', de: 'Buchinterview' },
+	'visitor for DB': { en: 'Visitor for DB', de: 'Besuch für die DB' },
+	'team event': { en: 'Team event', de: 'Team-Event' },
 };
 
 const places: Record<string, Record<Lang, string>> = {

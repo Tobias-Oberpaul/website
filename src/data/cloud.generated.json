@@ -26,6 +26,28 @@
 			]
 		},
 		{
+			"id": "dbux-onsite",
+			"title": "DB UX Onsite",
+			"date": "2023",
+			"place": "Berlin",
+			"role": "team event",
+			"links": [],
+			"photos": [
+				{
+					"src": "events/dbux-onsite/dbux-39.jpg",
+					"motif": "Working together at laptops"
+				},
+				{
+					"src": "events/dbux-onsite/dbux-42.jpg",
+					"motif": "Team at the table"
+				},
+				{
+					"src": "events/dbux-onsite/dbux-44.jpg",
+					"motif": "Team outside in the courtyard"
+				}
+			]
+		},
+		{
 			"id": "2023-06-29_hack4rail_wien",
 			"title": "Hack4Rail (DreiLänderHack)",
 			"date": "2023-06-29/2023-06-30",
@@ -106,9 +128,37 @@
 			]
 		},
 		{
+			"id": "2024_design-system-leadership-summit_frankfurt",
+			"title": "Design System Leadership Summit (SAP × Figma)",
+			"date": "2024",
+			"place": "Frankfurt",
+			"role": "participant",
+			"links": [],
+			"photos": [
+				{
+					"src": "events/2024_design-system-leadership-summit_frankfurt/dbux-49.jpg",
+					"motif": "Group photo on stage"
+				}
+			]
+		},
+		{
+			"id": "2024-mobilitaet-erleben",
+			"title": "Mobilität erleben",
+			"date": "2024",
+			"place": "",
+			"role": "visitor for DB",
+			"links": [],
+			"photos": [
+				{
+					"src": "events/2024-mobilitaet-erleben/dbux-20.jpg",
+					"motif": "Exhibition with passenger information displays"
+				}
+			]
+		},
+		{
 			"id": "2024_ux-logistics-klm-ns_amsterdam",
 			"title": "UX Logistics @ KLM/NS",
-			"date": "2024",
+			"date": "2024-09-19",
 			"place": "Amsterdam",
 			"role": "speaker",
 			"links": [],
@@ -128,34 +178,6 @@
 				{
 					"src": "events/2024_ux-logistics-klm-ns_amsterdam/dbux-03.jpg",
 					"motif": "Conversation in the break"
-				}
-			]
-		},
-		{
-			"id": "2024_design-system-leadership-summit_frankfurt",
-			"title": "Design System Leadership Summit (SAP × Figma)",
-			"date": "2024",
-			"place": "Frankfurt",
-			"role": "participant",
-			"links": [],
-			"photos": [
-				{
-					"src": "events/2024_design-system-leadership-summit_frankfurt/dbux-49.jpg",
-					"motif": "Group photo on stage"
-				}
-			]
-		},
-		{
-			"id": "2024-mobilitaet-erleben",
-			"title": "Mobilität erleben",
-			"date": "2024",
-			"place": "",
-			"role": "",
-			"links": [],
-			"photos": [
-				{
-					"src": "events/2024-mobilitaet-erleben/dbux-20.jpg",
-					"motif": "Exhibition with passenger information displays"
 				}
 			]
 		},
@@ -247,28 +269,6 @@
 				{
 					"src": "events/2026-06-22_hack4rail_wien/img-4023.jpg",
 					"motif": "Sketches"
-				}
-			]
-		},
-		{
-			"id": "dbux-onsite",
-			"title": "DB UX Onsite",
-			"date": "",
-			"place": "",
-			"role": "",
-			"links": [],
-			"photos": [
-				{
-					"src": "events/dbux-onsite/dbux-39.jpg",
-					"motif": "Working together at laptops"
-				},
-				{
-					"src": "events/dbux-onsite/dbux-42.jpg",
-					"motif": "Team at the table"
-				},
-				{
-					"src": "events/dbux-onsite/dbux-44.jpg",
-					"motif": "Team outside in the courtyard"
 				}
 			]
 		}

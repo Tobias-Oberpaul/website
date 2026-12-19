@@ -63,6 +63,17 @@ const modes = [
 		pointer-events: auto;
 	}
 
+	/*
+	 * Below about 90em the window edges have no room beside the content column: the header gets
+	 * the page background, so content scrolls under it instead of through the name and buttons.
+	 */
+	@media (width < 90em) {
+		.header {
+			background: var(--background-enabled);
+			pointer-events: auto;
+		}
+	}
+
 	.header__name {
 		font-weight: var(--font-weight-bold);
 		text-decoration: none;
