@@ -29,7 +29,7 @@ const en = {
 
 	'cloud.open': 'Explore more about me',
 	'cloud.title': 'More about me',
-	'cloud.hint': 'Drag to explore',
+	'cloud.hint': 'Drag, scroll or use the arrow keys to look around',
 	'cloud.close': 'Close',
 	'cloud.life': 'Growing older',
 	'cloud.lifeAlt': 'Tobias over the years, photo',
@@ -72,7 +72,7 @@ const de: Record<keyof typeof en, string> = {
 
 	'cloud.open': 'Mehr von mir entdecken',
 	'cloud.title': 'Mehr über mich',
-	'cloud.hint': 'Ziehen zum Erkunden',
+	'cloud.hint': 'Ziehen, scrollen oder Pfeiltasten zum Umsehen',
 	'cloud.close': 'Schließen',
 	'cloud.life': 'Älter werden',
 	'cloud.lifeAlt': 'Tobias über die Jahre, Foto',

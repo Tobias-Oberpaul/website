@@ -52,7 +52,7 @@ The current demos are placeholders with sample data. Why previews are live UI: [
 
 ## Cloud
 
-"Explore more about me" under About opens a separate layer (`src/components/CloudDialog.astro`, route `/<lang>/explore/`): events, talks and media with their photos, and a sequence of photos of Tobias growing older to scrub through. Wide screens get a free field to drag through, small screens one column; the DOM order is chronological.
+"Explore more about me" under About opens a separate layer (`src/components/CloudDialog.astro`, route `/<lang>/explore/`): events, talks and media with their photos, and a sequence of photos of Tobias growing older to scrub through. The layer is full screen: the visitor stands in the middle of a sphere, the cards sit on its inside. Dragging, the wheel or the arrow keys turn it; focusing a card with the keyboard turns the sphere to it. Built with CSS 3D transforms (perspective = radius), no WebGL. The DOM order is chronological.
 
 Content: `src/data/cloud.generated.json` and `src/assets/cloud/`, created by `npm run import:cloud` from `.references/events/events.json` and `.references/events/Private-Images/life.json` (private, not in git). The import leaves out photos with other recognizable people (`otherPeopleRecognizable`), press photos (`credit`) and photos with a note, converts HEIC, scales to 2000 px and removes all metadata. Texts in both languages: `src/data/cloud.ts`.
 

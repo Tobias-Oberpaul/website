@@ -1,11 +1,15 @@
 ---
 /**
- * The cloud: a separate layer with events, talks and media, and photos of Tobias growing older.
- * It is opened on purpose and closed right away (close button, Escape, Back), like a project:
+ * The cloud: a full-screen layer with events, talks and media, and photos of Tobias growing
+ * older. The visitor stands in the middle of a sphere; the cards sit on its inside. Dragging,
+ * the wheel or the arrow keys turn the sphere and bring other cards into view.
+ * Opened on purpose, closed right away (close button, Escape, Back), like a project:
  * same overlay behavior (src/scripts/project-overlay.ts), own URL /<lang>/explore/.
  *
- * Wide screens: a free field to drag and scroll through. Small screens: one column.
- * The DOM order is chronological, so keyboard and screen reader get a plain sequence.
+ * Built with CSS 3D transforms: the sphere center sits at the eye (perspective = radius), every
+ * card is turned to its longitude and latitude and pushed out by the radius, so it faces the
+ * visitor. Cards that turn behind the visitor fade out but stay in the tab order; focusing one
+ * turns the sphere to it. The DOM order is chronological.
  */
 import { getImage } from 'astro:assets';
 import Button from './Button.astro';
@@ -21,35 +25,35 @@ const { lang, open = false } = Astro.props;
 const t = useTranslations(lang);
 const events = cloudEvents(lang);
 
-// small deterministic offsets, so the field looks placed by hand but never changes
-const offset = (i: number) => {
-	const x = Math.sin(i * 12.9898) * 43758.5453;
-	const y = Math.sin(i * 78.233) * 12543.123;
-	return `--dx: ${((x - Math.floor(x)) * 2 - 1).toFixed(2)}; --dy: ${((y - Math.floor(y)) * 2 - 1).toFixed(2)}`;
-};
-
 type Card =
 	| { kind: 'event'; event: (typeof events)[number] }
-	| { kind: 'photo'; event: (typeof events)[number]; alt: string; thumb: string; thumbSet: string; full: string; portrait: boolean };
+	| { kind: 'photo'; alt: string; thumb: string; thumbSet: string; full: string; portrait: boolean };
 const cards: Card[] = [];
 for (const event of events) {
 	cards.push({ kind: 'event', event });
 	for (const photo of event.photos) {
-		const thumb = await getImage({ src: photo.image, widths: [360, 720], format: 'webp' });
+		const thumb = await getImage({ src: photo.image, widths: [400, 800], format: 'webp' });
 		const full = await getImage({ src: photo.image, width: Math.min(1800, photo.image.width), format: 'webp' });
-		cards.push({
-			kind: 'photo',
-			event,
-			alt: photo.alt,
-			thumb: thumb.src,
-			thumbSet: thumb.srcSet.attribute,
-			full: full.src,
-			portrait: photo.image.height > photo.image.width,
-		});
+		cards.push({ kind: 'photo', alt: photo.alt, thumb: thumb.src, thumbSet: thumb.srcSet.attribute, full: full.src, portrait: photo.image.height > photo.image.width });
 	}
 }
 const life = await Promise.all(lifePhotos.map((photo) => getImage({ src: photo, width: 960, format: 'webp' })));
 const lifeUrls = life.map((photo) => photo.src);
+
+/*
+ * Places on the sphere: three rows (equator, below, above), the life card in front, the other
+ * cards around the sphere in chronological order. Every row is shifted a third of a column,
+ * so neighbors never stand on top of each other.
+ */
+const ROWS = [0, -30, 30];
+const slots = cards.length + 1;
+const columns = Math.ceil(slots / ROWS.length);
+const step = 360 / columns;
+const place = (k: number) => {
+	const row = k % ROWS.length;
+	const lon = Math.floor(k / ROWS.length) * step + row * (step / ROWS.length);
+	return `--lon: ${lon.toFixed(2)}deg; --lat: ${ROWS[row]}deg`;
+};
 ---
 
 <dialog
@@ -62,18 +66,18 @@ const lifeUrls = life.map((photo) => photo.src);
 	data-alternate={localePath(otherLang(lang), 'explore/')}
 	data-title={`${t('cloud.title')} · ${site.name}`}
 >
-	<div class="cloud__sheet" data-material="filled-1">
+	<div class="cloud__stage" data-material="filled-1">
+		<!-- first in the DOM: the close button gets the focus when the layer opens -->
 		<header class="cloud__bar">
 			<h2 class="cloud__title" id="cloud-title">{t('cloud.title')}</h2>
-			<p class="cloud__hint" data-emphasis="low" aria-hidden="true">{t('cloud.hint')}</p>
-			<div data-size="xl">
+			<p class="cloud__hint" id="cloud-hint" data-emphasis="low">{t('cloud.hint')}</p>
+			<div class="cloud__close" data-size="xl">
 				<Button href={localePath(lang)} material="filled-2" icon="close" label={t('cloud.close')} data-close />
 			</div>
 		</header>
-
-		<div class="cloud__canvas" tabindex="0" role="region" aria-label={t('cloud.title')}>
-			<ol class="cloud__field" role="list">
-				<li class="cloud__item cloud__item--life" style={offset(0)}>
+		<div class="cloud__sphere" tabindex="0" role="region" aria-label={t('cloud.title')} aria-describedby="cloud-hint">
+			<ol class="cloud__world" role="list">
+				<li class="cloud__item cloud__item--life" style={place(0)}>
 					<figure class="life" data-life={JSON.stringify(lifeUrls)}>
 						<div class="life__frame">
 							<img
@@ -83,7 +87,6 @@ const lifeUrls = life.map((photo) => photo.src);
 								height={life[0].attributes.height}
 								alt={`${t('cloud.lifeAlt')} 1 / ${lifeUrls.length}`}
 								data-alt={t('cloud.lifeAlt')}
-								loading="lazy"
 								decoding="async"
 								draggable="false"
 							/>
@@ -97,7 +100,7 @@ const lifeUrls = life.map((photo) => photo.src);
 				{
 					cards.map((card, i) =>
 						card.kind === 'event' ? (
-							<li class="cloud__item cloud__item--event" style={offset(i + 1)}>
+							<li class="cloud__item cloud__item--event" style={place(i + 1)}>
 								<article class="event-card" data-material="filled-2">
 									<p class="event-card__when" data-emphasis="low">
 										{card.event.when} · {card.event.place}
@@ -114,9 +117,9 @@ const lifeUrls = life.map((photo) => photo.src);
 								</article>
 							</li>
 						) : (
-							<li class:list={['cloud__item cloud__item--photo', { 'cloud__item--portrait': card.portrait }]} style={offset(i + 1)}>
+							<li class:list={['cloud__item cloud__item--photo', { 'cloud__item--portrait': card.portrait }]} style={place(i + 1)}>
 								<button class="photo-card" type="button" data-full={card.full} data-caption={card.alt} aria-label={`${card.alt}, ${t('cloud.enlarge')}`}>
-									<img src={card.thumb} srcset={card.thumbSet} sizes="18rem" alt="" loading="lazy" decoding="async" draggable="false" />
+									<img src={card.thumb} srcset={card.thumbSet} sizes="20rem" alt="" loading="lazy" decoding="async" draggable="false" />
 								</button>
 							</li>
 						)
@@ -124,6 +127,7 @@ const lifeUrls = life.map((photo) => photo.src);
 				}
 			</ol>
 		</div>
+
 	</div>
 
 	<dialog class="cloud-viewer" aria-label={t('cloud.enlarge')}>
@@ -138,54 +142,153 @@ const lifeUrls = life.map((photo) => photo.src);
 </dialog>
 
 <script>
+	const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+
 	for (const cloud of document.querySelectorAll<HTMLDialogElement>('dialog.cloud')) {
-		const canvas = cloud.querySelector<HTMLElement>('.cloud__canvas')!;
+		const stage = cloud.querySelector<HTMLElement>('.cloud__stage')!;
+		const sphere = cloud.querySelector<HTMLElement>('.cloud__sphere')!;
+		const world = cloud.querySelector<HTMLElement>('.cloud__world')!;
 		const viewer = cloud.querySelector<HTMLDialogElement>('.cloud-viewer')!;
-		const lifeCard = cloud.querySelector<HTMLElement>('.cloud__item--life');
+		const items = [...cloud.querySelectorAll<HTMLElement>('.cloud__item')].map((element) => ({
+			element,
+			lon: parseFloat(element.style.getPropertyValue('--lon')),
+			lat: parseFloat(element.style.getPropertyValue('--lat')),
+		}));
 
-		// open: start with the life card in the middle of the field
-		const center = () => {
-			if (!lifeCard || getComputedStyle(canvas).overflowX !== 'auto') return;
-			canvas.scrollTo({
-				left: lifeCard.offsetLeft + lifeCard.offsetWidth / 2 - canvas.clientWidth / 2,
-				top: lifeCard.offsetTop + lifeCard.offsetHeight / 2 - canvas.clientHeight / 2,
-				behavior: 'instant',
-			});
+		// view direction: yaw around the vertical axis, pitch up and down (limited)
+		const view = { yaw: 0, pitch: 0 };
+		const target = { yaw: 0, pitch: 0 };
+		const velocity = { yaw: 0, pitch: 0 };
+		const PITCH = 40;
+		const clampPitch = (value: number) => Math.max(-PITCH, Math.min(PITCH, value));
+
+		// the radius follows the viewport, the perspective equals the radius: a card in front has scale 1
+		const resize = () => {
+			const radius = Math.round(Math.max(560, Math.min(1200, Math.max(innerWidth, innerHeight) * 0.62)));
+			stage.style.setProperty('--r', `${radius}px`);
 		};
-		new MutationObserver(() => cloud.open && requestAnimationFrame(center)).observe(cloud, { attributes: true, attributeFilter: ['open'] });
-		if (cloud.open) requestAnimationFrame(center);
 
-		// drag the field with a mouse; touch and trackpads scroll natively
-		let drag: { x: number; y: number; left: number; top: number; moved: boolean } | null = null;
-		canvas.addEventListener('pointerdown', (event) => {
-			if (event.pointerType !== 'mouse' || event.button !== 0 || (event.target as Element).closest('a, input, label')) return;
-			drag = { x: event.clientX, y: event.clientY, left: canvas.scrollLeft, top: canvas.scrollTop, moved: false };
-		});
-		canvas.addEventListener('pointermove', (event) => {
-			if (!drag) return;
-			const dx = event.clientX - drag.x;
-			const dy = event.clientY - drag.y;
-			if (!drag.moved && Math.hypot(dx, dy) < 4) return;
-			if (!drag.moved) {
-				drag.moved = true;
-				canvas.setPointerCapture(event.pointerId);
-				canvas.dataset.dragging = '';
+		let frame = 0;
+		const render = () => {
+			frame = 0;
+			const ease = reduceMotion.matches ? 1 : 0.18;
+			view.yaw += (target.yaw - view.yaw) * ease;
+			view.pitch += (target.pitch - view.pitch) * ease;
+			world.style.setProperty('--yaw', `${view.yaw}deg`);
+			world.style.setProperty('--pitch', `${view.pitch}deg`);
+			// cards far from the view direction fade out and cannot be hit
+			for (const item of items) {
+				const m = new DOMMatrix().rotateAxisAngleSelf(1, 0, 0, view.pitch).rotateAxisAngleSelf(0, 1, 0, view.yaw + item.lon).rotateAxisAngleSelf(1, 0, 0, item.lat);
+				const facing = -m.transformPoint({ x: 0, y: 0, z: -1 }).z;
+				const opacity = Math.max(0, Math.min(1, (facing - 0.35) / 0.3));
+				item.element.style.opacity = opacity.toFixed(2);
+				item.element.toggleAttribute('data-away', opacity < 0.05);
 			}
-			canvas.scrollLeft = drag.left - dx;
-			canvas.scrollTop = drag.top - dy;
+			const moving = Math.abs(target.yaw - view.yaw) > 0.05 || Math.abs(target.pitch - view.pitch) > 0.05;
+			if (!dragging && (Math.abs(velocity.yaw) > 0.02 || Math.abs(velocity.pitch) > 0.02) && !reduceMotion.matches) {
+				// a little inertia after letting go
+				target.yaw += velocity.yaw;
+				target.pitch = clampPitch(target.pitch + velocity.pitch);
+				velocity.yaw *= 0.92;
+				velocity.pitch *= 0.92;
+				request();
+			} else if (moving) request();
+		};
+		const request = () => {
+			if (!frame) frame = requestAnimationFrame(render);
+		};
+		const turnTo = (item: (typeof items)[number]) => {
+			velocity.yaw = velocity.pitch = 0;
+			// the nearest equivalent angle, so the sphere never spins the long way round
+			let yaw = -item.lon;
+			while (yaw - target.yaw > 180) yaw -= 360;
+			while (yaw - target.yaw < -180) yaw += 360;
+			target.yaw = yaw;
+			target.pitch = clampPitch(-item.lat);
+			request();
+		};
+
+		const start = () => {
+			resize();
+			view.yaw = target.yaw = view.pitch = target.pitch = 0;
+			request();
+		};
+		new MutationObserver(() => cloud.open && start()).observe(cloud, { attributes: true, attributeFilter: ['open'] });
+		addEventListener('resize', () => cloud.open && (resize(), request()));
+		if (cloud.open) start();
+
+		// drag to turn; a drag is not a click on the card below the pointer
+		let dragging = false;
+		let last = { x: 0, y: 0, time: 0 };
+		let moved = false;
+		const SPEED = 0.12;
+		sphere.addEventListener('pointerdown', (event) => {
+			if (event.button !== 0 || (event.target as Element).closest('a, input, label, .life__frame')) return;
+			dragging = true;
+			moved = false;
+			velocity.yaw = velocity.pitch = 0;
+			last = { x: event.clientX, y: event.clientY, time: event.timeStamp };
+		});
+		sphere.addEventListener('pointermove', (event) => {
+			if (!dragging) return;
+			const dx = event.clientX - last.x;
+			const dy = event.clientY - last.y;
+			if (!moved && Math.hypot(dx, dy) < 4) return;
+			if (!moved) {
+				moved = true;
+				sphere.setPointerCapture(event.pointerId);
+				sphere.dataset.dragging = '';
+			}
+			target.yaw += dx * SPEED;
+			target.pitch = clampPitch(target.pitch - dy * SPEED);
+			velocity.yaw = dx * SPEED * 0.5;
+			velocity.pitch = -dy * SPEED * 0.5;
+			last = { x: event.clientX, y: event.clientY, time: event.timeStamp };
+			request();
 		});
 		const end = (event: PointerEvent) => {
-			if (!drag) return;
-			if (drag.moved) {
-				// a drag is not a click on the photo below the pointer
-				canvas.addEventListener('click', (click) => click.stopPropagation(), { capture: true, once: true });
-				canvas.releasePointerCapture(event.pointerId);
+			if (!dragging) return;
+			dragging = false;
+			delete sphere.dataset.dragging;
+			if (moved) {
+				sphere.releasePointerCapture(event.pointerId);
+				sphere.addEventListener('click', (click) => click.stopPropagation(), { capture: true, once: true });
+				// no inertia when the pointer stood still before letting go
+				if (event.timeStamp - last.time > 80) velocity.yaw = velocity.pitch = 0;
+				request();
 			}
-			delete canvas.dataset.dragging;
-			drag = null;
 		};
-		canvas.addEventListener('pointerup', end);
-		canvas.addEventListener('pointercancel', end);
+		sphere.addEventListener('pointerup', end);
+		sphere.addEventListener('pointercancel', end);
+
+		// wheel and trackpad turn the sphere
+		sphere.addEventListener(
+			'wheel',
+			(event) => {
+				event.preventDefault();
+				const horizontal = Math.abs(event.deltaX) > Math.abs(event.deltaY);
+				target.yaw -= (horizontal ? event.deltaX : event.deltaY) * 0.08;
+				if (horizontal) target.pitch = clampPitch(target.pitch + event.deltaY * 0.08);
+				request();
+			},
+			{ passive: false }
+		);
+
+		// arrow keys on the sphere, and focus brings a card to the front
+		sphere.addEventListener('keydown', (event) => {
+			if (event.target !== sphere) return;
+			const keys: Record<string, [number, number]> = { ArrowLeft: [15, 0], ArrowRight: [-15, 0], ArrowUp: [0, 10], ArrowDown: [0, -10] };
+			const turn = keys[event.key];
+			if (!turn) return;
+			event.preventDefault();
+			target.yaw += turn[0];
+			target.pitch = clampPitch(target.pitch + turn[1]);
+			request();
+		});
+		sphere.addEventListener('focusin', (event) => {
+			const item = items.find(({ element }) => element.contains(event.target as Node));
+			if (item) turnTo(item);
+		});
 
 		// photo viewer inside the layer: Escape and the close button close only the photo
 		cloud.addEventListener('click', (event) => {
@@ -201,7 +304,6 @@ const lifeUrls = life.map((photo) => photo.src);
 		viewer.addEventListener('click', (event) => {
 			if (event.target === viewer || (event.target as Element).closest('[data-viewer-close]')) viewer.close();
 		});
-		viewer.addEventListener('cancel', (event) => event.stopPropagation());
 
 		// growing older: the range input, or dragging across the photo
 		const life = cloud.querySelector<HTMLElement>('.life');
@@ -209,7 +311,7 @@ const lifeUrls = life.map((photo) => photo.src);
 			const urls: string[] = JSON.parse(life.dataset.life!);
 			const image = life.querySelector<HTMLImageElement>('.life__image')!;
 			const range = life.querySelector<HTMLInputElement>('.life__range')!;
-			const frame = life.querySelector<HTMLElement>('.life__frame')!;
+			const lifeFrame = life.querySelector<HTMLElement>('.life__frame')!;
 			let loaded = false;
 			const preload = () => {
 				if (loaded) return;
@@ -224,23 +326,23 @@ const lifeUrls = life.map((photo) => photo.src);
 			};
 			range.addEventListener('input', () => show(Number(range.value)));
 			range.addEventListener('focus', preload);
-			frame.addEventListener('pointerenter', preload);
-			frame.addEventListener('pointerdown', (event) => {
-				event.stopPropagation();
+			lifeFrame.addEventListener('pointerenter', preload);
+			lifeFrame.addEventListener('pointerdown', (event) => {
 				preload();
-				frame.setPointerCapture(event.pointerId);
-				const box = frame.getBoundingClientRect();
+				lifeFrame.setPointerCapture(event.pointerId);
+				const box = lifeFrame.getBoundingClientRect();
 				const at = (x: number) => show(Math.round(((x - box.left) / box.width) * (urls.length - 1)) + 1);
 				at(event.clientX);
 				const move = (e: PointerEvent) => at(e.clientX);
-				frame.addEventListener('pointermove', move);
-				frame.addEventListener('pointerup', () => frame.removeEventListener('pointermove', move), { once: true });
+				lifeFrame.addEventListener('pointermove', move);
+				lifeFrame.addEventListener('pointerup', () => lifeFrame.removeEventListener('pointermove', move), { once: true });
 			});
 		}
 	}
 </script>
 
 <style>
+	/* full screen, no frame */
 	.cloud {
 		position: fixed;
 		inset: 0;
@@ -250,7 +352,7 @@ const lifeUrls = life.map((photo) => photo.src);
 		max-inline-size: none;
 		max-block-size: none;
 		margin: 0;
-		padding: var(--base-size-400);
+		padding: 0;
 		border: 0;
 		background: transparent;
 		color: inherit;
@@ -261,38 +363,89 @@ const lifeUrls = life.map((photo) => photo.src);
 		display: none;
 	}
 
-	.cloud[open]:not(:modal) {
-		background: rgb(0 0 0 / 0.4);
-	}
-
 	.cloud::backdrop {
-		background: rgb(0 0 0 / 0.4);
-		backdrop-filter: blur(6px);
+		background: transparent;
 	}
 
-	.cloud__sheet {
-		display: flex;
-		flex-direction: column;
+	.cloud__stage {
+		--r: 900px;
+		position: relative;
 		block-size: 100%;
-		border-radius: var(--radius-500);
-		background: var(--background-enabled);
 		overflow: hidden;
-		transition: opacity 0.3s, scale 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+		background: var(--background-enabled);
+		transition: opacity 0.4s;
 	}
 
 	@starting-style {
-		.cloud[open]:not([data-instant]) .cloud__sheet {
+		.cloud[open]:not([data-instant]) .cloud__stage {
 			opacity: 0;
-			scale: 0.97;
 		}
 	}
 
+	/* the eye sits in the center of the sphere: perspective = radius */
+	.cloud__sphere {
+		position: absolute;
+		inset: 0;
+		perspective: var(--r);
+		cursor: grab;
+		touch-action: none;
+		user-select: none;
+	}
+
+	.cloud__sphere[data-dragging] {
+		cursor: grabbing;
+	}
+
+	.cloud__sphere:focus-visible {
+		outline: 2px solid var(--border-enabled);
+		outline-offset: -6px;
+	}
+
+	.cloud__world {
+		position: absolute;
+		inset-block-start: 50%;
+		inset-inline-start: 50%;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		transform-style: preserve-3d;
+		transform: translateZ(var(--r)) rotateX(var(--pitch, 0deg)) rotateY(var(--yaw, 0deg));
+		will-change: transform;
+	}
+
+	/* every card: turned to its place, pushed out to the inside of the sphere, facing the center */
+	.cloud__item {
+		position: absolute;
+		inline-size: min(18rem, 70vw);
+		transform: translate(-50%, -50%) rotateY(var(--lon)) rotateX(var(--lat)) translateZ(calc(-1 * var(--r)));
+		backface-visibility: hidden;
+		transition: opacity 0.2s;
+	}
+
+	.cloud__item[data-away] {
+		pointer-events: none;
+	}
+
+	.cloud__item--life {
+		inline-size: min(30rem, 84vw);
+	}
+
+	.cloud__item--portrait {
+		inline-size: min(13.5rem, 56vw);
+	}
+
+	/* title and close button float above the sphere */
 	.cloud__bar {
+		position: absolute;
+		inset: 0 0 auto;
 		display: flex;
 		align-items: center;
 		gap: var(--grouped-content-elements);
-		padding: var(--base-size-400) var(--base-size-400) var(--base-size-400) var(--base-size-600);
-		border-block-end: var(--border-width) solid var(--border-enabled-decorative);
+		padding: var(--base-size-500) var(--base-size-500) var(--base-size-500) var(--page-padding);
+		z-index: 1;
+		/* cards turning past fade under the title */
+		background: linear-gradient(var(--background-enabled) 55%, transparent);
+		pointer-events: none;
 	}
 
 	.cloud__title {
@@ -308,74 +461,14 @@ const lifeUrls = life.map((photo) => photo.src);
 		font-size: var(--font-size-small);
 	}
 
-	/* small screens: one column that scrolls */
-	.cloud__canvas {
-		flex: 1;
-		overflow-y: auto;
-		overscroll-behavior: contain;
+	.cloud__close {
+		margin-inline-start: auto;
+		pointer-events: auto;
 	}
 
-	.cloud__canvas:focus-visible {
-		outline: 2px solid var(--border-enabled);
-		outline-offset: -4px;
-	}
-
-	.cloud__field {
-		display: grid;
-		gap: var(--content-collection);
-		margin: 0;
-		padding: var(--base-size-600);
-		list-style: none;
-	}
-
-	.cloud__item {
-		min-inline-size: 0;
-	}
-
-	/* wide screens: a free field to drag through */
-	@media (width >= 48em) {
-		.cloud__canvas {
-			overflow: auto;
-			cursor: grab;
-			scrollbar-width: thin;
-		}
-
-		.cloud__canvas[data-dragging] {
-			cursor: grabbing;
-			user-select: none;
-		}
-
-		.cloud__field {
-			grid-template-columns: repeat(9, 17rem);
-			grid-auto-flow: dense;
-			align-items: start;
-			gap: var(--base-size-1600) var(--base-size-1000);
-			inline-size: max-content;
-			padding: var(--base-size-2400);
-		}
-
-		.cloud__item {
-			translate: calc(var(--dx) * 1.75rem) calc(var(--dy) * 2.5rem);
-		}
-
-		.cloud__item--life {
-			grid-column: 4 / span 2;
-			grid-row: 2 / span 2;
-			translate: none;
-		}
-
-		.cloud__item--portrait {
-			grid-row: span 2;
-		}
-	}
-
-	.cloud__hint {
-		visibility: hidden;
-	}
-
-	@media (width >= 48em) and (pointer: fine) {
+	@media (width < 48em) {
 		.cloud__hint {
-			visibility: visible;
+			display: none;
 		}
 	}
 
@@ -387,7 +480,7 @@ const lifeUrls = life.map((photo) => photo.src);
 		border: var(--border-width) solid var(--border-enabled-decorative);
 		border-radius: var(--radius-300);
 		background: var(--background-enabled);
-		cursor: auto;
+		user-select: text;
 	}
 
 	.event-card p {
@@ -429,7 +522,7 @@ const lifeUrls = life.map((photo) => photo.src);
 		cursor: zoom-in;
 	}
 
-	.cloud__canvas[data-dragging] .photo-card {
+	.cloud__sphere[data-dragging] .photo-card {
 		cursor: grabbing;
 	}
 
@@ -456,14 +549,17 @@ const lifeUrls = life.map((photo) => photo.src);
 		display: grid;
 		gap: var(--base-size-400);
 		margin: 0;
+		padding: var(--base-size-400);
+		border: var(--border-width) solid var(--border-enabled-decorative);
+		border-radius: var(--radius-400);
+		background: var(--background-enabled);
 	}
 
 	.life__frame {
 		overflow: hidden;
-		border: var(--border-width) solid var(--border-enabled-decorative);
 		border-radius: var(--radius-300);
 		cursor: ew-resize;
-		touch-action: pan-y;
+		touch-action: none;
 	}
 
 	.life__image {
@@ -472,7 +568,6 @@ const lifeUrls = life.map((photo) => photo.src);
 		block-size: auto;
 		aspect-ratio: 16 / 9;
 		object-fit: cover;
-		user-select: none;
 		-webkit-user-drag: none;
 	}
 
@@ -497,13 +592,12 @@ const lifeUrls = life.map((photo) => photo.src);
 		max-block-size: 92vh;
 		padding: 0;
 		border: 0;
-		border-radius: var(--radius-300);
 		background: transparent;
 		overflow: visible;
 	}
 
 	.cloud-viewer::backdrop {
-		background: rgb(0 0 0 / 0.75);
+		background: rgb(0 0 0 / 0.8);
 	}
 
 	.cloud-viewer__figure {
@@ -530,5 +624,12 @@ const lifeUrls = life.map((photo) => photo.src);
 		position: absolute;
 		inset-block-start: var(--base-size-300);
 		inset-inline-end: var(--base-size-300);
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.cloud__stage,
+		.cloud__item {
+			transition: none;
+		}
 	}
 </style>
