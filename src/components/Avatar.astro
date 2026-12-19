@@ -98,6 +98,7 @@ const { label } = Astro.props;
 		new IntersectionObserver(([entry]) => (visible = entry.isIntersecting)).observe(figure);
 		const gaze = { x: 0, y: 0 };
 		const offset = new THREE.Quaternion();
+		const pose = new THREE.Quaternion();
 		const euler = new THREE.Euler();
 		const tick = () => {
 			requestAnimationFrame(tick);
@@ -110,10 +111,14 @@ const { label } = Astro.props;
 			const ease = still ? 1 : 0.08;
 			gaze.x += (look.x - gaze.x) * ease;
 			gaze.y += (look.y - gaze.y) * ease;
-			// the mixer has written the clip pose; reapply it in reduced motion, where the mixer stands
-			if (still) mixer.update(0);
-			if (head) head.quaternion.multiply(offset.setFromEuler(euler.set(gaze.y * 0.25, gaze.x * 0.5, 0)));
+			// the mixer writes a bone only when its clip value changes, so the head offset is applied
+			// for this render only and removed again; otherwise it would add up frame by frame
+			if (head) {
+				pose.copy(head.quaternion);
+				head.quaternion.multiply(offset.setFromEuler(euler.set(gaze.y * 0.25, gaze.x * 0.5, 0)));
+			}
 			renderer.render(scene, camera);
+			if (head) head.quaternion.copy(pose);
 		};
 		tick();
 		figure.dataset.ready = '';
