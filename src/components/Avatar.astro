@@ -1,0 +1,172 @@
+---
+/**
+ * 3D avatar (test): public/models/avatar.glb, made with Avaturn, optimized with glTF Transform
+ * (meshopt geometry, WebP textures, about 1.1 MB). Three.js is loaded only when the avatar
+ * comes into view. The model has no animations, so the script lowers the arms from the
+ * T-pose and adds a calm idle: breathing, a little sway, the head follows the pointer.
+ * Drag turns the avatar. With reduced motion it stands still.
+ */
+import { withBase } from '../i18n/utils';
+
+interface Props {
+	label: string;
+}
+const { label } = Astro.props;
+---
+
+<figure class="avatar" data-src={withBase('models/avatar.glb')} role="img" aria-label={label}>
+	<canvas class="avatar__canvas"></canvas>
+</figure>
+
+<script>
+	import type { Bone } from 'three';
+
+	const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+
+	const start = async (figure: HTMLElement) => {
+		const THREE = await import('three');
+		const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js');
+		const { MeshoptDecoder } = await import('three/addons/libs/meshopt_decoder.module.js');
+		const { RoomEnvironment } = await import('three/addons/environments/RoomEnvironment.js');
+
+		const canvas = figure.querySelector('canvas')!;
+		const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+		renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+		renderer.outputColorSpace = THREE.SRGBColorSpace;
+		renderer.toneMapping = THREE.ACESFilmicToneMapping;
+
+		const scene = new THREE.Scene();
+		const pmrem = new THREE.PMREMGenerator(renderer);
+		scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+		const light = new THREE.DirectionalLight(0xffffff, 1.6);
+		light.position.set(1.5, 3, 2.5);
+		scene.add(light);
+
+		const camera = new THREE.PerspectiveCamera(26, 1, 0.1, 20);
+		const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+		const gltf = await loader.loadAsync(figure.dataset.src!);
+		const model = gltf.scene;
+		const pivot = new THREE.Group();
+		pivot.add(model);
+		scene.add(pivot);
+
+		// stand on the floor, centered
+		const box = new THREE.Box3().setFromObject(model);
+		const size = box.getSize(new THREE.Vector3());
+		const center = box.getCenter(new THREE.Vector3());
+		model.position.sub(new THREE.Vector3(center.x, box.min.y, center.z));
+		camera.position.set(0, size.y * 0.56, size.y * 2.35);
+		camera.lookAt(0, size.y * 0.52, 0);
+
+		const bone = (name: string) => model.getObjectByName(name) as Bone | undefined;
+		// T-pose to relaxed arms: turn each upper arm so it points down, slightly out and forward
+		const lower = (arm: string, fore: string, side: number) => {
+			const a = bone(arm);
+			const f = bone(fore);
+			if (!a || !f || !a.parent) return;
+			model.updateMatrixWorld(true);
+			const from = f.getWorldPosition(new THREE.Vector3()).sub(a.getWorldPosition(new THREE.Vector3())).normalize();
+			const to = new THREE.Vector3(side * 0.18, -1, 0.08).normalize();
+			const turn = new THREE.Quaternion().setFromUnitVectors(from, to);
+			const parent = a.parent.getWorldQuaternion(new THREE.Quaternion());
+			const world = a.getWorldQuaternion(new THREE.Quaternion());
+			a.quaternion.copy(parent.invert().multiply(turn.multiply(world)));
+		};
+		lower('LeftArm', 'LeftForeArm', 1);
+		lower('RightArm', 'RightForeArm', -1);
+		const spine = bone('Spine1');
+		const head = bone('Head');
+		const neck = bone('Neck');
+		const rest = new Map([spine, head, neck].filter(Boolean).map((b) => [b!, b!.quaternion.clone()]));
+
+		const resize = () => {
+			const { width, height } = figure.getBoundingClientRect();
+			renderer.setSize(width, height, false);
+			camera.aspect = width / height;
+			camera.updateProjectionMatrix();
+		};
+		new ResizeObserver(resize).observe(figure);
+		resize();
+
+		// pointer: the head looks towards it; drag turns the whole avatar
+		const look = { x: 0, y: 0 };
+		let yaw = 0;
+		let targetYaw = 0;
+		let drag: { x: number; yaw: number } | null = null;
+		addEventListener('pointermove', (event) => {
+			const r = figure.getBoundingClientRect();
+			look.x = Math.max(-1, Math.min(1, (event.clientX - (r.left + r.width / 2)) / (innerWidth / 2)));
+			look.y = Math.max(-1, Math.min(1, (event.clientY - (r.top + r.height * 0.25)) / (innerHeight / 2)));
+			if (drag) targetYaw = drag.yaw + (event.clientX - drag.x) * 0.01;
+		});
+		figure.addEventListener('pointerdown', (event) => {
+			drag = { x: event.clientX, yaw: targetYaw };
+			figure.setPointerCapture(event.pointerId);
+		});
+		figure.addEventListener('pointerup', () => (drag = null));
+		figure.addEventListener('pointercancel', () => (drag = null));
+
+		const clock = new THREE.Clock();
+		let visible = true;
+		new IntersectionObserver(([entry]) => (visible = entry.isIntersecting)).observe(figure);
+		const offset = new THREE.Quaternion();
+		const euler = new THREE.Euler();
+		const tick = () => {
+			requestAnimationFrame(tick);
+			if (!visible) return;
+			const t = clock.getElapsedTime();
+			const still = reduceMotion.matches;
+			yaw += (targetYaw - yaw) * 0.12;
+			pivot.rotation.y = yaw;
+			if (spine) spine.quaternion.copy(rest.get(spine)!).multiply(offset.setFromEuler(euler.set(still ? 0 : Math.sin(t * 1.6) * 0.012, 0, still ? 0 : Math.sin(t * 0.5) * 0.02)));
+			if (head) head.quaternion.slerp(rest.get(head)!.clone().multiply(offset.setFromEuler(euler.set(look.y * 0.25, look.x * 0.5, 0))), still ? 1 : 0.08);
+			renderer.render(scene, camera);
+		};
+		tick();
+		figure.dataset.ready = '';
+	};
+
+	for (const figure of document.querySelectorAll<HTMLElement>('.avatar')) {
+		const observer = new IntersectionObserver(([entry]) => {
+			if (!entry.isIntersecting) return;
+			observer.disconnect();
+			start(figure).catch((error) => {
+				console.warn('avatar', error);
+				figure.hidden = true;
+			});
+		}, { rootMargin: '200px' });
+		observer.observe(figure);
+	}
+</script>
+
+<style>
+	.avatar {
+		position: relative;
+		margin: 0;
+		aspect-ratio: 3 / 4;
+		cursor: grab;
+		touch-action: pan-y;
+		opacity: 0;
+		transition: opacity 0.6s;
+	}
+
+	.avatar[data-ready] {
+		opacity: 1;
+	}
+
+	.avatar:active {
+		cursor: grabbing;
+	}
+
+	.avatar__canvas {
+		display: block;
+		inline-size: 100%;
+		block-size: 100%;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.avatar {
+			transition: none;
+		}
+	}
+</style>

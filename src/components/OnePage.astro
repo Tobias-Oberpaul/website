@@ -7,6 +7,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import '../demos/demo.css';
 import ProjectCard from './ProjectCard.astro';
+import Avatar from './Avatar.astro';
 import Button from './Button.astro';
 import CloudDialog from './CloudDialog.astro';
 import ProjectDialog from './ProjectDialog.astro';
@@ -59,6 +60,7 @@ const route = open ? `work/${openSlug}/` : cloudOpen ? 'explore/' : '';
 
 		<section class="container section" id="about" aria-labelledby="about-title">
 			<h2 class="label" id="about-title">{t('about.title')}</h2>
+			<div class="about">
 			<div class="about__body">
 				{about.map((paragraph) => <p>{paragraph}</p>)}
 				<ol class="experience" role="list">
@@ -84,6 +86,8 @@ const route = open ? `work/${openSlug}/` : cloudOpen ? 'explore/' : '';
 						aria-controls="project-explore">{t('cloud.open')}</Button
 					>
 				</p>
+			</div>
+			<Avatar label={t('about.avatar')} />
 			</div>
 		</section>
 	</div>
@@ -140,6 +144,28 @@ const route = open ? `work/${openSlug}/` : cloudOpen ? 'explore/' : '';
 		margin: var(--grouped-content-collections) 0 0;
 		padding: 0;
 		list-style: none;
+	}
+
+	.about {
+		display: grid;
+		gap: var(--grouped-content-collections);
+	}
+
+	.about :global(.avatar) {
+		max-inline-size: 24rem;
+	}
+
+	@media (width >= 64em) {
+		.about {
+			grid-template-columns: minmax(0, var(--text-width)) minmax(0, 1fr);
+			align-items: start;
+			gap: calc(2 * var(--grouped-content-collections));
+		}
+
+		.about :global(.avatar) {
+			justify-self: center;
+			inline-size: 100%;
+		}
 	}
 
 	.about__more {

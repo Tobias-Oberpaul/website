@@ -26,6 +26,7 @@ const en = {
 
 	'about.title': 'About',
 	'about.present': 'today',
+	'about.avatar': '3D avatar of Tobias, drag to turn',
 
 	'cloud.open': 'Explore more about me',
 	'cloud.title': 'More about me',
@@ -73,6 +74,7 @@ const de: Record<keyof typeof en, string> = {
 
 	'about.title': 'Über mich',
 	'about.present': 'heute',
+	'about.avatar': '3D-Avatar von Tobias, ziehen zum Drehen',
 
 	'cloud.open': 'Mehr von mir entdecken',
 	'cloud.title': 'Mehr über mich',

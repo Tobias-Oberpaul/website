@@ -24,7 +24,7 @@ const modes = [
 ---
 
 <header class="header">
-	<div class="container header__inner">
+	<div class="header__inner">
 		<a class="header__name" href={localePath(lang)}>{site.name}</a>
 		<div class="header__tools" data-size="lg">
 			<!-- the pressed state is set by src/scripts/mode.ts, the system setting decides until a choice -->
@@ -43,12 +43,24 @@ const modes = [
 </script>
 
 <style>
+	/* fixed at the outer edges of the window: always visible, beside the content column */
+	.header {
+		position: fixed;
+		inset: 0 0 auto;
+		z-index: 20;
+		pointer-events: none;
+	}
+
 	.header__inner {
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
 		gap: var(--same-content-elements);
-		padding-block: var(--base-size-600);
+		padding: var(--base-size-500);
+	}
+
+	.header__inner > * {
+		pointer-events: auto;
 	}
 
 	.header__name {
