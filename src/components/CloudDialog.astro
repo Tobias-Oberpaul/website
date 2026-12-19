@@ -146,7 +146,16 @@ const placeData = (slot: number) => points[order[slot]];
 				}
 			</ol>
 		</div>
-
+		<!-- tooltip at the pointer: what a click does here (like "View project" on the tiles) -->
+		<span
+			class="cloud__tip"
+			data-material="inverted"
+			data-size="sm"
+			aria-hidden="true"
+			data-tip-event={t('cloud.tipEvent')}
+			data-tip-life={t('cloud.tipLife')}
+			data-tip-photo={t('cloud.tipPhoto')}
+			data-tip-play={t('cloud.play')}></span>
 	</div>
 
 	<!-- full screen: close top right, caption and actions in a fixed bar, only the photo moves -->
@@ -422,6 +431,32 @@ const placeData = (slot: number) => points[order[slot]];
 			stack.addEventListener('focusout', (event) => !stack.contains(event.relatedTarget as Node) && reset());
 		}
 
+		/*
+		 * Tooltip at the pointer, only for a mouse: on a card that is not in the middle yet it says
+		 * that a click shows it; in the middle it names what a click on the photo does. Over links,
+		 * the empty sphere and while dragging it hides.
+		 */
+		const tip = stage.querySelector<HTMLElement>('.cloud__tip')!;
+		const hideTip = () => tip.removeAttribute('data-visible');
+		const tipFor = (target: Element) => {
+			const item = target.closest('.cloud__item');
+			if (!item || target.closest('a')) return null;
+			const life = item.classList.contains('cloud__item--life');
+			if (!item.hasAttribute('data-active')) return life ? tip.dataset.tipLife : tip.dataset.tipEvent;
+			if (target.closest('.life-card')) return tip.dataset.tipPlay;
+			if (target.closest('.photo-card')) return tip.dataset.tipPhoto;
+			return null;
+		};
+		sphere.addEventListener('pointermove', (event) => {
+			const text = event.pointerType === 'mouse' && !sphere.hasAttribute('data-dragging') ? tipFor(event.target as Element) : null;
+			if (!text) return hideTip();
+			const box = stage.getBoundingClientRect();
+			tip.textContent = text;
+			tip.style.translate = `${event.clientX - box.left}px ${event.clientY - box.top}px`;
+			tip.setAttribute('data-visible', '');
+		});
+		for (const type of ['pointerleave', 'pointerdown', 'wheel', 'keydown'] as const) sphere.addEventListener(type, hideTip);
+
 		// viewer inside the layer: a photo, or the life sequence playing in a loop.
 		// Escape and the close button close only the viewer.
 		const media = viewer.querySelector<HTMLElement>('.cloud-viewer__media')!;
@@ -575,6 +610,34 @@ const placeData = (slot: number) => points[order[slot]];
 
 	.cloud::backdrop {
 		background: transparent;
+	}
+
+	.cloud__tip {
+		position: absolute;
+		z-index: 30;
+		inset: 0 auto auto 0;
+		padding: var(--base-size-100) var(--base-size-300);
+		border-radius: var(--radius-full);
+		background: var(--background-enabled);
+		color: var(--text-enabled);
+		font-size: var(--text-font-size);
+		line-height: var(--text-line-height);
+		white-space: nowrap;
+		pointer-events: none;
+		/* above and right of the pointer, so it never covers what is clicked (as on the tiles) */
+		margin: calc(-1 * var(--base-size-1000)) 0 0 var(--base-size-300);
+		opacity: 0;
+		transition: opacity 0.15s;
+	}
+
+	.cloud__tip[data-visible] {
+		opacity: 1;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.cloud__tip {
+			transition: none;
+		}
 	}
 
 	.cloud__stage {
