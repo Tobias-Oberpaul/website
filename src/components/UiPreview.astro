@@ -15,8 +15,10 @@ interface Props {
 	ratio?: string;
 	/** wider than the text column (in the project overlay) */
 	wide?: boolean;
+	/** the content brings its own frame (a device): no window panel, it fills the stage */
+	bare?: boolean;
 }
-const { label, size = 'sm', ratio = '4/3', wide = false } = Astro.props;
+const { label, size = 'sm', ratio = '4/3', wide = false, bare = false } = Astro.props;
 // optional text above the UI, inside the frame (the project tile: title and description)
 const hasHeader = Astro.slots.has('header');
 ---
@@ -36,12 +38,24 @@ const hasHeader = Astro.slots.has('header');
 		)
 	}
 	<div class="ui-preview__stage">
-		<div class="ui-preview__panel" data-material="filled-1" data-size={size}>
-			<div class="ui-preview__bar" aria-hidden="true"><span></span><span></span><span></span></div>
-			<div class="ui-preview__content">
-				<slot />
-			</div>
-		</div>
+		{
+			bare ? (
+				<div class="ui-preview__device">
+					<slot />
+				</div>
+			) : (
+				<div class="ui-preview__panel" data-material="filled-1" data-size={size}>
+					<div class="ui-preview__bar" aria-hidden="true">
+						<span />
+						<span />
+						<span />
+					</div>
+					<div class="ui-preview__content">
+						<slot />
+					</div>
+				</div>
+			)
+		}
 	</div>
 </div>
 
@@ -92,6 +106,13 @@ const hasHeader = Astro.slots.has('header');
 
 	.ui-preview__header + .ui-preview__stage .ui-preview__panel {
 		inset-block-start: 0;
+	}
+
+	/* a device fills the stage; it lies above the card link like the panel */
+	.ui-preview__device {
+		position: absolute;
+		inset: 0;
+		z-index: 2;
 	}
 
 	.ui-preview__bar {

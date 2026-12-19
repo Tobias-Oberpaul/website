@@ -5,6 +5,7 @@
  */
 import AiCompanion from './AiCompanion.astro';
 import DesignSystem from './DesignSystem.astro';
+import DesignSystemSite from './DesignSystemSite.astro';
 import Journey from './Journey.astro';
 import Modes from './Modes.astro';
 import PassengerInformation from './PassengerInformation.astro';
@@ -15,6 +16,7 @@ export type { DemoKey };
 
 export const demos: Record<DemoKey, typeof DesignSystem> = {
 	'design-system': DesignSystem,
+	'design-system-site': DesignSystemSite,
 	'travel-assistant': TravelAssistant,
 	'ai-companion': AiCompanion,
 	'passenger-information': PassengerInformation,

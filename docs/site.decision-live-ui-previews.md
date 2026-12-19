@@ -20,7 +20,16 @@ Conclusion: a real, working piece of UI, cut off by its frame. Text can be selec
 - The demos double as proof of the Foundation (sizes, attaching, color modes) and follow light and dark mode with the page.
 - Hypothesis: real UI reads as hands-on work more than a picture of it, which supports the positioning in the briefing (craft, systems, technical understanding).
 
+## Exception: a device instead of the window (DB UX Design System)
+
+- Direction from Tobias (19 Dec 2026): the design system is shown as a 3D laptop with the live platform design-system.deutschebahn.com on its screen, turned by dragging. A rebuilt piece of UI said less about the system than its real platform.
+- `src/components/Laptop.astro`: three.js, the laptop built from a few rounded boxes (no model file), a screenshot of the live site (19 Dec 2026, `public/work/db-ux-design-system/website.jpg`, 1920 x 1200, about 145 KB) as screen texture. Three.js is loaded only when the laptop comes into view and is shared with the avatar; a frame is drawn only while something moves (the lid opening, a drag), there is no render loop at rest. Without JavaScript or WebGL the screenshot is shown flat.
+- `UiPreview bare`: no window panel, the device fills the stage. Which demos are bare is listed in `src/demos/keys.ts` (`bareDemos`).
+- In the tile a click without dragging opens the project, a drag only turns the laptop. Observation (19 Dec 2026, headless Chromium): drag does not open the overlay, a click does.
+- Trade-off: a raster screenshot goes stale with the platform and does not follow the site's dark mode. Accepted, because it is the real product and the user asked for it; renew it with the platform.
+
 ## Open questions
 
+- Unknown: whether the laptop is fast enough on older phones; it is one more WebGL context next to the avatar (and a second one when the overlay is open).
 - Unknown: which real UI each project shows. The current demos are placeholders with sample data (stations, times, lines) and must not be read as project results.
 - Unknown: whether the overlay should show more than one demo or larger parts of a UI.

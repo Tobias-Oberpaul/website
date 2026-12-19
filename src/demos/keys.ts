@@ -5,6 +5,7 @@
  */
 export const demoKeys = [
 	'design-system',
+	'design-system-site',
 	'travel-assistant',
 	'ai-companion',
 	'passenger-information',
@@ -13,3 +14,6 @@ export const demoKeys = [
 ] as const;
 
 export type DemoKey = (typeof demoKeys)[number];
+
+/** demos that bring their own frame (a device): shown without the cropped window panel */
+export const bareDemos: readonly DemoKey[] = ['design-system-site'];

@@ -1,0 +1,21 @@
+---
+/**
+ * DB UX Design System: the live platform design-system.deutschebahn.com on a laptop, turned by
+ * dragging. Screenshot of the live site (19 Dec 2026), not material of the old portfolio.
+ * Shown without the window frame of the other previews (bare, see keys.ts).
+ */
+import Laptop from '../components/Laptop.astro';
+import type { Lang } from '../i18n/utils';
+
+interface Props {
+	lang: Lang;
+	size: 'sm' | 'md';
+}
+const { lang } = Astro.props;
+const alt = {
+	en: 'Laptop with the start page of design-system.deutschebahn.com: DB Design System, for outstanding digital products. Drag to turn it.',
+	de: 'Laptop mit der Startseite von design-system.deutschebahn.com: DB Design System, for outstanding digital products. Ziehen dreht ihn.',
+}[lang];
+---
+
+<Laptop src="work/db-ux-design-system/website.jpg" alt={alt} />

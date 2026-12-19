@@ -11,6 +11,7 @@ import Figure from './Figure.astro';
 import Gallery from './Gallery.astro';
 import UiPreview from './UiPreview.astro';
 import { demos } from '../demos';
+import { bareDemos } from '../demos/keys';
 import Companion from '../demos/AiCompanion.astro';
 import ContextChoice from '../visuals/ContextChoice.astro';
 import DomainExtension from '../visuals/DomainExtension.astro';
@@ -101,7 +102,7 @@ const id = `project-${slug}`;
 				)
 			}
 
-			<UiPreview label={`${title}: ${t('work.preview')}`} size="md" ratio="16/9" wide>
+			<UiPreview label={`${title}: ${t('work.preview')}`} size="md" ratio="16/9" wide bare={bareDemos.includes(demo)}>
 				<Demo lang={lang} size="md" />
 			</UiPreview>
 

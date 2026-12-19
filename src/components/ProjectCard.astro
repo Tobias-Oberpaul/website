@@ -9,6 +9,7 @@
  */
 import UiPreview from './UiPreview.astro';
 import { demos } from '../demos';
+import { bareDemos } from '../demos/keys';
 import { localePath, useTranslations, type Lang } from '../i18n/utils';
 import { slugOf, type Project } from '../lib/projects';
 
@@ -24,7 +25,7 @@ const Demo = demos[demo];
 ---
 
 <article class="project-card">
-	<UiPreview label={`${title}: ${t('work.preview')}`} ratio="6/5">
+	<UiPreview label={`${title}: ${t('work.preview')}`} ratio="6/5" bare={bareDemos.includes(demo)}>
 		<Fragment slot="header">
 			<h3 class="project-card__title">
 				<a
