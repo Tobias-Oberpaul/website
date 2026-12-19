@@ -19,6 +19,7 @@ Observation (screenshots of the three references, 19 Dec 2026): one large statem
 | Color mode switch: light, dark, passenger information | Added 19 Dec 2026 on request: the third mode, a minimal allusion to station displays (Foundation color `navy`, origin `#192176`, material `origin`, dark scheme), has no system setting, so it needs a control. Light and dark follow the system until a choice is made. Three attached icon buttons with labels. |
 | Intro: one sentence and one paragraph | The positioning; the first thing a hiring manager reads. |
 | Section label ("Work", "About") | Names the section for scanning and as heading for screen readers. One quiet style for all. |
+| Decorative border around cards (tiles, cloud cards and photos) | Gives every card a clear edge on the page and in all three color modes. Token `--border-enabled-decorative` (16 % opacity), no contrast requirement (direction from Tobias, 19 Dec 2026). |
 | Project tile: image, title, kind of work | The image carries the work. The kind (professional, collaborative, independent) must be clear at first sight (briefing). |
 | Tooltip "View project" on the tile | The tile has two kinds of areas: the usable UI and the rest, which opens the project. The tooltip shows which one is under the pointer. Mouse only, hidden over the UI. |
 | Project overlay | Detail without leaving the page; own URL so a project can be shared and opened directly. |

@@ -37,7 +37,10 @@ const { label, size = 'sm', ratio = '4/3', wide = false } = Astro.props;
 <style>
 	.ui-preview {
 		position: relative;
+		box-sizing: border-box;
 		overflow: clip;
+		/* decorative border: the card edge, no contrast requirement */
+		border: var(--border-width) solid var(--border-enabled-decorative);
 		border-radius: var(--radius-300);
 		background: var(--background-enabled);
 	}
