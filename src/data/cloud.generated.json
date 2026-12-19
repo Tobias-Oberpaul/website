@@ -152,6 +152,22 @@
 				{
 					"src": "events/2024-mobilitaet-erleben/dbux-20.jpg",
 					"motif": "Exhibition with passenger information displays"
+				},
+				{
+					"src": "events/2024-mobilitaet-erleben/whatsapp-image-2026-12-19-at-18-36-43-1.jpg",
+					"motif": "Mobility hub display"
+				},
+				{
+					"src": "events/2024-mobilitaet-erleben/whatsapp-image-2026-12-19-at-18-36-43.jpg",
+					"motif": "Mirror installation with a colleague"
+				},
+				{
+					"src": "events/2024-mobilitaet-erleben/whatsapp-image-2026-12-19-at-18-36-44-1.jpg",
+					"motif": "Panel on the inspiration stage"
+				},
+				{
+					"src": "events/2024-mobilitaet-erleben/whatsapp-image-2026-12-19-at-18-36-44-2.jpg",
+					"motif": "Sitting in a vehicle mock-up"
 				}
 			]
 		},
@@ -198,6 +214,28 @@
 			]
 		},
 		{
+			"id": "2025-UXCamp-Europe",
+			"title": "UXcamp Europe",
+			"date": "2025",
+			"place": "Berlin",
+			"role": "participant",
+			"links": [],
+			"photos": [
+				{
+					"src": "events/2025-UXCamp-Europe/whatsapp-image-2026-12-19-at-18-34-00-1.jpg",
+					"motif": "Foyer full of people"
+				},
+				{
+					"src": "events/2025-UXCamp-Europe/whatsapp-image-2026-12-19-at-18-34-00-2.jpg",
+					"motif": "With two colleagues"
+				},
+				{
+					"src": "events/2025-UXCamp-Europe/whatsapp-image-2026-12-19-at-18-34-00.jpg",
+					"motif": "Opening in the lecture hall"
+				}
+			]
+		},
+		{
 			"id": "2025-05-14_config_london",
 			"title": "Config (Figma)",
 			"date": "2025-05-14/2025-05-15",
@@ -220,6 +258,18 @@
 				{
 					"src": "events/2025-05-14_config_london/img-0136.jpg",
 					"motif": "Sticker wall with DB"
+				},
+				{
+					"src": "events/2025-05-14_config_london/whatsapp-image-2026-12-19-at-18-40-14-1.jpg",
+					"motif": "Keynote with Figma Make on stage"
+				},
+				{
+					"src": "events/2025-05-14_config_london/whatsapp-image-2026-12-19-at-18-40-14.jpg",
+					"motif": "Paddington station"
+				},
+				{
+					"src": "events/2025-05-14_config_london/whatsapp-image-2026-12-19-at-18-40-15-2.jpg",
+					"motif": "Selfie at Tower Bridge"
 				}
 			]
 		},
@@ -244,6 +294,78 @@
 				{
 					"src": "events/2025-06-23_hack4rail_bern/img-0683.jpg",
 					"motif": "Prototype on screen"
+				},
+				{
+					"src": "events/2025-06-23_hack4rail_bern/whatsapp-image-2026-12-19-at-18-32-36-1.jpg",
+					"motif": "Team at the table"
+				},
+				{
+					"src": "events/2025-06-23_hack4rail_bern/whatsapp-image-2026-12-19-at-18-32-37-2.jpg",
+					"motif": "SBB double-deck train"
+				},
+				{
+					"src": "events/2025-06-23_hack4rail_bern/whatsapp-image-2026-12-19-at-18-32-37-3.jpg",
+					"motif": "Passenger information display Bern to Zürich"
+				}
+			]
+		},
+		{
+			"id": "2026-DB-Design-Day",
+			"title": "DB Design Day",
+			"date": "2026",
+			"place": "Berlin",
+			"role": "",
+			"links": [],
+			"photos": [
+				{
+					"src": "events/2026-DB-Design-Day/1796247639561.jpg",
+					"motif": "Design Community table"
+				},
+				{
+					"src": "events/2026-DB-Design-Day/1796247644350.jpg",
+					"motif": "DJ set"
+				},
+				{
+					"src": "events/2026-DB-Design-Day/1796247645671.jpg",
+					"motif": "Group photo of the community"
+				},
+				{
+					"src": "events/2026-DB-Design-Day/1796247647494.jpg",
+					"motif": "Talk at the heart balloon"
+				},
+				{
+					"src": "events/2026-DB-Design-Day/whatsapp-image-2026-12-19-at-18-28-06.jpg",
+					"motif": "Selfie on the roof"
+				},
+				{
+					"src": "events/2026-DB-Design-Day/whatsapp-image-2026-12-19-at-18-30-54.jpg",
+					"motif": "Sunset over the tracks"
+				}
+			]
+		},
+		{
+			"id": "2026-DBUX-Offsite",
+			"title": "DB UX Offsite",
+			"date": "2026",
+			"place": "",
+			"role": "team event",
+			"links": [],
+			"photos": [
+				{
+					"src": "events/2026-DBUX-Offsite/whatsapp-image-2026-12-19-at-18-30-19-1.jpg",
+					"motif": "Workshop with cards on the floor"
+				},
+				{
+					"src": "events/2026-DBUX-Offsite/whatsapp-image-2026-12-19-at-18-30-19-2.jpg",
+					"motif": "Working at the long table"
+				},
+				{
+					"src": "events/2026-DBUX-Offsite/whatsapp-image-2026-12-19-at-18-30-19-3.jpg",
+					"motif": "Castle ruin"
+				},
+				{
+					"src": "events/2026-DBUX-Offsite/whatsapp-image-2026-12-19-at-18-30-19.jpg",
+					"motif": "The house from above"
 				}
 			]
 		},
