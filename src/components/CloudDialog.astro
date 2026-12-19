@@ -1,7 +1,7 @@
 ---
 /**
  * The cloud: a full-screen layer with events, talks and media, and photos of Tobias growing
- * older. The visitor stands in the middle of a sphere; the cards sit on its inside. Dragging,
+ * older (a looping black-and-white sequence). The visitor stands in the middle of a sphere; the cards sit on its inside. Dragging,
  * the wheel or the arrow keys turn the sphere and bring other cards into view.
  * Opened on purpose, closed right away (close button, Escape, Back), like a project:
  * same overlay behavior (src/scripts/project-overlay.ts), own URL /<lang>/explore/.
@@ -13,6 +13,7 @@
  */
 import { getImage } from 'astro:assets';
 import Button from './Button.astro';
+import Icon from './Icon.astro';
 import { site } from '../config/site';
 import { cloudEvents, lifePhotos } from '../data/cloud';
 import { localePath, otherLang, useTranslations, type Lang } from '../i18n/utils';
@@ -78,24 +79,15 @@ const place = (k: number) => {
 		<div class="cloud__sphere" tabindex="0" role="region" aria-label={t('cloud.title')} aria-describedby="cloud-hint">
 			<ol class="cloud__world" role="list">
 				<li class="cloud__item cloud__item--life" style={place(0)}>
-					<figure class="life" data-life={JSON.stringify(lifeUrls)}>
-						<div class="life__frame">
-							<img
-								class="life__image"
-								src={lifeUrls[0]}
-								width={life[0].attributes.width}
-								height={life[0].attributes.height}
-								alt={`${t('cloud.lifeAlt')} 1 / ${lifeUrls.length}`}
-								data-alt={t('cloud.lifeAlt')}
-								decoding="async"
-								draggable="false"
-							/>
-						</div>
-						<figcaption class="life__caption">
-							<label class="life__label" for={`life-${lang}`}>{t('cloud.life')}</label>
-							<input class="life__range" id={`life-${lang}`} type="range" min="1" max={lifeUrls.length} value="1" step="1" />
-						</figcaption>
-					</figure>
+					<button class="life-card" type="button" data-life={JSON.stringify(lifeUrls)} data-caption={t('cloud.life')} aria-label={`${t('cloud.life')}, ${t('cloud.play')}`}>
+						<span class="old-film">
+							<img src={lifeUrls[0]} width={life[0].attributes.width} height={life[0].attributes.height} alt="" decoding="async" draggable="false" />
+						</span>
+						<span class="life-card__label">
+							<Icon name="play" />
+							{t('cloud.life')}
+						</span>
+					</button>
 				</li>
 				{
 					cards.map((card, i) =>
@@ -132,10 +124,21 @@ const place = (k: number) => {
 
 	<dialog class="cloud-viewer" aria-label={t('cloud.enlarge')}>
 		<figure class="cloud-viewer__figure">
-			<img class="cloud-viewer__image" alt="" />
+			<span class="cloud-viewer__media">
+				<img class="cloud-viewer__image" alt="" />
+			</span>
 			<figcaption class="cloud-viewer__caption"></figcaption>
 		</figure>
-		<div class="cloud-viewer__close" data-size="xl">
+		<div class="cloud-viewer__controls" data-size="xl">
+			<Button
+				class="cloud-viewer__toggle"
+				material="filled-2"
+				icon="pause"
+				label={t('cloud.pause')}
+				data-label-play={t('cloud.play')}
+				data-label-pause={t('cloud.pause')}
+				hidden
+			/>
 			<Button material="filled-2" icon="close" label={t('cloud.closePhoto')} data-viewer-close />
 		</div>
 	</dialog>
@@ -223,7 +226,7 @@ const place = (k: number) => {
 		let moved = false;
 		const SPEED = 0.12;
 		sphere.addEventListener('pointerdown', (event) => {
-			if (event.button !== 0 || (event.target as Element).closest('a, input, label, .life__frame')) return;
+			if (event.button !== 0 || (event.target as Element).closest('a')) return;
 			dragging = true;
 			moved = false;
 			velocity.yaw = velocity.pitch = 0;
@@ -290,54 +293,62 @@ const place = (k: number) => {
 			if (item) turnTo(item);
 		});
 
-		// photo viewer inside the layer: Escape and the close button close only the photo
-		cloud.addEventListener('click', (event) => {
-			const card = (event.target as Element).closest<HTMLButtonElement>('.photo-card');
-			if (!card) return;
-			const image = viewer.querySelector<HTMLImageElement>('.cloud-viewer__image')!;
-			image.src = card.dataset.full!;
-			image.alt = card.dataset.caption!;
-			viewer.querySelector('.cloud-viewer__caption')!.textContent = card.dataset.caption!;
+		// viewer inside the layer: a photo, or the life sequence playing in a loop.
+		// Escape and the close button close only the viewer.
+		const media = viewer.querySelector<HTMLElement>('.cloud-viewer__media')!;
+		const image = viewer.querySelector<HTMLImageElement>('.cloud-viewer__image')!;
+		const caption = viewer.querySelector<HTMLElement>('.cloud-viewer__caption')!;
+		const toggle = viewer.querySelector<HTMLButtonElement>('.cloud-viewer__toggle')!;
+		const FRAME = 450;
+		let timer = 0;
+		let sequence: string[] = [];
+		let index = 0;
+		const nextFrame = () => {
+			index = (index + 1) % sequence.length;
+			image.src = sequence[index];
+		};
+		const setPlaying = (playing: boolean) => {
+			clearInterval(timer);
+			timer = playing ? window.setInterval(nextFrame, FRAME) : 0;
+			media.toggleAttribute('data-playing', playing);
+			toggle.setAttribute('aria-label', (playing ? toggle.dataset.labelPause : toggle.dataset.labelPlay) ?? '');
+			toggle.querySelector('path')?.setAttribute('d', playing ? 'M8 5v14M16 5v14' : 'M8 5v14l11-7z');
+		};
+		toggle.addEventListener('click', () => setPlaying(!timer));
+		viewer.addEventListener('close', () => setPlaying(false));
+
+		const open = (opener: HTMLElement, options: { src: string; caption: string; sequence?: string[] }) => {
+			image.src = options.src;
+			image.alt = options.caption;
+			caption.textContent = options.caption;
+			sequence = options.sequence ?? [];
+			index = 0;
+			media.toggleAttribute('data-old', sequence.length > 0);
+			toggle.hidden = sequence.length === 0;
 			viewer.showModal();
-			viewer.addEventListener('close', () => card.focus({ preventScroll: true }), { once: true });
+			viewer.addEventListener('close', () => opener.focus({ preventScroll: true }), { once: true });
+			if (sequence.length) {
+				// load every frame first, so the loop never waits for the network
+				Promise.all(sequence.map((url) => new Promise((done) => Object.assign(new Image(), { onload: done, onerror: done, src: url })))).then(() => {
+					if (viewer.open) setPlaying(!reduceMotion.matches);
+				});
+				setPlaying(false);
+			}
+		};
+
+		cloud.addEventListener('click', (event) => {
+			const target = event.target as Element;
+			const photo = target.closest<HTMLButtonElement>('.photo-card');
+			if (photo) open(photo, { src: photo.dataset.full!, caption: photo.dataset.caption! });
+			const life = target.closest<HTMLButtonElement>('.life-card');
+			if (life) {
+				const urls: string[] = JSON.parse(life.dataset.life!);
+				open(life, { src: urls[0], caption: life.dataset.caption!, sequence: urls });
+			}
 		});
 		viewer.addEventListener('click', (event) => {
 			if (event.target === viewer || (event.target as Element).closest('[data-viewer-close]')) viewer.close();
 		});
-
-		// growing older: the range input, or dragging across the photo
-		const life = cloud.querySelector<HTMLElement>('.life');
-		if (life) {
-			const urls: string[] = JSON.parse(life.dataset.life!);
-			const image = life.querySelector<HTMLImageElement>('.life__image')!;
-			const range = life.querySelector<HTMLInputElement>('.life__range')!;
-			const lifeFrame = life.querySelector<HTMLElement>('.life__frame')!;
-			let loaded = false;
-			const preload = () => {
-				if (loaded) return;
-				loaded = true;
-				for (const url of urls) new Image().src = url;
-			};
-			const show = (n: number) => {
-				const index = Math.max(1, Math.min(urls.length, n));
-				range.value = String(index);
-				image.src = urls[index - 1];
-				image.alt = `${image.dataset.alt} ${index} / ${urls.length}`;
-			};
-			range.addEventListener('input', () => show(Number(range.value)));
-			range.addEventListener('focus', preload);
-			lifeFrame.addEventListener('pointerenter', preload);
-			lifeFrame.addEventListener('pointerdown', (event) => {
-				preload();
-				lifeFrame.setPointerCapture(event.pointerId);
-				const box = lifeFrame.getBoundingClientRect();
-				const at = (x: number) => show(Math.round(((x - box.left) / box.width) * (urls.length - 1)) + 1);
-				at(event.clientX);
-				const move = (e: PointerEvent) => at(e.clientX);
-				lifeFrame.addEventListener('pointermove', move);
-				lifeFrame.addEventListener('pointerup', () => lifeFrame.removeEventListener('pointermove', move), { once: true });
-			});
-		}
 	}
 </script>
 
@@ -544,25 +555,27 @@ const place = (k: number) => {
 		outline-offset: var(--base-size-100);
 	}
 
-	/* growing older */
-	.life {
+	/* growing older: a card like the photos, the first frame in black and white */
+	.life-card {
 		display: grid;
-		gap: var(--base-size-400);
-		margin: 0;
-		padding: var(--base-size-400);
+		gap: var(--base-size-300);
+		inline-size: 100%;
+		padding: var(--base-size-300);
 		border: var(--border-width) solid var(--border-enabled-decorative);
 		border-radius: var(--radius-400);
 		background: var(--background-enabled);
+		color: var(--text-enabled);
+		font: inherit;
+		text-align: start;
+		cursor: pointer;
 	}
 
-	.life__frame {
-		overflow: hidden;
-		border-radius: var(--radius-300);
-		cursor: ew-resize;
-		touch-action: none;
+	.life-card:focus-visible {
+		outline: 2px solid var(--border-enabled);
+		outline-offset: var(--base-size-100);
 	}
 
-	.life__image {
+	.life-card img {
 		display: block;
 		inline-size: 100%;
 		block-size: auto;
@@ -571,19 +584,81 @@ const place = (k: number) => {
 		-webkit-user-drag: none;
 	}
 
-	.life__caption {
-		display: grid;
+	.life-card__label {
+		display: flex;
+		align-items: center;
 		gap: var(--base-size-200);
-	}
-
-	.life__label {
+		padding-inline: var(--base-size-100);
 		font-weight: var(--font-weight-bold);
 	}
 
-	.life__range {
-		inline-size: 100%;
-		min-block-size: var(--base-size-600);
-		accent-color: var(--text-enabled);
+	/*
+	 * Old film: black and white, a little contrast, grain from SVG noise and a soft vignette.
+	 * The grain moves only while the sequence plays and never with reduced motion.
+	 */
+	.old-film,
+	.cloud-viewer__media[data-old] {
+		position: relative;
+		display: block;
+		overflow: hidden;
+		border-radius: var(--radius-300);
+		isolation: isolate;
+	}
+
+	/* faded black and white: lifted blacks, softer contrast */
+	.old-film img,
+	.cloud-viewer__media[data-old] img {
+		filter: grayscale(1) contrast(0.92) brightness(1.06);
+	}
+
+	.old-film::before,
+	.cloud-viewer__media[data-old]::before {
+		content: '';
+		position: absolute;
+		inset: 0;
+		z-index: 1;
+		background: radial-gradient(ellipse at center, transparent 55%, rgb(0 0 0 / 0.35));
+		pointer-events: none;
+	}
+
+	.old-film::after,
+	.cloud-viewer__media[data-old]::after {
+		content: '';
+		position: absolute;
+		inset: -50%;
+		z-index: 2;
+		/* grey noise at full strength, the layer opacity sets how much grain shows */
+		background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+		opacity: 0.34;
+		pointer-events: none;
+	}
+
+	.cloud-viewer__media[data-old][data-playing]::after {
+		animation: grain 0.6s steps(6) infinite;
+	}
+
+	.cloud-viewer__media[data-old][data-playing] img {
+		animation: flicker 0.18s steps(2) infinite;
+	}
+
+	@keyframes grain {
+		0% { translate: 0 0; }
+		17% { translate: -7% 4%; }
+		33% { translate: 5% -6%; }
+		50% { translate: -4% -3%; }
+		67% { translate: 8% 6%; }
+		83% { translate: -6% 8%; }
+	}
+
+	@keyframes flicker {
+		50% { filter: grayscale(1) contrast(0.92) brightness(1); }
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.cloud-viewer__media[data-old][data-playing]::after,
+		.cloud-viewer__media[data-old][data-playing] img {
+			animation: none;
+		}
 	}
 
 	/* the photo large */
@@ -620,10 +695,21 @@ const place = (k: number) => {
 		font-size: var(--font-size-small);
 	}
 
-	.cloud-viewer__close {
+	.cloud-viewer__media {
+		display: block;
+	}
+
+	.cloud-viewer__controls {
 		position: absolute;
 		inset-block-start: var(--base-size-300);
 		inset-inline-end: var(--base-size-300);
+		z-index: 3;
+		display: flex;
+		gap: var(--same-content-elements);
+	}
+
+	.cloud-viewer__toggle[hidden] {
+		display: none;
 	}
 
 	@media (prefers-reduced-motion: reduce) {

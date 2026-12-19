@@ -35,6 +35,8 @@ const en = {
 	'cloud.lifeAlt': 'Tobias over the years, photo',
 	'cloud.enlarge': 'show larger',
 	'cloud.closePhoto': 'Close photo',
+	'cloud.play': 'Play',
+	'cloud.pause': 'Pause',
 
 	'footer.imprint': 'Imprint',
 	'footer.privacy': 'Privacy',
@@ -78,6 +80,8 @@ const de: Record<keyof typeof en, string> = {
 	'cloud.lifeAlt': 'Tobias über die Jahre, Foto',
 	'cloud.enlarge': 'größer anzeigen',
 	'cloud.closePhoto': 'Foto schließen',
+	'cloud.play': 'Abspielen',
+	'cloud.pause': 'Pausieren',
 
 	'footer.imprint': 'Impressum',
 	'footer.privacy': 'Datenschutz',
