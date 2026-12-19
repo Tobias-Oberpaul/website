@@ -7,14 +7,11 @@
 import Button from '../components/Button.astro';
 import type { Lang } from '../i18n/utils';
 
-type State = 'ready' | 'working' | 'done' | 'approval';
 interface Props {
 	lang: Lang;
 	size: 'sm' | 'md';
-	/** only the display in this state, without controls and hint (figures in the case study) */
-	still?: State;
 }
-const { lang, size, still } = Astro.props;
+const { lang } = Astro.props;
 const text = {
 	en: {
 		eyebrow: 'Agent state',
@@ -47,29 +44,19 @@ const text = {
 }[lang];
 ---
 
-<div class:list={['demo companion', { 'companion--still': still }]} data-demo={still ? undefined : ''} data-size={still ? size : undefined}>
-	{
-		!still && (
-			<>
-				<p class="demo__eyebrow">{text.eyebrow}</p>
-				<div data-attached="horizontal" data-demo-set="data-state" role="group" aria-label={text.eyebrow}>
-					{text.states.map((state, i) => (
-						<Button material="filled-2" data-value={state.value} aria-pressed={i === 0 ? 'true' : 'false'}>
-							{state.label}
-						</Button>
-					))}
-				</div>
-			</>
-		)
-	}
-	<div class="companion__device" data-demo-target data-state={still ?? 'ready'}>
-		<div
-			class="companion__screen"
-			data-scheme="dark"
-			data-material="filled-1"
-			role="img"
-			aria-label={still ? `${text.display}: ${text.hint[still]}` : text.display}
-		>
+<div class="demo companion" data-demo>
+	<p class="demo__eyebrow">{text.eyebrow}</p>
+	<div data-attached="horizontal" data-demo-set="data-state" role="group" aria-label={text.eyebrow}>
+		{
+			text.states.map((state, i) => (
+				<Button material="filled-2" data-value={state.value} aria-pressed={i === 0 ? 'true' : 'false'}>
+					{state.label}
+				</Button>
+			))
+		}
+	</div>
+	<div class="companion__device" data-demo-target data-state="ready">
+		<div class="companion__screen" data-scheme="dark" data-material="filled-1" role="img" aria-label={text.display}>
 			<div class="companion__face" data-color="yellow" data-material="vibrant" aria-hidden="true">
 				<span class="companion__eye"></span>
 				<span class="companion__eye companion__eye--right"></span>
@@ -77,15 +64,9 @@ const text = {
 				<span class="companion__request">{text.request}<br />‹ {text.no} &nbsp; {text.yes} ›</span>
 			</div>
 		</div>
-		{
-			!still && (
-				<p class="companion__hint">
-					{Object.entries(text.hint).map(([state, hint]) => (
-						<span data-for={state}>{hint}</span>
-					))}
-				</p>
-			)
-		}
+		<p class="companion__hint">
+			{Object.entries(text.hint).map(([state, hint]) => <span data-for={state}>{hint}</span>)}
+		</p>
 	</div>
 </div>
 
@@ -95,11 +76,6 @@ const text = {
 		display: flex;
 		align-items: center;
 		gap: 1.25em;
-	}
-
-	.companion--still {
-		justify-items: center;
-		font-size: var(--text-font-size);
 	}
 
 	/* the round AMOLED display: always dark, as on the device */

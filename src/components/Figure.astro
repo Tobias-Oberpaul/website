@@ -3,8 +3,6 @@
  * Image with caption for case studies. Without src it shows a placeholder in the given ratio,
  * so layouts can be judged before the artifacts exist.
  * In MDX: <Figure src="work/hack4rail/flow.png" alt="..." caption="..." ratio="16/9" wide />
- * Coded visual instead of an image (preferred): <Figure alt="..." caption="..."><ContextChoice lang="de" /></Figure>
- * The alt then names the group; the UI inside is real text.
  */
 import { withBase } from '../i18n/utils';
 
@@ -20,17 +18,11 @@ interface Props {
 	eager?: boolean;
 }
 const { src, alt, caption, ratio = '16/9', wide = false, eager = false } = Astro.props;
-// coded visual: real UI from src/visuals/ instead of an image, text stays selectable and sharp
-const coded = Astro.slots.has('default');
 ---
 
 <figure class:list={['figure', { 'figure--wide': wide }]}>
 	{
-		coded ? (
-			<div class="figure__media figure__visual" role="group" aria-label={alt} data-material="filled-2">
-				<slot />
-			</div>
-		) : src ? (
+		src ? (
 			<img
 				class="figure__media"
 				src={withBase(src)}
@@ -72,17 +64,10 @@ const coded = Astro.slots.has('default');
 		inline-size: 100%;
 		block-size: auto;
 		object-fit: cover;
-		border-radius: var(--radius-300);
-	}
-
-	/* frame of a coded visual: like the project preview, the UI inside brings its own materials */
-	.figure__visual {
 		box-sizing: border-box;
-		padding: var(--base-size-500);
-		overflow-x: auto;
+		/* decorative edge: the screenshots are light like the page, the edge separates them */
 		border: var(--border-width) solid var(--border-enabled-decorative);
-		background: var(--background-enabled);
-		color: var(--text-enabled);
+		border-radius: var(--radius-300);
 	}
 
 	.figure__placeholder {

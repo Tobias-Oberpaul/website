@@ -12,11 +12,6 @@ import Gallery from './Gallery.astro';
 import UiPreview from './UiPreview.astro';
 import { demos } from '../demos';
 import { bareDemos } from '../demos/keys';
-import Companion from '../demos/AiCompanion.astro';
-import ContextChoice from '../visuals/ContextChoice.astro';
-import DomainExtension from '../visuals/DomainExtension.astro';
-import ThemeStates from '../visuals/ThemeStates.astro';
-import Trip from '../visuals/Trip.astro';
 import { site } from '../config/site';
 import { localePath, otherLang, useTranslations, type Lang } from '../i18n/utils';
 import { slugOf, type Project } from '../lib/projects';
@@ -107,7 +102,7 @@ const id = `project-${slug}`;
 			</UiPreview>
 
 			<div class="prose">
-				<Content components={{ Figure, Gallery, Companion, ContextChoice, DomainExtension, ThemeStates, Trip }} />
+				<Content components={{ Figure, Gallery }} />
 			</div>
 		</article>
 	</div>

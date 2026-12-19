@@ -83,13 +83,7 @@ The body is free MDX, so every project can tell its story in its own structure. 
 
 Without `src`, `Figure` shows a placeholder in the given ratio.
 
-Preferred over images: a coded visual from `src/visuals/` as the content of `Figure` (no `src`, the `alt` names the group). Available without import: `ContextChoice`, `ThemeStates`, `DomainExtension`, `Trip`, `Companion`. New ones are registered in `src/components/ProjectDialog.astro`. No material from the old oberpaul.com; why: [docs/site.decision-case-figures.md](docs/site.decision-case-figures.md).
-
-```mdx
-<Figure alt="…" caption="…" wide>
-  <ContextChoice lang="de" />
-</Figure>
-```
+Figures in the case studies are screenshots of the live products (design-system.deutschebahn.com, the Travel Assistant and AI Companion sites), not rebuilds and no material from the old oberpaul.com; why: [docs/site.decision-case-figures.md](docs/site.decision-case-figures.md).
 
 The content config must not import Astro components (only `src/demos/keys.ts`): otherwise the dev server fails to load it and shows no projects.
 
