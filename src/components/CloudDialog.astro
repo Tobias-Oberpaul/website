@@ -270,8 +270,8 @@ const placeData = (slot: number) => points[order[slot]];
 				// no roll: turned left or right, then up or down, so the card stays upright
 				item.element.style.setProperty('--a', `${(Math.atan2(-x, -z) * 180) / Math.PI}deg`);
 				item.element.style.setProperty('--b', `${(-Math.asin(Math.max(-1, Math.min(1, y))) * 180) / Math.PI}deg`);
-				// cards far from the view direction fade out and cannot be hit
-				const opacity = Math.max(0, Math.min(1, (-z - 0.2) / 0.3));
+				// cards far from the view direction fade out and cannot be hit; with an active card the others step back
+				const opacity = Math.max(0, Math.min(1, (-z - 0.2) / 0.3)) * (active && active !== item ? 0.08 : 1);
 				item.element.style.opacity = opacity.toFixed(2);
 				item.element.toggleAttribute('data-away', opacity < 0.05);
 			}
@@ -285,6 +285,43 @@ const placeData = (slot: number) => points[order[slot]];
 			focus = item.p;
 			request();
 		};
+
+		/*
+		 * Active card: hovered or focused. It turns to the middle, where it faces the visitor flat,
+		 * the others fade back. It stays active while the pointer is over it, or, after it slid away
+		 * from under the pointer, until the pointer moves on over the empty sphere.
+		 */
+		let active: (typeof items)[number] | null = null;
+		let settledAt: { x: number; y: number } | null = null;
+		const activate = (item: (typeof items)[number] | null) => {
+			if (active === item) return;
+			active?.element.removeAttribute('data-active');
+			active = item;
+			sphere.toggleAttribute('data-has-active', !!item);
+			if (item) {
+				item.element.setAttribute('data-active', '');
+				settledAt = null;
+				turnTo(item);
+			}
+			request();
+		};
+		for (const item of items) {
+			item.element.addEventListener('pointerenter', (event) => {
+				if (event.pointerType === 'mouse' && !dragging && !item.element.hasAttribute('data-away')) activate(item);
+			});
+		}
+		sphere.addEventListener('pointermove', (event) => {
+			if (!active || dragging || event.pointerType !== 'mouse') return;
+			if (active.element.contains(event.target as Node)) {
+				settledAt = null;
+				return;
+			}
+			// still turning: the card moves away from under the pointer, keep it
+			if (focus) return;
+			if (!settledAt) settledAt = { x: event.clientX, y: event.clientY };
+			else if (Math.hypot(event.clientX - settledAt.x, event.clientY - settledAt.y) > 48) activate(null);
+		});
+		sphere.addEventListener('pointerleave', () => activate(null));
 
 		const start = () => {
 			// lazy loading does not see positions in 3D: once the layer is open, load every photo
@@ -315,6 +352,7 @@ const placeData = (slot: number) => points[order[slot]];
 			dragging = true;
 			moved = false;
 			focus = null;
+			if (!(event.target as Element).closest('.cloud__item')) activate(null);
 			velocity.x = velocity.y = 0;
 			last = { x: event.clientX, y: event.clientY, time: event.timeStamp };
 		});
@@ -375,7 +413,11 @@ const placeData = (slot: number) => points[order[slot]];
 		});
 		sphere.addEventListener('focusin', (event) => {
 			const item = items.find(({ element }) => element.contains(event.target as Node));
-			if (item) turnTo(item);
+			if (item && (event.target as Element).matches(':focus-visible')) activate(item);
+			else if (item) turnTo(item);
+		});
+		sphere.addEventListener('focusout', (event) => {
+			if (!sphere.contains(event.relatedTarget as Node) && !active?.element.matches(':hover')) activate(null);
 		});
 
 		// viewer inside the layer: a photo, or the life sequence playing in a loop.
@@ -574,11 +616,16 @@ const placeData = (slot: number) => points[order[slot]];
 		inline-size: min(21rem, 70vw);
 		transform: translate(-50%, -50%) rotateY(var(--a)) rotateX(var(--b)) translateZ(calc(-1 * var(--r)));
 		backface-visibility: hidden;
-		transition: opacity 0.2s;
+		transition: opacity 0.3s;
 	}
 
-	.cloud__item[data-away] {
+	.cloud__item[data-away],
+	.cloud__sphere[data-has-active] .cloud__item:not([data-active]) {
 		pointer-events: none;
+	}
+
+	.cloud__item[data-active] {
+		z-index: 1;
 	}
 
 	.cloud__item--life {
@@ -763,7 +810,7 @@ const placeData = (slot: number) => points[order[slot]];
 		--h: 7;
 	}
 
-	.stack:is(:hover, :has(:focus-visible)) .stack__photo {
+	.cloud__item:is([data-active], :has(:focus-visible)) .stack .stack__photo {
 		z-index: calc(20 - max(var(--k) - var(--h), var(--h) - var(--k)) * 2);
 		rotate: calc(var(--o) * 3deg);
 		translate: calc(var(--o) * var(--step) * 100%) calc(max(var(--o), -1 * var(--o)) * 4%);
@@ -804,7 +851,7 @@ const placeData = (slot: number) => points[order[slot]];
 		justify-self: center;
 	}
 
-	.stack:is(:hover, :has(:focus-visible)) .stack__info {
+	.cloud__item:is([data-active], :has(:focus-visible)) .stack .stack__info {
 		opacity: 1;
 		translate: 0 0;
 		pointer-events: auto;
@@ -878,7 +925,7 @@ const placeData = (slot: number) => points[order[slot]];
 			translate 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
 	}
 
-	.life-card:is(:hover, :focus-visible) .life-card__label {
+	.cloud__item:is([data-active], :has(:focus-visible)) .life-card__label {
 		opacity: 1;
 		translate: 0 0;
 	}

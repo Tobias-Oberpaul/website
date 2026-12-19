@@ -26,7 +26,9 @@
 			"date": "2023",
 			"place": "online",
 			"role": "interview",
-			"links": [],
+			"links": [
+				"https://thedesignsystem.guide/interview-tobias-oberpaul"
+			],
 			"photos": [
 				{
 					"src": "events/2023_the-design-system-guide_interview/the-design-system-guide.jpg",
@@ -107,7 +109,9 @@
 			"date": "2025",
 			"place": "print",
 			"role": "book interview",
-			"links": [],
+			"links": [
+				"https://www.amazon.de/dp/3000818197"
+			],
 			"photos": [
 				{
 					"src": "events/2025_ux-titans_book/ux-titans.jpg",
