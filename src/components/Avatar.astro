@@ -1,10 +1,10 @@
 ---
 /**
  * 3D avatar (test): public/models/avatar.glb, made with Avaturn, optimized with glTF Transform
- * (meshopt geometry, WebP textures, about 1.1 MB). Three.js is loaded only when the avatar
- * comes into view. The model has no animations, so the script lowers the arms from the
- * T-pose and adds a calm idle: breathing, a little sway, the head follows the pointer.
- * Drag turns the avatar. With reduced motion it stands still.
+ * (meshopt geometry, WebP textures, shoes removed, about 0.7 MB). Three.js is loaded only when
+ * the avatar comes into view. It plays the Avaturn idle clip; the head also turns towards the
+ * pointer. Only the upper body is in frame, the lower edge fades out. Drag turns the avatar.
+ * With reduced motion the clip stands still.
  */
 import { withBase } from '../i18n/utils';
 
@@ -50,34 +50,21 @@ const { label } = Astro.props;
 		pivot.add(model);
 		scene.add(pivot);
 
-		// stand on the floor, centered
+		// stand on the floor, centered; the camera frames the upper body (hips to head),
+		// the CSS mask fades out the lower edge
 		const box = new THREE.Box3().setFromObject(model);
 		const size = box.getSize(new THREE.Vector3());
 		const center = box.getCenter(new THREE.Vector3());
 		model.position.sub(new THREE.Vector3(center.x, box.min.y, center.z));
-		camera.position.set(0, size.y * 0.56, size.y * 2.35);
-		camera.lookAt(0, size.y * 0.52, 0);
+		camera.position.set(0, size.y * 0.78, size.y * 1.35);
+		camera.lookAt(0, size.y * 0.74, 0);
 
-		const bone = (name: string) => model.getObjectByName(name) as Bone | undefined;
-		// T-pose to relaxed arms: turn each upper arm so it points down, slightly out and forward
-		const lower = (arm: string, fore: string, side: number) => {
-			const a = bone(arm);
-			const f = bone(fore);
-			if (!a || !f || !a.parent) return;
-			model.updateMatrixWorld(true);
-			const from = f.getWorldPosition(new THREE.Vector3()).sub(a.getWorldPosition(new THREE.Vector3())).normalize();
-			const to = new THREE.Vector3(side * 0.18, -1, 0.08).normalize();
-			const turn = new THREE.Quaternion().setFromUnitVectors(from, to);
-			const parent = a.parent.getWorldQuaternion(new THREE.Quaternion());
-			const world = a.getWorldQuaternion(new THREE.Quaternion());
-			a.quaternion.copy(parent.invert().multiply(turn.multiply(world)));
-		};
-		lower('LeftArm', 'LeftForeArm', 1);
-		lower('RightArm', 'RightForeArm', -1);
-		const spine = bone('Spine1');
-		const head = bone('Head');
-		const neck = bone('Neck');
-		const rest = new Map([spine, head, neck].filter(Boolean).map((b) => [b!, b!.quaternion.clone()]));
+		// idle clip from Avaturn; the head offset towards the pointer is added on top each frame
+		const mixer = new THREE.AnimationMixer(model);
+		const clip = gltf.animations[0];
+		if (clip) mixer.clipAction(clip).play();
+		mixer.update(0);
+		const head = model.getObjectByName('Head') as Bone | undefined;
 
 		const resize = () => {
 			const { width, height } = figure.getBoundingClientRect();
@@ -109,17 +96,23 @@ const { label } = Astro.props;
 		const clock = new THREE.Clock();
 		let visible = true;
 		new IntersectionObserver(([entry]) => (visible = entry.isIntersecting)).observe(figure);
+		const gaze = { x: 0, y: 0 };
 		const offset = new THREE.Quaternion();
 		const euler = new THREE.Euler();
 		const tick = () => {
 			requestAnimationFrame(tick);
+			const delta = Math.min(clock.getDelta(), 0.1);
 			if (!visible) return;
-			const t = clock.getElapsedTime();
 			const still = reduceMotion.matches;
 			yaw += (targetYaw - yaw) * 0.12;
 			pivot.rotation.y = yaw;
-			if (spine) spine.quaternion.copy(rest.get(spine)!).multiply(offset.setFromEuler(euler.set(still ? 0 : Math.sin(t * 1.6) * 0.012, 0, still ? 0 : Math.sin(t * 0.5) * 0.02)));
-			if (head) head.quaternion.slerp(rest.get(head)!.clone().multiply(offset.setFromEuler(euler.set(look.y * 0.25, look.x * 0.5, 0))), still ? 1 : 0.08);
+			if (!still) mixer.update(delta);
+			const ease = still ? 1 : 0.08;
+			gaze.x += (look.x - gaze.x) * ease;
+			gaze.y += (look.y - gaze.y) * ease;
+			// the mixer has written the clip pose; reapply it in reduced motion, where the mixer stands
+			if (still) mixer.update(0);
+			if (head) head.quaternion.multiply(offset.setFromEuler(euler.set(gaze.y * 0.25, gaze.x * 0.5, 0)));
 			renderer.render(scene, camera);
 		};
 		tick();
@@ -160,6 +153,7 @@ const { label } = Astro.props;
 
 	.avatar__canvas {
 		display: block;
+		mask-image: linear-gradient(black 62%, transparent 94%);
 		inline-size: 100%;
 		block-size: 100%;
 	}
