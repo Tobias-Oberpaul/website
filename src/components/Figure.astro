@@ -1,0 +1,77 @@
+---
+/**
+ * Image with caption for case studies. Without src it shows a placeholder in the given ratio,
+ * so layouts can be judged before the artifacts exist.
+ * In MDX: <Figure src="work/hack4rail/flow.png" alt="..." caption="..." ratio="16/9" wide />
+ */
+import { withBase } from '../i18n/utils';
+
+interface Props {
+	/** path in public/, without the base path */
+	src?: string;
+	alt: string;
+	caption?: string;
+	ratio?: string;
+	/** wider than the text column */
+	wide?: boolean;
+	/** for the first image of a page */
+	eager?: boolean;
+}
+const { src, alt, caption, ratio = '16/9', wide = false, eager = false } = Astro.props;
+---
+
+<figure class:list={['figure', { 'figure--wide': wide }]}>
+	{
+		src ? (
+			<img
+				class="figure__media"
+				src={withBase(src)}
+				alt={alt}
+				style={`aspect-ratio: ${ratio}`}
+				loading={eager ? 'eager' : 'lazy'}
+				decoding="async"
+			/>
+		) : (
+			<div class="figure__media figure__placeholder" role="img" aria-label={alt} style={`aspect-ratio: ${ratio}`} data-material="filled-3">
+				<span aria-hidden="true">{ratio.replace('/', ' : ')}</span>
+			</div>
+		)
+	}
+	{caption && <figcaption class="figure__caption" data-emphasis="low">{caption}</figcaption>}
+</figure>
+
+<style>
+	.figure {
+		display: grid;
+		gap: var(--base-size-300);
+		margin: var(--grouped-content-collections) 0;
+	}
+
+	.figure--wide {
+		inline-size: min(var(--page-width) - 2 * var(--page-padding), 100vw - 2 * var(--page-padding));
+		margin-inline: 50%;
+		translate: -50%;
+	}
+
+	.figure__media {
+		display: block;
+		inline-size: 100%;
+		block-size: auto;
+		object-fit: cover;
+		border-radius: var(--radius-300);
+	}
+
+	.figure__placeholder {
+		display: grid;
+		place-items: center;
+		background: var(--background-enabled);
+		color: var(--text-enabled);
+		font-size: var(--font-size-small);
+	}
+
+	.figure__caption {
+		color: var(--text-enabled);
+		font-size: var(--font-size-small);
+		line-height: var(--line-height-small);
+	}
+</style>

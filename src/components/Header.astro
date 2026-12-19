@@ -1,0 +1,208 @@
+---
+import Button from './Button.astro';
+import { localePath, otherLang, useTranslations, type Lang } from '../i18n/utils';
+
+interface Props {
+	lang: Lang;
+	/** route of this page without the language, for the active state */
+	route: string;
+	/** link to this page in the other language */
+	alternateHref: string;
+}
+
+const { lang, route, alternateHref } = Astro.props;
+const t = useTranslations(lang);
+const other = otherLang(lang);
+const items = [
+	{ label: t('nav.work'), href: localePath(lang, 'work/'), active: route.startsWith('work/') },
+	{ label: t('nav.about'), href: localePath(lang, 'about/'), active: route === 'about/' },
+	{ label: t('nav.contact'), href: '#contact', active: false },
+];
+---
+
+<header class="header" data-size="lg">
+	<div class="header__inner">
+		<a class="header__logo" href={localePath(lang)} aria-label={`Tobias Oberpaul, ${t('nav.home')}`}>o.</a>
+
+		<Button
+			class="header__toggle"
+			material="filled-2"
+			icon="menu"
+			aria-expanded="false"
+			aria-controls="site-menu"
+			data-label-open={t('nav.menu')}
+			data-label-close={t('nav.close')}
+		>
+			{t('nav.menu')}
+		</Button>
+
+		<div class="header__menu" id="site-menu">
+			<nav aria-label={t('nav.label')}>
+				<ul class="header__list" role="list">
+					{
+						items.map((item) => (
+							<li>
+								<Button
+									href={item.href}
+									material="filled-2"
+									aria-current={item.active ? (route.split('/').length > 2 ? 'true' : 'page') : undefined}
+								>
+									{item.label}
+								</Button>
+							</li>
+						))
+					}
+				</ul>
+			</nav>
+			<div class="header__tools">
+				<Button href={alternateHref} material="filled-2" hreflang={other} lang={other} aria-label={t('lang.switchLabel')}>
+					{other.toUpperCase()}
+				</Button>
+				<Button
+					class="theme-toggle"
+					material="filled-2"
+					icon="moon"
+					label={t('theme.toDark')}
+					data-label-dark={t('theme.toDark')}
+					data-label-light={t('theme.toLight')}
+				/>
+			</div>
+		</div>
+	</div>
+</header>
+
+<script>
+	const toggle = document.querySelector<HTMLButtonElement>('.header__toggle');
+	const menu = document.getElementById('site-menu');
+	if (toggle && menu) {
+		const text = toggle.querySelector('.button__text');
+		const setOpen = (open: boolean) => {
+			toggle.setAttribute('aria-expanded', String(open));
+			menu.toggleAttribute('data-open', open);
+			if (text) text.textContent = (open ? toggle.dataset.labelClose : toggle.dataset.labelOpen) ?? '';
+		};
+		toggle.addEventListener('click', () => setOpen(toggle.getAttribute('aria-expanded') !== 'true'));
+		// close after choosing an anchor on the same page and with Escape
+		menu.addEventListener('click', (event) => {
+			if ((event.target as Element).closest('a[href^="#"]')) setOpen(false);
+		});
+		document.addEventListener('keydown', (event) => {
+			if (event.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true') {
+				setOpen(false);
+				toggle.focus();
+			}
+		});
+	}
+
+	// theme: the first value follows the system, a click stores an explicit choice
+	const root = document.documentElement;
+	const themeButton = document.querySelector<HTMLButtonElement>('.theme-toggle');
+	const systemDark = matchMedia('(prefers-color-scheme: dark)');
+	const current = () => root.dataset.scheme ?? (systemDark.matches ? 'dark' : 'light');
+	const render = () => {
+		if (!themeButton) return;
+		const dark = current() === 'dark';
+		themeButton.setAttribute('aria-label', (dark ? themeButton.dataset.labelLight : themeButton.dataset.labelDark) ?? '');
+		themeButton.querySelector('path')?.setAttribute(
+			'd',
+			dark
+				? 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4'
+				: 'M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z'
+		);
+	};
+	themeButton?.addEventListener('click', () => {
+		const next = current() === 'dark' ? 'light' : 'dark';
+		root.dataset.scheme = next;
+		try {
+			localStorage.setItem('scheme', next);
+		} catch {
+			/* storage blocked: the choice lasts for this page */
+		}
+		render();
+	});
+	systemDark.addEventListener('change', render);
+	render();
+</script>
+
+<style>
+	.header {
+		position: sticky;
+		inset-block-start: 0;
+		z-index: 10;
+		background: var(--background-enabled);
+	}
+
+	.header__inner {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--same-content-elements);
+		max-inline-size: var(--page-width);
+		margin-inline: auto;
+		padding: var(--base-size-400) var(--page-padding);
+	}
+
+	.header__logo {
+		font-size: var(--font-size-h4);
+		line-height: var(--line-height-h4);
+		font-weight: var(--font-weight-bold);
+		color: var(--text-enabled);
+		text-decoration: none;
+	}
+
+	.header__logo:focus-visible {
+		outline: 2px solid var(--border-enabled);
+		outline-offset: var(--base-size-100);
+		border-radius: var(--radius-100);
+	}
+
+	.header__menu {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--same-content-elements);
+	}
+
+	.header__list,
+	.header__tools {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--same-content-elements);
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	/* the menu button exists only with JavaScript and on small screens */
+	.header__toggle {
+		display: none;
+	}
+
+	@media (width < 48em) {
+		:global(.js) .header__toggle {
+			display: inline-flex;
+		}
+
+		:global(.js) .header__menu {
+			display: none;
+			flex-basis: 100%;
+			flex-direction: column;
+			align-items: stretch;
+			padding-block: var(--base-size-400);
+		}
+
+		:global(.js) .header__menu[data-open] {
+			display: flex;
+		}
+
+		:global(.js) .header__list {
+			flex-direction: column;
+		}
+
+		:global(.js) .header__list :global(.button) {
+			inline-size: 100%;
+			justify-content: flex-start;
+		}
+	}
+</style>

@@ -1,0 +1,98 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Button from '../../components/Button.astro';
+import Figure from '../../components/Figure.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import SectionHeading from '../../components/SectionHeading.astro';
+import { profile } from '../../data/profile';
+import { langPaths, localePath, useTranslations, type Lang } from '../../i18n/utils';
+import { getProjects } from '../../lib/projects';
+
+export const getStaticPaths = langPaths;
+
+const lang = Astro.params.lang as Lang;
+const t = useTranslations(lang);
+const { hero, about } = profile[lang];
+const featured = (await getProjects(lang)).filter((project) => project.data.featured);
+---
+
+<BaseLayout lang={lang} route="">
+	<section class="hero" aria-labelledby="hero-title">
+		<div class="container container--text">
+			<h1 class="hero__title" id="hero-title">{hero.title}</h1>
+			<p class="lead hero__intro">{hero.intro}</p>
+			<div class="hero__actions" data-size="xl">
+				<Button href="#work" material="inverted" iconEnd="arrowRight">{t('home.cta.work')}</Button>
+				<Button href="#contact" material="filled-2">{t('home.cta.contact')}</Button>
+			</div>
+		</div>
+	</section>
+
+	<section class="section" id="work" aria-labelledby="work-title" data-material="filled-2">
+		<div class="container">
+			<SectionHeading eyebrow={t('home.work.eyebrow')} title="Lorem ipsum dolor sit amet" id="work-title" color="blue" />
+			<div class="grid">
+				{featured.map((project) => <ProjectCard project={project} lang={lang} />)}
+			</div>
+			<p class="section__more" data-size="lg">
+				<Button href={localePath(lang, 'work/')} material="filled-1" iconEnd="arrowRight">{t('home.work.all')}</Button>
+			</p>
+		</div>
+	</section>
+
+	<section class="section" aria-labelledby="about-title">
+		<div class="container about-teaser">
+			<Figure alt={about.portraitAlt} ratio="4/5" />
+			<div>
+				<SectionHeading eyebrow={t('home.about.eyebrow')} title={about.title} id="about-title" color="green" />
+				<p>{about.teaser}</p>
+				<Button href={localePath(lang, 'about/')} material="filled-2" iconEnd="arrowRight">{t('home.about.more')}</Button>
+			</div>
+		</div>
+	</section>
+</BaseLayout>
+
+<style>
+	.hero {
+		display: grid;
+		align-items: center;
+		min-block-size: min(70vh, 48rem);
+		padding-block: calc(3 * var(--section-gap));
+	}
+
+	.hero__title {
+		font-weight: var(--font-weight-regular);
+		letter-spacing: -0.02em;
+	}
+
+	.hero__intro {
+		margin-block-end: var(--grouped-content-collections);
+	}
+
+	.hero__actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--same-content-elements);
+	}
+
+	.section__more {
+		margin: calc(2 * var(--content-collection)) 0 0;
+	}
+
+	.about-teaser {
+		display: grid;
+		gap: calc(2 * var(--content-collection));
+		align-items: center;
+	}
+
+	.about-teaser :global(.figure) {
+		margin: 0;
+		max-inline-size: 24rem;
+	}
+
+	@media (width >= 48em) {
+		.about-teaser {
+			grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+		}
+	}
+</style>

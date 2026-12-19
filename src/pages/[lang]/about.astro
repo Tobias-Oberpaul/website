@@ -1,0 +1,205 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Button from '../../components/Button.astro';
+import Figure from '../../components/Figure.astro';
+import SectionHeading from '../../components/SectionHeading.astro';
+import { site } from '../../config/site';
+import { profile } from '../../data/profile';
+import { langPaths, useTranslations, withBase, type Lang } from '../../i18n/utils';
+
+export const getStaticPaths = langPaths;
+
+const lang = Astro.params.lang as Lang;
+const t = useTranslations(lang);
+const { about, experience, skills, values, media } = profile[lang];
+---
+
+<BaseLayout lang={lang} route="about/" title={t('nav.about')}>
+	<section class="section">
+		<div class="container container--text">
+			<SectionHeading eyebrow={t('about.eyebrow')} title={about.title} level={1} color="green" />
+			<Figure alt={about.portraitAlt} ratio="16/9" eager />
+			{about.paragraphs.map((paragraph, index) => <p class:list={{ lead: index === 0 }}>{paragraph}</p>)}
+			{
+				site.cv && (
+					<Button href={withBase(site.cv)} material="inverted" icon="download" download>
+						{t('about.cv')}
+					</Button>
+				)
+			}
+		</div>
+	</section>
+
+	<section class="section" aria-labelledby="experience-title" data-material="filled-2">
+		<div class="container container--text">
+			<SectionHeading eyebrow={t('about.experience.eyebrow')} title="Lorem ipsum dolor sit amet" id="experience-title" color="violet" />
+			<ol class="timeline" role="list">
+				{
+					experience.map((item) => (
+						<li class="timeline__item">
+							<h3 class="h5 timeline__role">
+								{item.role} <span class="timeline__org">· {item.organization}</span>
+							</h3>
+							<p class="timeline__period" data-emphasis="low">
+								<time datetime={String(item.from)}>{item.from}</time> –{' '}
+								{item.to ? <time datetime={String(item.to)}>{item.to}</time> : t('about.present')}
+							</p>
+							<p>{item.text}</p>
+						</li>
+					))
+				}
+			</ol>
+		</div>
+	</section>
+
+	<section class="section" aria-labelledby="skills-title">
+		<div class="container container--text">
+			<SectionHeading eyebrow={t('about.skills.eyebrow')} title="Lorem ipsum dolor sit amet" id="skills-title" color="pink" />
+			<div class="skills">
+				{
+					skills.map((group) => (
+						<div>
+							<h3 class="h5">{group.title}</h3>
+							<ul>
+								{group.items.map((item) => (
+									<li>{item}</li>
+								))}
+							</ul>
+						</div>
+					))
+				}
+			</div>
+
+			<h3 class="values__title">{t('about.values.eyebrow')}</h3>
+			<ol class="values" role="list">
+				{
+					values.map((value, index) => (
+						<li class="values__item">
+							<span class="values__number" data-emphasis="low">{index + 1}</span>
+							<strong>{value.title}</strong>
+							<span>{value.text}</span>
+						</li>
+					))
+				}
+			</ol>
+		</div>
+	</section>
+
+	<section class="section" aria-labelledby="media-title" data-material="filled-2">
+		<div class="container">
+			<SectionHeading eyebrow={t('about.media.eyebrow')} title="Lorem ipsum dolor sit amet" id="media-title" color="orange" />
+			<ul class="grid media" role="list">
+				{
+					media.map((item) => (
+						<li class="media__item">
+							<Figure alt={item.title} ratio="16/9" />
+							<h3 class="h6 media__title">{item.url ? <a href={item.url}>{item.title}</a> : item.title}</h3>
+							<p class="media__meta" data-emphasis="low">
+								{item.place} ({item.year}) · {item.kind}
+							</p>
+						</li>
+					))
+				}
+			</ul>
+		</div>
+	</section>
+</BaseLayout>
+
+<style>
+	.timeline {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.timeline__item {
+		padding-block: var(--grouped-content-elements);
+		border-block-start: var(--border-width) solid var(--border-enabled-decorative);
+	}
+
+	.timeline__role {
+		margin: 0;
+	}
+
+	.timeline__org {
+		font-weight: var(--font-weight-regular);
+	}
+
+	.timeline__period {
+		margin-block-end: var(--base-size-200);
+		color: var(--text-enabled);
+		font-size: var(--font-size-small);
+	}
+
+	.timeline__item > p:last-child {
+		margin: 0;
+	}
+
+	.skills {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+		gap: var(--grouped-content-collections);
+	}
+
+	.skills ul {
+		padding-inline-start: 1.25em;
+	}
+
+	.values__title {
+		margin-block-start: var(--grouped-content-collections);
+	}
+
+	.values {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.values__item {
+		display: grid;
+		grid-template-columns: 2rem minmax(0, 1fr);
+		gap: var(--base-size-100) var(--base-size-400);
+		padding-block: var(--base-size-400);
+		border-block-start: var(--border-width) solid var(--border-enabled-decorative);
+	}
+
+	.values__item > span:last-child {
+		grid-column: 2;
+		font-size: var(--font-size-small);
+		line-height: var(--line-height-small);
+	}
+
+	.values__number {
+		color: var(--text-enabled);
+	}
+
+	@media (width >= 48em) {
+		.values__item {
+			grid-template-columns: 2rem minmax(0, 1fr) minmax(0, 1fr);
+		}
+
+		.values__item > span:last-child {
+			grid-column: 3;
+		}
+	}
+
+	.media {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.media__item :global(.figure) {
+		margin: 0 0 var(--base-size-400);
+	}
+
+	.media__title {
+		margin: 0;
+	}
+
+	.media__meta {
+		margin: 0;
+		color: var(--text-enabled);
+		font-size: var(--font-size-small);
+	}
+</style>

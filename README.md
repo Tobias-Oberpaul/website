@@ -1,0 +1,75 @@
+# oberpaul.com
+
+Personal portfolio of Tobias Oberpaul. Static site built with [Astro](https://astro.build), styled with the Foundation design tokens, hosted on GitHub Pages.
+
+Status: structure and functionality are done, all texts are placeholders (lorem ipsum). While `draft` is `true` in `src/config/site.ts`, every page has `noindex`.
+
+## Work on it
+
+```bash
+npm install
+npm run dev        # http://localhost:4321/website/
+npm run check      # types and content schema
+npm run build      # static site in dist/
+npm run preview    # serves dist/
+npm run check:product   # Foundation checks (target size, attaching) on every built page, local only
+```
+
+`check:product` needs the Foundation in `Design-System/Foundation` with Playwright (`npm install && npm run setup:browser` there).
+
+## Where things are
+
+| What | Where |
+| --- | --- |
+| Name, email, links, CV file, draft flag | `src/config/site.ts` |
+| Interface texts (navigation, buttons, labels), EN and DE | `src/i18n/ui.ts` |
+| Home and about texts, experience, skills, values, talks | `src/data/profile.ts` |
+| Projects, one MDX file per language | `src/content/projects/<en\|de>/<slug>.mdx` |
+| Images | `public/`, referenced without the base path, for example `work/hack4rail/cover.jpg` |
+| Imprint, privacy policy | `src/pages/[lang]/imprint.astro`, `privacy.astro` |
+| Design tokens (copy) | `src/styles/foundation.css`, update with `npm run sync:foundation` |
+
+## Languages
+
+Every page exists at `/en/…` and `/de/…` under the same path. The root page forwards to the language the visitor chose before, otherwise to the browser language, otherwise to English. The language switch keeps the current page.
+
+## Projects
+
+Frontmatter fields are defined in `src/content.config.ts`. `type` is `professional`, `collaborative` or `independent` and is shown on every card and case study. `featured: true` puts a project on the home page, `order` sorts, `draft: true` hides it in production.
+
+The body is free MDX, so every project can tell its story in its own structure. Two components are available without import:
+
+```mdx
+<Figure src="work/hack4rail/flow.png" alt="User flow of the prototype" caption="…" ratio="16/9" wide />
+
+<Gallery>
+  <Figure src="…" alt="…" ratio="9/16" />
+  <Figure src="…" alt="…" ratio="9/16" />
+</Gallery>
+```
+
+Without `src`, `Figure` shows a placeholder in the given ratio.
+
+## Design tokens
+
+The site binds only to public Foundation tokens and sets modes as attributes: `data-material="filled-1"` and `data-shape="rounded"` on `<html>`, `filled-2` on alternating sections, `data-size` on groups of buttons. The design system itself is not part of this repository (see `.gitignore`), the site keeps a copy of `dist/foundation.css`.
+
+## Custom domain
+
+The site runs at https://tobias-oberpaul.github.io/website/ until oberpaul.com points to GitHub Pages. oberpaul.com currently points to Figma Sites; switching DNS takes the old site offline.
+
+Order matters: GitHub recommends adding the domain on GitHub before changing DNS, otherwise someone else could claim it for their Pages site.
+
+1. Verify the domain for the GitHub account: profile Settings → Pages → Verified domains → `oberpaul.com`. GitHub shows a `TXT` record to add at the domain provider.
+2. In `astro.config.mjs` set `SITE = 'https://oberpaul.com'` and `BASE = '/'`, push.
+3. Repository Settings → Pages → Custom domain: `oberpaul.com`. With a GitHub Actions deployment this setting replaces a `CNAME` file, none is needed.
+4. At the domain provider remove the current records for `oberpaul.com` and `www` (they point to Figma Sites) and set:
+   - `@`, type `A`: `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153`
+   - `@`, type `AAAA`: `2606:50c0:8000::153`, `2606:50c0:8001::153`, `2606:50c0:8002::153`, `2606:50c0:8003::153`
+   - `www`, type `CNAME`: `tobias-oberpaul.github.io`
+5. Once the certificate is issued (up to 24 hours), enable "Enforce HTTPS" in the Pages settings. `www.oberpaul.com` then redirects to `oberpaul.com`.
+6. Before the launch: set `draft: false` in `src/config/site.ts`, fill in imprint and privacy policy.
+
+Check the DNS: `dig oberpaul.com +noall +answer -t A` and `dig www.oberpaul.com +noall +answer`.
+
+Source: [GitHub Docs, managing a custom domain](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/managing-a-custom-domain-for-your-github-pages-site).

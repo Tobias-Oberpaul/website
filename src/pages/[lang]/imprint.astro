@@ -1,0 +1,26 @@
+---
+/*
+ * Placeholder. Before the launch: name, address and contact as required by § 5 DDG,
+ * responsible person for content (§ 18 MStV). Both languages need the same data.
+ */
+import LegalLayout from '../../layouts/LegalLayout.astro';
+import { site } from '../../config/site';
+import { langPaths, useTranslations, type Lang } from '../../i18n/utils';
+
+export const getStaticPaths = langPaths;
+const lang = Astro.params.lang as Lang;
+const t = useTranslations(lang);
+---
+
+<LegalLayout lang={lang} route="imprint/" title={t('imprint.title')}>
+	<h2>Lorem ipsum</h2>
+	<p>
+		{site.name}<br />
+		Lorem ipsum 1<br />
+		12345 Dolor sit
+	</p>
+	<h2>{t('nav.contact')}</h2>
+	<p><a href={`mailto:${site.email}`}>{site.email}</a></p>
+	<h2>Lorem ipsum dolor</h2>
+	<p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
+</LegalLayout>

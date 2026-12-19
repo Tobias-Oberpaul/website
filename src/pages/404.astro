@@ -1,0 +1,33 @@
+---
+/** GitHub Pages serves this page for every unknown path. It speaks both languages. */
+import '@fontsource-variable/inter';
+import '../styles/foundation.css';
+import '../styles/global.css';
+import { site } from '../config/site';
+import { localePath } from '../i18n/utils';
+---
+
+<!doctype html>
+<html lang="en" data-material="filled-1" data-shape="rounded" data-size="md">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="robots" content="noindex" />
+		<title>404 · {site.name}</title>
+		<script is:inline>
+			try {
+				const scheme = localStorage.getItem('scheme');
+				if (scheme === 'light' || scheme === 'dark') document.documentElement.dataset.scheme = scheme;
+			} catch {}
+		</script>
+	</head>
+	<body>
+		<main class="section">
+			<div class="container container--text">
+				<h1>404</h1>
+				<p class="lead">This page does not exist. <a href={localePath('en')}>Go to the home page</a></p>
+				<p class="lead" lang="de">Diese Seite gibt es nicht. <a href={localePath('de')}>Zur Startseite</a></p>
+			</div>
+		</main>
+	</body>
+</html>

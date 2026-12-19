@@ -1,0 +1,107 @@
+---
+/**
+ * Link or button bound to the Foundation tokens. Material, color and size come from the
+ * surrounding element unless set here (data-material, data-color, data-size).
+ * Icon-only buttons need a label and size sm or larger (R-03).
+ */
+import type { HTMLAttributes } from 'astro/types';
+import Icon from './Icon.astro';
+
+type IconName = Parameters<typeof Icon>[0]['name'];
+interface Props extends Omit<HTMLAttributes<'a'>, 'type'> {
+	href?: string;
+	type?: 'button' | 'submit';
+	material?: string;
+	color?: string;
+	size?: string;
+	icon?: IconName;
+	iconEnd?: IconName;
+	/** accessible name for icon-only buttons */
+	label?: string;
+	external?: boolean;
+	externalLabel?: string;
+}
+
+const { href, type = 'button', material, color, size, icon, iconEnd, label, external, externalLabel, class: className, ...rest } =
+	Astro.props;
+const iconOnly = !Astro.slots.has('default');
+const attributes = {
+	class: ['button', iconOnly && 'button--icon', className].filter(Boolean).join(' '),
+	'data-material': material,
+	'data-color': color,
+	'data-size': size,
+	'aria-label': label,
+	...rest,
+};
+const Tag = href ? 'a' : 'button';
+---
+
+<Tag
+	{...attributes}
+	href={href}
+	type={href ? undefined : type}
+	target={external ? '_blank' : undefined}
+	rel={external ? 'noopener noreferrer' : undefined}
+>
+	{icon && <Icon name={icon} />}
+	{!iconOnly && <span class="button__text"><slot /></span>}
+	{external && externalLabel && <span class="visually-hidden">({externalLabel})</span>}
+	{iconEnd && <Icon name={iconEnd} />}
+</Tag>
+
+<style>
+	.button {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		gap: var(--content-gap);
+		box-sizing: border-box;
+		min-block-size: calc(
+			max(var(--content-height), var(--text-line-height) + 2 * var(--content-padding-block)) + 2 *
+				var(--component-padding-block)
+		);
+		padding: calc(var(--component-padding-block) + var(--content-padding-block))
+			calc(var(--component-padding-inline) + var(--content-padding-inline));
+		border: var(--border-width) solid var(--border-enabled-decorative);
+		/* per corner, so the button can be attached (R-12) */
+		border-start-start-radius: var(--border-radius-start-start);
+		border-start-end-radius: var(--border-radius-start-end);
+		border-end-start-radius: var(--border-radius-end-start);
+		border-end-end-radius: var(--border-radius-end-end);
+		background: var(--background-enabled);
+		color: var(--text-enabled);
+		font: inherit;
+		font-size: var(--text-font-size);
+		line-height: var(--text-line-height);
+		font-weight: var(--font-weight-regular);
+		text-decoration: none;
+		cursor: pointer;
+		white-space: nowrap;
+	}
+
+	.button__text {
+		padding-inline: var(--text-padding-inline);
+	}
+
+	.button--icon {
+		aspect-ratio: 1;
+		padding-inline: calc(var(--component-padding-block) + var(--content-padding-block));
+	}
+
+	.button:hover {
+		background: var(--background-hovered);
+		color: var(--text-hovered);
+		border-color: var(--border-hovered);
+	}
+
+	.button:focus-visible {
+		outline: 2px solid var(--border-enabled);
+		outline-offset: var(--focus-offset);
+	}
+
+	.button[aria-current='page'],
+	.button[aria-pressed='true'] {
+		background: var(--alt-background-enabled);
+		color: var(--alt-text-enabled);
+	}
+</style>

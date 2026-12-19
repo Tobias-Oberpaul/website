@@ -1,0 +1,16 @@
+# private reference material, never publish
+.references/
+
+# design system source: the site uses the synced copy in src/styles/foundation.css
+Design-System/
+
+# build output and dependencies
+dist/
+.astro/
+node_modules/
+
+# local and system files
+.env
+.env.*
+.DS_Store
+npm-debug.log*

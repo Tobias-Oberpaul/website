@@ -1,0 +1,26 @@
+---
+/*
+ * Placeholder. Facts for the final text: hosted on GitHub Pages (GitHub logs IP addresses),
+ * fonts are self-hosted, no cookies, no tracking, no external requests. localStorage keeps
+ * only the chosen language and color scheme on the device.
+ */
+import LegalLayout from '../../layouts/LegalLayout.astro';
+import { langPaths, useTranslations, type Lang } from '../../i18n/utils';
+
+export const getStaticPaths = langPaths;
+const lang = Astro.params.lang as Lang;
+const t = useTranslations(lang);
+const lorem =
+	'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.';
+---
+
+<LegalLayout lang={lang} route="privacy/" title={t('privacy.title')}>
+	{
+		['Lorem ipsum', 'Dolor sit amet', 'Consectetur adipiscing', 'Sed do eiusmod'].map((heading) => (
+			<>
+				<h2>{heading}</h2>
+				<p>{lorem}</p>
+			</>
+		))
+	}
+</LegalLayout>

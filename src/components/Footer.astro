@@ -1,0 +1,84 @@
+---
+import Button from './Button.astro';
+import SectionHeading from './SectionHeading.astro';
+import { site } from '../config/site';
+import { profile } from '../data/profile';
+import { localePath, useTranslations, type Lang } from '../i18n/utils';
+
+interface Props {
+	lang: Lang;
+}
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const { contact } = profile[lang];
+---
+
+<footer class="footer">
+	<section class="section" id="contact" aria-labelledby="contact-title" data-material="filled-2">
+		<div class="container container--text">
+			<SectionHeading eyebrow={t('contact.eyebrow')} title={contact.title} id="contact-title" color="orange" />
+			<p class="lead">{contact.text}</p>
+			<ul class="footer__actions" role="list" data-size="xl">
+				<li><Button href={`mailto:${site.email}`} material="inverted" icon="mail">{t('contact.email')}</Button></li>
+				<li>
+					<Button href={site.links.linkedin} material="filled-1" external externalLabel={t('external')} iconEnd="external">
+						{t('contact.linkedin')}
+					</Button>
+				</li>
+				<li>
+					<Button href={site.links.github} material="filled-1" external externalLabel={t('external')} iconEnd="external">
+						{t('contact.github')}
+					</Button>
+				</li>
+			</ul>
+		</div>
+	</section>
+
+	<div class="footer__bar" data-size="lg">
+		<div class="container footer__bar-inner">
+			<p class="footer__meta">
+				<a href={`mailto:${site.email}`}>{site.email}</a> · © {new Date().getFullYear()} {site.name}
+			</p>
+			<ul class="footer__links" role="list">
+				<li><Button href={localePath(lang, 'imprint/')} material="filled-2">{t('footer.imprint')}</Button></li>
+				<li><Button href={localePath(lang, 'privacy/')} material="filled-2">{t('footer.privacy')}</Button></li>
+				<li><Button href="#top" material="filled-2" icon="arrowUp" label={t('footer.top')} /></li>
+			</ul>
+		</div>
+	</div>
+</footer>
+
+<style>
+	.footer__actions,
+	.footer__links {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--same-content-elements);
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.footer__actions {
+		margin-block-start: var(--grouped-content-collections);
+	}
+
+	.footer__bar {
+		padding-block: var(--base-size-600);
+		border-block-start: var(--border-width) solid var(--border-enabled-decorative);
+	}
+
+	.footer__bar-inner {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--grouped-content-elements);
+	}
+
+	.footer__meta {
+		margin: 0;
+		font-size: var(--font-size-small);
+		line-height: var(--line-height-small);
+	}
+</style>

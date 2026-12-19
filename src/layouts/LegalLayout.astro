@@ -1,0 +1,21 @@
+---
+/** Simple text page for imprint and privacy policy */
+import BaseLayout from './BaseLayout.astro';
+import type { Lang } from '../i18n/utils';
+
+interface Props {
+	lang: Lang;
+	route: string;
+	title: string;
+}
+const { lang, route, title } = Astro.props;
+---
+
+<BaseLayout lang={lang} route={route} title={title}>
+	<section class="section">
+		<div class="container container--text prose">
+			<h1>{title}</h1>
+			<slot />
+		</div>
+	</section>
+</BaseLayout>

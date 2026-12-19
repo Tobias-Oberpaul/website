@@ -1,0 +1,205 @@
+/*
+ * Site styles on top of the Foundation tokens (foundation.css, layer "foundation").
+ * Bind only to public tokens. Modes are set as attributes in the markup.
+ */
+
+:root {
+	--font-family-body: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+	--font-family-headline: var(--font-family-body);
+	--page-width: 75rem;
+	--text-width: 42rem;
+	--page-padding: var(--section-padding);
+	scroll-padding-block-start: 5rem;
+	scroll-behavior: smooth;
+	text-size-adjust: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	:root {
+		scroll-behavior: auto;
+	}
+
+	*,
+	*::before,
+	*::after {
+		transition-duration: 0s !important;
+		animation-duration: 0s !important;
+	}
+}
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
+body {
+	margin: 0;
+	background: var(--background-enabled);
+	color: var(--text-enabled);
+	font-family: var(--font-family-body);
+	font-size: var(--font-size-body);
+	line-height: var(--line-height-body);
+	font-weight: var(--font-weight-body);
+	-webkit-font-smoothing: antialiased;
+}
+
+/* every element that sets a color mode paints its own tokens */
+[data-material] {
+	color: var(--text-enabled);
+}
+
+section[data-material],
+div[data-material] {
+	background: var(--background-enabled);
+}
+
+h1,
+h2,
+h3,
+h4,
+.h1,
+.h2,
+.h3,
+.h4 {
+	font-family: var(--font-family-headline);
+	font-weight: var(--font-weight-bold);
+	letter-spacing: -0.01em;
+	text-wrap: balance;
+	margin: 0 0 var(--grouped-content-elements);
+}
+
+h1,
+.h1 {
+	font-size: var(--font-size-h1);
+	line-height: var(--line-height-h1);
+}
+
+h2,
+.h2 {
+	font-size: var(--font-size-h2);
+	line-height: var(--line-height-h2);
+}
+
+h3,
+.h3 {
+	font-size: var(--font-size-h3);
+	line-height: var(--line-height-h3);
+}
+
+h4,
+.h4 {
+	font-size: var(--font-size-h4);
+	line-height: var(--line-height-h4);
+}
+
+p,
+ul,
+ol,
+blockquote,
+dl {
+	margin: 0 0 var(--grouped-content-elements);
+}
+
+p {
+	text-wrap: pretty;
+}
+
+a {
+	color: inherit;
+	text-underline-offset: 0.2em;
+}
+
+a:focus-visible {
+	outline: 2px solid var(--border-enabled);
+	outline-offset: var(--base-size-50);
+	border-radius: var(--radius-50);
+}
+
+img {
+	max-inline-size: 100%;
+}
+
+.lead {
+	font-size: var(--font-size-h5);
+	line-height: var(--line-height-h5);
+}
+
+.visually-hidden {
+	position: absolute;
+	inline-size: 1px;
+	block-size: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+.skip-link {
+	position: absolute;
+	inset-block-start: var(--base-size-200);
+	inset-inline-start: var(--base-size-200);
+	z-index: 100;
+	translate: 0 -200%;
+}
+
+.skip-link:focus-visible {
+	translate: 0;
+}
+
+/* Layout */
+
+.container {
+	inline-size: 100%;
+	max-inline-size: var(--page-width);
+	margin-inline: auto;
+	padding-inline: var(--page-padding);
+}
+
+.container--text {
+	max-inline-size: calc(var(--text-width) + 2 * var(--page-padding));
+}
+
+.section {
+	padding-block: calc(2 * var(--section-gap));
+}
+
+.stack > * + * {
+	margin-block-start: var(--content-collection);
+}
+
+.grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+	gap: calc(2 * var(--content-collection));
+}
+
+/* Long text from MDX */
+
+.prose > :first-child {
+	margin-block-start: 0;
+}
+
+.prose h2 {
+	margin-block-start: calc(2 * var(--grouped-content-collections));
+}
+
+.prose h3 {
+	margin-block-start: var(--grouped-content-collections);
+}
+
+.prose ul,
+.prose ol {
+	padding-inline-start: 1.25em;
+}
+
+.prose li + li {
+	margin-block-start: var(--base-size-100);
+}
+
+.prose blockquote {
+	margin-inline: 0;
+	padding-inline-start: var(--base-size-500);
+	border-inline-start: var(--base-size-50) solid var(--border-enabled);
+	font-size: var(--font-size-h4);
+	line-height: var(--line-height-h4);
+}

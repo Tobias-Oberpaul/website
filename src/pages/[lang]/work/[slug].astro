@@ -1,0 +1,204 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import Button from '../../../components/Button.astro';
+import Figure from '../../../components/Figure.astro';
+import Gallery from '../../../components/Gallery.astro';
+import { langs, localePath, otherLang, useTranslations, type Lang } from '../../../i18n/utils';
+import { getProjects, slugOf, type Project } from '../../../lib/projects';
+
+export async function getStaticPaths() {
+	const paths = [];
+	for (const lang of langs) {
+		const projects = await getProjects(lang);
+		const translated = new Set((await getProjects(otherLang(lang))).map(slugOf));
+		for (const [index, project] of projects.entries()) {
+			paths.push({
+				params: { lang, slug: slugOf(project) },
+				props: {
+					project,
+					previous: projects[index - 1],
+					next: projects[index + 1],
+					hasTranslation: translated.has(slugOf(project)),
+				},
+			});
+		}
+	}
+	return paths;
+}
+
+interface Props {
+	project: Project;
+	previous?: Project;
+	next?: Project;
+	hasTranslation: boolean;
+}
+
+const lang = Astro.params.lang as Lang;
+const { project, previous, next, hasTranslation } = Astro.props;
+const t = useTranslations(lang);
+const { title, summary, type, organization, role, period, team, cover, links } = project.data;
+const { Content } = await render(project);
+const route = `work/${slugOf(project)}/`;
+const facts = [
+	{ label: t('case.role'), value: role },
+	{ label: t('case.organization'), value: organization },
+	{ label: t('case.period'), value: period },
+	{ label: t('case.team'), value: team },
+].filter((fact) => fact.value);
+const color = { professional: 'blue', collaborative: 'violet', independent: 'green' }[type];
+---
+
+<BaseLayout lang={lang} route={route} alternateRoute={hasTranslation ? route : 'work/'} title={title} description={summary} image={cover.src}>
+	<article>
+		<header class="section case__header">
+			<div class="container container--text">
+				<p class="case__back" data-size="lg">
+					<Button href={localePath(lang, 'work/')} material="filled-2" icon="arrowLeft">{t('case.back')}</Button>
+				</p>
+				<p class="case__type">
+					<span class="case__mark" data-material="vibrant" data-color={color} aria-hidden="true"></span>
+					{t(`work.type.${type}` as const)}
+				</p>
+				<h1>{title}</h1>
+				<p class="lead">{summary}</p>
+				<dl class="case__facts">
+					{
+						facts.map((fact) => (
+							<div>
+								<dt data-emphasis="low">{fact.label}</dt>
+								<dd>{fact.value}</dd>
+							</div>
+						))
+					}
+				</dl>
+				{
+					links.length > 0 && (
+						<ul class="case__links" role="list" data-size="lg" aria-label={t('case.links')}>
+							{links.map((link) => (
+								<li>
+									<Button href={link.url} material="outlined" external externalLabel={t('external')} iconEnd="external">
+										{link.label}
+									</Button>
+								</li>
+							))}
+						</ul>
+					)
+				}
+				<Figure src={cover.src} alt={cover.alt} ratio="16/9" wide eager />
+			</div>
+		</header>
+
+		<div class="section case__body">
+			<div class="container container--text prose">
+				<Content components={{ Figure, Gallery }} />
+			</div>
+		</div>
+	</article>
+
+	{
+		(previous || next) && (
+			<nav class="section case__pager" aria-label={`${t('case.previous')} / ${t('case.next')}`} data-material="filled-2">
+				<div class="container case__pager-inner">
+					{previous && (
+						<a class="case__pager-link" href={localePath(lang, `work/${slugOf(previous)}/`)} rel="prev">
+							<span data-emphasis="low">{t('case.previous')}</span>
+							<span class="h4">{previous.data.title}</span>
+						</a>
+					)}
+					{next && (
+						<a class="case__pager-link case__pager-link--next" href={localePath(lang, `work/${slugOf(next)}/`)} rel="next">
+							<span data-emphasis="low">{t('case.next')}</span>
+							<span class="h4">{next.data.title}</span>
+						</a>
+					)}
+				</div>
+			</nav>
+		)
+	}
+</BaseLayout>
+
+<style>
+	.case__header {
+		padding-block-end: 0;
+	}
+
+	.case__back {
+		margin-block-end: var(--grouped-content-collections);
+	}
+
+	.case__type {
+		display: flex;
+		align-items: center;
+		gap: var(--base-size-150);
+		font-size: var(--font-size-small);
+		line-height: var(--line-height-small);
+	}
+
+	.case__mark {
+		inline-size: var(--base-size-200);
+		block-size: var(--base-size-200);
+		border-radius: var(--radius-full);
+		background: var(--background-enabled);
+	}
+
+	.case__facts {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+		gap: var(--grouped-content-elements);
+		margin-block: var(--grouped-content-collections);
+		padding-block: var(--grouped-content-elements);
+		border-block: var(--border-width) solid var(--border-enabled-decorative);
+	}
+
+	.case__facts dt {
+		color: var(--text-enabled);
+		font-size: var(--font-size-small);
+		line-height: var(--line-height-small);
+	}
+
+	.case__facts dd {
+		margin: 0;
+	}
+
+	.case__links {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--same-content-elements);
+		padding: 0;
+		list-style: none;
+	}
+
+	.case__body {
+		padding-block-start: var(--section-gap);
+	}
+
+	.case__pager-inner {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+		gap: var(--content-collection);
+	}
+
+	.case__pager-link {
+		display: grid;
+		gap: var(--base-size-100);
+		padding: var(--base-size-600);
+		border: var(--border-width) solid var(--border-enabled-decorative);
+		border-radius: var(--radius-300);
+		text-decoration: none;
+	}
+
+	.case__pager-link:hover {
+		border-color: var(--border-enabled);
+	}
+
+	.case__pager-link span[data-emphasis] {
+		color: var(--text-enabled);
+		font-size: var(--font-size-small);
+	}
+
+	.case__pager-link--next {
+		text-align: end;
+		grid-column: -2;
+	}
+</style>

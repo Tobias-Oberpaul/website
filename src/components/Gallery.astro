@@ -1,0 +1,20 @@
+---
+/** Row of figures, wraps on small screens. In MDX: <Gallery><Figure ... /><Figure ... /></Gallery> */
+---
+
+<div class="gallery">
+	<slot />
+</div>
+
+<style>
+	.gallery {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+		gap: var(--content-collection);
+		margin-block: var(--grouped-content-collections);
+	}
+
+	.gallery :global(.figure) {
+		margin: 0;
+	}
+</style>

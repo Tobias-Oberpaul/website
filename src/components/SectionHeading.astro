@@ -1,0 +1,51 @@
+---
+/**
+ * Eyebrow with a colored mark and a heading, as on the current website.
+ * The mark color is a Foundation color (data-color), the heading level is configurable.
+ */
+interface Props {
+	eyebrow: string;
+	title?: string;
+	level?: 1 | 2 | 3;
+	color?: string;
+	id?: string;
+}
+const { eyebrow, title, level = 2, color = 'green', id } = Astro.props;
+const Heading = `h${level}` as 'h1' | 'h2' | 'h3';
+---
+
+<div class="section-heading">
+	<p class="section-heading__eyebrow">
+		<span class="section-heading__mark" data-material="vibrant" data-color={color} aria-hidden="true"></span>
+		{eyebrow}
+	</p>
+	{title && <Heading class={`section-heading__title h${level}`} id={id}>{title}</Heading>}
+</div>
+
+<style>
+	.section-heading {
+		display: grid;
+		gap: var(--base-size-300);
+		margin-block-end: var(--grouped-content-collections);
+	}
+
+	.section-heading__eyebrow {
+		display: flex;
+		align-items: center;
+		gap: var(--base-size-150);
+		margin: 0;
+		font-size: var(--font-size-small);
+		line-height: var(--line-height-small);
+	}
+
+	.section-heading__mark {
+		inline-size: var(--base-size-50);
+		block-size: 1em;
+		border-radius: var(--radius-full);
+		background: var(--background-enabled);
+	}
+
+	.section-heading__title {
+		margin: 0;
+	}
+</style>

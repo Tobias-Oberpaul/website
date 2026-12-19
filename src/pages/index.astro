@@ -1,0 +1,47 @@
+---
+/**
+ * Root page: forwards to /de/ or /en/. Order: the language the visitor chose before,
+ * then the browser languages, then English. Without JavaScript the meta refresh opens English.
+ */
+import '../styles/foundation.css';
+import '../styles/global.css';
+import { site } from '../config/site';
+import { localePath } from '../i18n/utils';
+
+const en = localePath('en');
+const de = localePath('de');
+const absolute = (path: string) => new URL(path, Astro.site).href;
+---
+
+<!doctype html>
+<html lang="en" data-material="filled-1" data-shape="rounded">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>{site.name}</title>
+		{site.draft && <meta name="robots" content="noindex, nofollow" />}
+		<link rel="alternate" hreflang="en" href={absolute(en)} />
+		<link rel="alternate" hreflang="de" href={absolute(de)} />
+		<link rel="alternate" hreflang="x-default" href={absolute(en)} />
+		<link rel="canonical" href={absolute(en)} />
+		<script is:inline define:vars={{ en, de }}>
+			let lang;
+			try {
+				lang = localStorage.getItem('lang');
+			} catch {}
+			if (lang !== 'de' && lang !== 'en') {
+				const preferred = (navigator.languages || [navigator.language]).find((l) => /^(de|en)\b/i.test(l));
+				lang = preferred && preferred.toLowerCase().startsWith('de') ? 'de' : 'en';
+			}
+			location.replace((lang === 'de' ? de : en) + location.hash);
+		</script>
+		<noscript><meta http-equiv="refresh" content={`0; url=${en}`} /></noscript>
+	</head>
+	<body>
+		<main class="container section">
+			<p>
+				<a href={en} hreflang="en" lang="en">English</a> · <a href={de} hreflang="de" lang="de">Deutsch</a>
+			</p>
+		</main>
+	</body>
+</html>
