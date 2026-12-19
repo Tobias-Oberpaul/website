@@ -3,7 +3,8 @@
  * 3D avatar (test): public/models/avatar.glb, made with Avaturn, optimized with glTF Transform
  * (meshopt geometry, WebP textures, shoes removed, about 0.7 MB). Three.js is loaded only when
  * the avatar comes into view. It plays the Avaturn idle clip; the head also turns towards the
- * pointer. Only the upper body is in frame, the lower edge fades out. Drag turns the avatar.
+ * pointer. A small portrait: head and shoulders for any box shape the parent gives it, the lower
+ * edge fades out. Drag turns the avatar.
  * With reduced motion the clip stands still.
  */
 import { withBase } from '../i18n/utils';
@@ -50,14 +51,11 @@ const { label } = Astro.props;
 		pivot.add(model);
 		scene.add(pivot);
 
-		// stand on the floor, centered; the camera frames the upper body (hips to head),
-		// the CSS mask fades out the lower edge
+		// stand on the floor, centered
 		const box = new THREE.Box3().setFromObject(model);
 		const size = box.getSize(new THREE.Vector3());
 		const center = box.getCenter(new THREE.Vector3());
 		model.position.sub(new THREE.Vector3(center.x, box.min.y, center.z));
-		camera.position.set(0, size.y * 0.78, size.y * 1.35);
-		camera.lookAt(0, size.y * 0.74, 0);
 
 		// idle clip from Avaturn; the head offset towards the pointer is added on top each frame
 		const mixer = new THREE.AnimationMixer(model);
@@ -66,10 +64,23 @@ const { label } = Astro.props;
 		mixer.update(0);
 		const head = model.getObjectByName('Head') as Bone | undefined;
 
+		// portrait framing for any box shape: the width always shows the shoulders, the top edge
+		// sits just above the head; a taller box shows more of the body, the CSS mask fades it out
+		const distance = size.y * 0.8;
+		const frameWidth = size.y * 0.32;
+		const frameTop = size.y * 1.03;
+		// the idle pose stands off the bind-pose center, so the frame centers on the head
+		model.updateMatrixWorld(true);
+		const frameX = head ? head.getWorldPosition(new THREE.Vector3()).x : 0;
 		const resize = () => {
 			const { width, height } = figure.getBoundingClientRect();
+			if (!width || !height) return;
 			renderer.setSize(width, height, false);
 			camera.aspect = width / height;
+			const frameHeight = frameWidth / camera.aspect;
+			camera.fov = THREE.MathUtils.radToDeg(2 * Math.atan(frameHeight / 2 / distance));
+			camera.position.set(frameX, frameTop - frameHeight / 2, distance);
+			camera.lookAt(frameX, frameTop - frameHeight / 2, 0);
 			camera.updateProjectionMatrix();
 		};
 		new ResizeObserver(resize).observe(figure);
