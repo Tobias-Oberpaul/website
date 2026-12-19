@@ -46,7 +46,7 @@ Every project shows a real, working piece of UI instead of a picture: text can b
 - A demo is an Astro component in `src/demos/`, registered in `src/demos/index.ts`. A project picks it with `demo: <key>`.
 - Behavior without own script: a group with `data-demo-set="data-size"` and buttons with `data-value` sets that attribute on the `[data-demo-target]` of the demo; buttons with `data-demo-step="1"` or `"-1"` move `aria-current` through `[data-demo-item]` (`src/demos/demo.ts`).
 - Put controls in the top left part of the panel; that part is visible at every width.
-- The tile opens the project from its title, because the preview itself stays usable.
+- The whole tile opens the project (stretched title link); only the UI panel lies above it and stays usable. With a mouse a tooltip shows where a click opens the project.
 
 The current demos are placeholders with sample data. Why previews are live UI: [docs/site.decision-live-ui-previews.md](docs/site.decision-live-ui-previews.md) `accepted`; the SVG visuals before it: [docs/site.decision-coded-visuals.md](docs/site.decision-coded-visuals.md) `superseded`.
 

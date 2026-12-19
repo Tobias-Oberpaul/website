@@ -15,7 +15,7 @@ Conclusion: a real, working piece of UI, cut off by its frame. Text can be selec
 
 ## Consequences
 
-- The tile is no longer one big link: the UI inside must stay usable. The project opens from its title. Observation: the target size and attaching checks pass with the previews.
+- The whole tile opens the project, only the UI panel is separate (direction from Tobias, 19 Dec 2026). The title link is stretched over the card and the panel lies above it; the card cannot be one `<a>`, because a link may not contain buttons. The frame around the panel, the title and the kind of work open the project. With a mouse, a tooltip ("View project") follows the pointer wherever a click opens it; the hovered color of the frame was too strong (palette step 10), so the tooltip is the only feedback. Observation: the target size and attaching checks pass with the previews.
 - Controls belong in the top left part of the panel; that part is visible at every width. The frame uses `overflow: clip`, so focusing a cut-off element does not scroll the crop.
 - The demos double as proof of the Foundation (sizes, attaching, color modes) and follow light and dark mode with the page.
 - Hypothesis: real UI reads as hands-on work more than a picture of it, which supports the positioning in the briefing (craft, systems, technical understanding).

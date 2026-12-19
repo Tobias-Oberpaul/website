@@ -20,6 +20,7 @@ Observation (screenshots of the three references, 19 Dec 2026): one large statem
 | Intro: one sentence and one paragraph | The positioning; the first thing a hiring manager reads. |
 | Section label ("Work", "About") | Names the section for scanning and as heading for screen readers. One quiet style for all. |
 | Project tile: image, title, kind of work | The image carries the work. The kind (professional, collaborative, independent) must be clear at first sight (briefing). |
+| Tooltip "View project" on the tile | The tile has two kinds of areas: the usable UI and the rest, which opens the project. The tooltip shows which one is under the pointer. Mouse only, hidden over the UI. |
 | Project overlay | Detail without leaving the page; own URL so a project can be shared and opened directly. |
 | Overlay: close button | Required way out besides Escape and Back. |
 | Overlay: title, summary, facts (kind, organization, role, period) | The frame a reader needs before the story: what, where, which role, when. |
