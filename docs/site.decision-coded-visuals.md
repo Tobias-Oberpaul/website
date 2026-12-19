@@ -4,9 +4,16 @@ Status: exploring
 
 Question: how do project visuals get made without PNG or JPEG, as gradient backgrounds and simple 3D objects, and can a small tool come out of Forma Studio (`Tobias-Oberpaul/3d-editor`)?
 Scope: the cover visuals on the tiles and in the project overlay.
-Current state: a working prototype in this repository. Every visual is a small JSON spec plus an optional flat SVG. The build turns them into static SVG files under `/visuals/<name>.svg`.
+Current state: a working prototype in this repository with two modes. Direction from Tobias (19 Dec 2026): use **crop** for now, clean UIs cut off by the frame, after the code and terminal panels on enode.com. The build turns every spec into a static SVG file under `/visuals/<name>.svg`.
 
-## What exists now
+## Crop mode (in use)
+
+- A quiet frame, a UI panel with a window bar that starts at 14 % / 20 % of the frame and runs past the right and bottom edge. Content is a flat SVG in the panel's coordinates.
+- Colors only through palette variables inside the SVG (`--surface`, `--raised`, `--line`, `--skeleton`, `--muted`, `--text`, `--accent`, `--accent-soft`), with a `prefers-color-scheme: dark` set. The site follows the system setting, so tiles match the page in both modes.
+- Observation (build of 19 Dec 2026): 2.4 to 3.7 KB per visual. The placeholders are skeleton UIs: bars instead of text, no invented data.
+- Hypothesis: the crop keeps the tiles calm and work-oriented, and the overlay can show the same UI larger or other parts of it.
+
+## Extrude mode (kept, not in use)
 
 - `src/visuals/<name>.json`: background colors and seed, camera angle, extrusion, gap, size.
 - `src/visuals/<name>.svg`: optional flat source, for example a Figma export. Supported shapes: rect (rounded), circle, ellipse, polygon, `translate()`. Anything else stops the build with a message.

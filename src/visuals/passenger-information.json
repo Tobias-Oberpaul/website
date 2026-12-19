@@ -1,5 +1,5 @@
 {
+	"mode": "crop",
 	"source": "passenger-information.svg",
-	"background": { "colors": ["#eef3ff", "#a5c8ff", "#ffe3cf", "#ffffff"], "seed": 3 },
-	"camera": { "azimuth": 26, "elevation": 24 }
+	"offset": [0.12, 0.22]
 }

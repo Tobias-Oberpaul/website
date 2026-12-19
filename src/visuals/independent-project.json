@@ -1,6 +1,6 @@
 {
+	"mode": "crop",
 	"source": "independent-project.svg",
-	"background": { "colors": ["#f3f0fb", "#d6ccff", "#ffd9ec", "#ffffff"], "seed": 5 },
-	"camera": { "azimuth": -20, "elevation": 34 },
-	"size": 0.56
+	"bar": true,
+	"accent": { "light": "#7048e8", "dark": "#b197fc" }
 }

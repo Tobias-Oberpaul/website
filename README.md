@@ -41,20 +41,23 @@ Projects open as an overlay (modal dialog) on the one-pager. Every project has i
 
 ## Visuals
 
-Project visuals are generated at build time as plain SVG: a soft gradient background and, optionally, a flat SVG extruded into 3D. A spec in `src/visuals/<name>.json`:
+Project visuals are generated at build time as plain SVG, no raster images. Use one in a project as `cover.src: visuals/<name>.svg`.
+
+**Crop (current):** a clean UI panel that starts inside the frame and runs past its right and bottom edge, with a window bar. The content is a flat SVG (`viewBox` 1400 × 760) that colors only with the palette variables, so light and dark mode follow the system:
+
+`var(--surface)` `var(--raised)` `var(--line)` `var(--skeleton)` `var(--muted)` `var(--text)` `var(--accent)` `var(--accent-soft)`
 
 ```json
 {
+	"mode": "crop",
 	"source": "hack4rail.svg",
-	"background": { "colors": ["#e8f6f1", "#9fe3c9", "#bfd9ff"], "seed": 11 },
-	"camera": { "azimuth": -24, "elevation": 18 },
-	"depth": 10,
-	"gap": 14,
-	"size": 0.62
+	"accent": { "light": "#2f9e6e", "dark": "#63d6a4" },
+	"offset": [0.14, 0.2],
+	"bar": true
 }
 ```
 
-All fields are optional; without `source` the visual is only the background. The first color is the base, the others become soft spots; the same seed gives the same picture. The source SVG may contain rect, circle, ellipse and polygon with hex fills and `translate()`. Use it in a project as `cover.src: visuals/<name>.svg`. Status and direction: [docs/site.decision-coded-visuals.md](docs/site.decision-coded-visuals.md) `exploring`.
+**Extrude (kept for later):** a gradient background with the shapes of a flat SVG extruded into 3D. Fields: `source`, `background.colors`, `background.seed`, `camera.azimuth`, `camera.elevation`, `depth`, `gap`, `size`; the source may contain rect, circle, ellipse and polygon with hex fills. Set `"mode": "extrude"`. Status and direction: [docs/site.decision-coded-visuals.md](docs/site.decision-coded-visuals.md) `exploring`.
 
 ## Languages
 

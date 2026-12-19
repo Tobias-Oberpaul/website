@@ -1,3 +1,5 @@
 {
-	"background": { "colors": ["#e8f6f1", "#9fe3c9", "#bfd9ff", "#fff6d6", "#ffffff"], "seed": 11 }
+	"mode": "crop",
+	"source": "hack4rail.svg",
+	"accent": { "light": "#2f9e6e", "dark": "#63d6a4" }
 }
