@@ -36,6 +36,8 @@ const en = {
 	'cloud.enlarge': 'show larger',
 	'cloud.closePhoto': 'Close photo',
 	'cloud.play': 'Play',
+	'cloud.previous': 'Previous photo',
+	'cloud.next': 'Next photo',
 	'cloud.pause': 'Pause',
 
 	'footer.imprint': 'Imprint',
@@ -81,6 +83,8 @@ const de: Record<keyof typeof en, string> = {
 	'cloud.enlarge': 'größer anzeigen',
 	'cloud.closePhoto': 'Foto schließen',
 	'cloud.play': 'Abspielen',
+	'cloud.previous': 'Vorheriges Foto',
+	'cloud.next': 'Nächstes Foto',
 	'cloud.pause': 'Pausieren',
 
 	'footer.imprint': 'Impressum',
