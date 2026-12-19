@@ -72,6 +72,17 @@ const modes = [
 			background: var(--background-enabled);
 			pointer-events: auto;
 		}
+
+		/* below the header the content still fades out, with the site fade over the same 96 px */
+		.header::after {
+			content: '';
+			position: absolute;
+			inset: 100% 0 auto;
+			block-size: var(--base-size-2400);
+			background: var(--background-enabled);
+			mask-image: linear-gradient(to bottom, var(--fade));
+			pointer-events: none;
+		}
 	}
 
 	.header__name {

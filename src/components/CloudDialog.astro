@@ -43,37 +43,57 @@ const life = await Promise.all(lifePhotos.map((photo) => getImage({ src: photo, 
 const lifeUrls = life.map((photo) => photo.src);
 
 /*
- * Places on the sphere: all cards spread evenly over the whole sphere (Fibonacci sphere),
- * in chronological order from top to bottom. The life card takes the point nearest the front,
- * the script turns it exactly to the front when the layer opens.
+ * Places on the sphere, spread evenly: the points push each other apart until they settle
+ * (repulsion on the sphere, start from a Fibonacci sphere, the same result on every build). The
+ * life card is the core piece and about twice as large, so it counts twice and keeps more room
+ * around it; it stays fixed in front. The events take the other points in chronological order
+ * from top to bottom.
+ * The smallest angles that remain go to the script (data-sep-*), which sets the radius so that
+ * cards of this size never overlap.
  * A place is a unit vector (x right, y up, z towards the visitor); --a and --b are the angles of
  * that place, so the cards also stand on the sphere without JavaScript.
  */
+type Point = [number, number, number];
+const spread = (count: number, lifeSize = 2): Point[] => {
+	const golden = Math.PI * (3 - Math.sqrt(5));
+	const points: Point[] = Array.from({ length: count }, (_, k) => {
+		const y = 1 - (2 * (k + 0.5)) / count;
+		const ring = Math.sqrt(1 - y * y);
+		return [Math.cos(k * golden) * ring, y, Math.sin(k * golden) * ring];
+	});
+	points[0] = [0, 0, -1];
+	const size = points.map((_, i) => (i === 0 ? lifeSize : 1));
+	const steps = 4000;
+	for (let step = 0; step < steps; step++) {
+		const rate = 0.02 * (1 - step / steps) + 0.001;
+		const force: Point[] = points.map(() => [0, 0, 0]);
+		for (let i = 0; i < count; i++)
+			for (let j = i + 1; j < count; j++) {
+				const d = [0, 1, 2].map((a) => points[i][a] - points[j][a]);
+				const length = Math.hypot(...d) || 1e-9;
+				const push = ((size[i] + size[j]) / 2 / length) ** 6 / length;
+				for (const a of [0, 1, 2]) {
+					force[i][a] += push * d[a];
+					force[j][a] -= push * d[a];
+				}
+			}
+		const strongest = Math.max(...force.map((f) => Math.hypot(...f))) || 1;
+		for (let i = 1; i < count; i++) {
+			const moved = points[i].map((v, a) => v + (rate * force[i][a]) / strongest);
+			const length = Math.hypot(...moved);
+			points[i] = moved.map((v) => v / length) as Point;
+		}
+	}
+	return points;
+};
 const slots = cards.length + 1;
-const golden = Math.PI * (3 - Math.sqrt(5));
-const points = Array.from({ length: slots }, (_, k) => {
-	const y = 1 - (2 * (k + 0.5)) / slots;
-	const ring = Math.sqrt(1 - y * y);
-	return { x: Math.cos(k * golden) * ring, y, z: Math.sin(k * golden) * ring };
-});
-const front = points.reduce((best, point, k) => (point.z < points[best].z && Math.abs(point.y) < 0.5 ? k : best), 0);
-// The life card is the core piece and about twice as large: the places around it are pushed out
-// to a minimum angle, along the great circle away from it, so its neighbors do not overlap it
-const clearance = 1.12; // radians, about 64°: neighbors nearer than that look large and overlap it
-const f = points[front];
-for (const [k, p] of points.entries()) {
-	if (k === front) continue;
-	const dot = p.x * f.x + p.y * f.y + p.z * f.z;
-	if (Math.acos(Math.min(1, dot)) >= clearance) continue;
-	const u = { x: p.x - dot * f.x, y: p.y - dot * f.y, z: p.z - dot * f.z };
-	const length = Math.hypot(u.x, u.y, u.z) || 1;
-	points[k] = {
-		x: Math.cos(clearance) * f.x + (Math.sin(clearance) * u.x) / length,
-		y: Math.cos(clearance) * f.y + (Math.sin(clearance) * u.y) / length,
-		z: Math.cos(clearance) * f.z + (Math.sin(clearance) * u.z) / length,
-	};
-}
-const order = [front, ...points.map((_, k) => k).filter((k) => k !== front)];
+const spreadPoints = spread(slots);
+const angle = (p: Point, q: Point) => Math.acos(Math.max(-1, Math.min(1, p[0] * q[0] + p[1] * q[1] + p[2] * q[2])));
+const others = spreadPoints.slice(1).sort((p, q) => q[1] - p[1]);
+const sepOther = Math.min(...others.flatMap((p, i) => others.slice(i + 1).map((q) => angle(p, q))));
+const sepLife = Math.min(...others.map((p) => angle(spreadPoints[0], p)));
+const points = [spreadPoints[0], ...others].map(([x, y, z]) => ({ x, y, z }));
+const order = points.map((_, k) => k);
 const place = (slot: number) => {
 	const { x, y, z } = points[order[slot]];
 	const a = (Math.atan2(-x, -z) * 180) / Math.PI;
@@ -93,7 +113,7 @@ const placeData = (slot: number) => points[order[slot]];
 	data-alternate={localePath(otherLang(lang), 'explore/')}
 	data-title={`${t('cloud.title')} · ${site.name}`}
 >
-	<div class="cloud__stage" data-material="filled-1">
+	<div class="cloud__stage" data-sep-other={sepOther.toFixed(4)} data-sep-life={sepLife.toFixed(4)}>
 		<!-- first in the DOM: the close button gets the focus when the layer opens -->
 		<header class="cloud__bar">
 			<h2 class="cloud__title" id="cloud-title">{t('cloud.title')}</h2>
@@ -109,7 +129,10 @@ const placeData = (slot: number) => points[order[slot]];
 						<span class="old-film">
 							<img src={lifeUrls[0]} width={life[0].attributes.width} height={life[0].attributes.height} alt="" decoding="async" draggable="false" />
 						</span>
-						<span class="life-card__label">{t('cloud.life')}</span>
+						<span class="life-card__label">
+							<span class="life-card__title">{t('cloud.life')}</span>
+							<span class="life-card__hint" data-emphasis="low">{t('cloud.lifeHint')}</span>
+						</span>
 					</button>
 				</li>
 				{
@@ -206,6 +229,7 @@ const placeData = (slot: number) => points[order[slot]];
 </dialog>
 
 <script>
+	import { placeAtPointer } from '../scripts/tooltip';
 	const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
 	for (const cloud of document.querySelectorAll<HTMLDialogElement>('dialog.cloud')) {
@@ -256,10 +280,33 @@ const placeData = (slot: number) => points[order[slot]];
 		const velocity = { x: 0, y: 0 };
 		let focus: Vec | null = null;
 
-		// the radius follows the viewport, the perspective equals the radius: a card in front has scale 1
+		/*
+		 * The perspective equals the radius: a card in front has scale 1, whatever the radius. The
+		 * radius only sets how far apart the cards are. It is the smallest radius at which no two
+		 * cards can overlap: seen from the middle, a card covers the angle atan(half diagonal / r),
+		 * and two neighbors need the sum of theirs plus a gap, within the smallest angle between
+		 * two places (data-sep-*, from the spread at build time). Not below the old viewport value.
+		 */
+		const sepOther = Number(stage.dataset.sepOther);
+		const sepLife = Number(stage.dataset.sepLife);
+		const halfDiagonal = (element: Element | undefined) => {
+			if (!element) return 0;
+			const content = element.firstElementChild as HTMLElement | null;
+			const width = parseFloat(getComputedStyle(element).width);
+			const height = content?.offsetHeight ?? width * 0.75;
+			return Math.hypot(width, height) / 2;
+		};
 		const resize = () => {
-			// small enough that the few cards sit close together; large enough that the edges are not distorted much
-			const radius = Math.round(Math.max(380, Math.min(620, Math.max(innerWidth, innerHeight) * 0.34)));
+			const card = halfDiagonal(cloud.querySelector('.cloud__item--stack, .cloud__item--event') ?? undefined);
+			// the life card with its caption below, which is always shown
+			const life = cloud.querySelector<HTMLElement>('.cloud__item--life .life-card');
+			const label = life?.querySelector<HTMLElement>('.life-card__label');
+			const lifeCard = life ? Math.hypot(life.offsetWidth, life.offsetHeight + 2 * (label?.offsetHeight ?? 0)) / 2 : 0;
+			const gap = 24;
+			const fits = (r: number) =>
+				2 * Math.atan((card + gap / 2) / r) <= sepOther && Math.atan((lifeCard + gap / 2) / r) + Math.atan((card + gap / 2) / r) <= sepLife;
+			let radius = Math.round(Math.max(380, Math.min(620, Math.max(innerWidth, innerHeight) * 0.34)));
+			while (!fits(radius) && radius < 4000) radius += 10;
 			stage.style.setProperty('--r', `${radius}px`);
 		};
 
@@ -465,9 +512,8 @@ const placeData = (slot: number) => points[order[slot]];
 		sphere.addEventListener('pointermove', (event) => {
 			const text = event.pointerType === 'mouse' && !sphere.hasAttribute('data-dragging') ? tipFor(event.target as Element) : null;
 			if (!text) return hideTip();
-			const box = stage.getBoundingClientRect();
 			tip.textContent = text;
-			tip.style.translate = `${event.clientX - box.left}px ${event.clientY - box.top}px`;
+			placeAtPointer(tip, stage, event);
 			tip.setAttribute('data-visible', '');
 		});
 		for (const type of ['pointerleave', 'pointerdown', 'wheel', 'keydown'] as const) sphere.addEventListener(type, hideTip);
@@ -648,8 +694,6 @@ const placeData = (slot: number) => points[order[slot]];
 		position: absolute;
 		z-index: 30;
 		inset: 0 auto auto 0;
-		/* above and right of the pointer, so it never covers what is clicked (as on the tiles) */
-		margin: calc(-1 * var(--base-size-1000)) 0 0 var(--base-size-300);
 	}
 
 	.cloud__stage {
@@ -710,7 +754,7 @@ const placeData = (slot: number) => points[order[slot]];
 		padding-inline: calc(1.6 * min(21rem, 70vw));
 		pointer-events: none;
 		inline-size: min(21rem, 70vw);
-		transform: translate(-50%, -50%) rotateY(var(--a)) rotateX(var(--b)) translateZ(calc(-1 * var(--depth, 1) * var(--r)));
+		transform: translate(-50%, -50%) rotateY(var(--a)) rotateX(var(--b)) translateZ(calc(-1 * var(--r)));
 		backface-visibility: hidden;
 		transition: opacity 0.3s;
 	}
@@ -728,11 +772,8 @@ const placeData = (slot: number) => points[order[slot]];
 		z-index: 1;
 	}
 
-	/* the core piece: about twice the size of the other cards. It stands a little in front of the
-	   sphere (8 % nearer, which also enlarges it by 1 / 0.92), so where neighbors overlap it, it
-	   lies on top */
+	/* the core piece: about twice the size of the other cards; the spread keeps room around it */
 	.cloud__item--life {
-		--depth: 0.92;
 		inline-size: min(38rem, 84vw);
 	}
 
@@ -1011,40 +1052,24 @@ const placeData = (slot: number) => points[order[slot]];
 		-webkit-user-drag: none;
 	}
 
+	/* always shown: what the core piece is, and that a click plays it */
 	.life-card__label {
 		position: absolute;
 		inset-block-start: 100%;
 		inset-inline: 0;
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		gap: var(--base-size-200);
-		padding-block-start: var(--base-size-600);
+		display: grid;
+		justify-items: center;
+		gap: var(--base-size-100);
+		padding-block-start: var(--base-size-500);
+	}
+
+	.life-card__title {
 		font-weight: var(--font-weight-bold);
-		opacity: 0;
-		translate: 0 -100%;
-		transition:
-			opacity 0.25s,
-			translate 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
 	}
 
-	.cloud__item:is([data-active], :hover, :has(:focus-visible)) .life-card__label {
-		opacity: 1;
-		translate: 0 0;
-	}
-
-	@media (hover: none) {
-		.life-card__label {
-			position: static;
-			opacity: 1;
-			translate: 0;
-		}
-	}
-
-	@media (prefers-reduced-motion: reduce) {
-		.life-card__label {
-			transition: none;
-		}
+	.life-card__hint {
+		color: var(--text-enabled);
+		font-size: var(--font-size-small);
 	}
 
 	/* an event without photos: its facts as plain text, no card */

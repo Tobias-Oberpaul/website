@@ -40,6 +40,7 @@ const Demo = demos[demo];
 </article>
 
 <script>
+	import { placeAtPointer } from '../scripts/tooltip';
 	// tooltip at the pointer, only for a mouse and only outside the usable panel
 	for (const card of document.querySelectorAll<HTMLElement>('.project-card')) {
 		const tip = card.querySelector<HTMLElement>('.project-card__tip');
@@ -48,8 +49,7 @@ const Demo = demos[demo];
 		card.addEventListener('pointermove', (event) => {
 			// over the content of the UI the tooltip hides; over empty areas the target is the link
 			if (event.pointerType !== 'mouse' || (event.target as Element).closest('.ui-preview__panel')) return hide();
-			const box = card.getBoundingClientRect();
-			tip.style.translate = `${event.clientX - box.left}px ${event.clientY - box.top}px`;
+			placeAtPointer(tip, card, event);
 			tip.setAttribute('data-visible', '');
 		});
 		card.addEventListener('pointerleave', hide);
@@ -116,8 +116,6 @@ const Demo = demos[demo];
 		position: absolute;
 		z-index: 3;
 		inset: 0 auto auto 0;
-		/* above and right of the pointer, so it never covers what is clicked */
-		margin: calc(-1 * var(--base-size-1000)) 0 0 var(--base-size-300);
 	}
 
 </style>

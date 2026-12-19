@@ -68,3 +68,23 @@ document.addEventListener('focusout', hide);
 document.addEventListener('pointerdown', hide, true);
 document.addEventListener('keydown', (event) => event.key === 'Escape' && hide());
 addEventListener('scroll', hide, { passive: true, capture: true });
+
+/**
+ * Places a pointer tooltip (tiles, content cloud) above and right of the pointer, so it does not
+ * cover what is clicked. Where that leaves the window it goes to the left of the pointer or
+ * below it: the tooltip always stays inside the window. Coordinates are relative to the box the
+ * tooltip is positioned in.
+ */
+export const placeAtPointer = (tip: HTMLElement, container: Element, event: PointerEvent) => {
+	const OFFSET_X = 12;
+	const OFFSET_Y = 40;
+	const { width, height } = tip.getBoundingClientRect();
+	let x = event.clientX + OFFSET_X;
+	if (x + width > innerWidth - GAP) x = event.clientX - OFFSET_X - width;
+	x = Math.max(GAP, Math.min(innerWidth - GAP - width, x));
+	let y = event.clientY - OFFSET_Y;
+	if (y < GAP) y = event.clientY + OFFSET_Y - height;
+	y = Math.max(GAP, Math.min(innerHeight - GAP - height, y));
+	const box = container.getBoundingClientRect();
+	tip.style.translate = `${Math.round(x - box.left)}px ${Math.round(y - box.top)}px`;
+};
