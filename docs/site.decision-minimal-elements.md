@@ -15,7 +15,8 @@ Observation (screenshots of the three references, 19 Dec 2026): one large statem
 | Element | Reason |
 | --- | --- |
 | Name in the header | Says whose site it is; links back to the start of the page. |
-| Language switch | The site is bilingual (requirement). The only control in the header. |
+| Language switch | The site is bilingual (requirement). |
+| Color mode switch: light, dark, passenger information | Added 19 Dec 2026 on request: the third mode, a minimal allusion to station displays (Foundation color `navy`, origin `#192176`, material `origin`, dark scheme), has no system setting, so it needs a control. Light and dark follow the system until a choice is made. Three attached icon buttons with labels. |
 | Intro: one sentence and one paragraph | The positioning; the first thing a hiring manager reads. |
 | Section label ("Work", "About") | Names the section for scanning and as heading for screen readers. One quiet style for all. |
 | Project tile: image, title, kind of work | The image carries the work. The kind (professional, collaborative, independent) must be clear at first sight (briefing). |
@@ -33,7 +34,7 @@ Observation (screenshots of the three references, 19 Dec 2026): one large statem
 | Element | Reason |
 | --- | --- |
 | Navigation and mobile menu | One short page; scrolling is enough. |
-| Dark mode toggle | Dark mode follows the system setting; a toggle adds a control without a task. |
+| Dark mode toggle (19 Dec 2026, superseded by the color mode switch) | Dark mode alone follows the system setting; the toggle had no task until the third mode came. |
 | Intro buttons (view work, contact) | The work follows directly below, contact is in the footer. |
 | Eyebrows with colored marks, large section headings | Decoration; the label carries the section. |
 | Tags, summary, organization and period on tiles | Repeated in the overlay; the tile only has to make someone open it. |

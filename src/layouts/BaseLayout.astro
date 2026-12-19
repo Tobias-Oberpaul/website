@@ -50,6 +50,13 @@ const alternateHref = localePath(otherLang(lang), alternateRoute);
 		<meta property="og:locale" content={lang === 'de' ? 'de_DE' : 'en_US'} />
 		<meta property="og:image" content={absolute(withBase(image))} />
 		<meta name="twitter:card" content="summary_large_image" />
+		<script is:inline>
+			// before the first paint: the stored color mode, same mapping as src/scripts/mode.ts
+			try {
+				const mode = { light: ['light', 'neutral', 'filled-1'], dark: ['dark', 'neutral', 'filled-1'], display: ['dark', 'navy', 'origin'] }[localStorage.getItem('mode')];
+				if (mode) Object.assign(document.documentElement.dataset, { scheme: mode[0], color: mode[1], material: mode[2] });
+			} catch {}
+		</script>
 
 	</head>
 	<body>

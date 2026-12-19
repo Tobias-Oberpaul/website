@@ -50,6 +50,12 @@ Every project shows a real, working piece of UI instead of a picture: text can b
 
 The current demos are placeholders with sample data. Why previews are live UI: [docs/site.decision-live-ui-previews.md](docs/site.decision-live-ui-previews.md) `accepted`; the SVG visuals before it: [docs/site.decision-coded-visuals.md](docs/site.decision-coded-visuals.md) `superseded`.
 
+## Color modes
+
+Three modes in the header: light, dark and passenger information. Light and dark are the Foundation schemes and follow the system until a visitor picks one. Passenger information is a minimal allusion to station displays: dark scheme, Foundation color `navy` (origin `#192176`) and material `origin` on `<html>`. The choice is stored in `localStorage` (`mode`) and applied before the first paint. Mapping: `src/scripts/mode.ts`, and the same in the inline script of `src/layouts/BaseLayout.astro`.
+
+`navy` is part of the Foundation (generated with the Theme Builder palette rule, see the Foundation README). After a Foundation build run `npm run sync:foundation`.
+
 ## Languages
 
 Every page exists at `/en/…` and `/de/…` under the same path. The root page forwards to the language the visitor chose before, otherwise to the browser language, otherwise to English. The language switch keeps the current page, including an open project.

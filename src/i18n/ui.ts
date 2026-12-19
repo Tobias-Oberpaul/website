@@ -6,6 +6,10 @@ const en = {
 	'meta.description': 'Portfolio of Tobias Oberpaul. Lorem ipsum dolor sit amet, consectetur adipiscing elit.',
 	'skip': 'Skip to content',
 	'lang.switchLabel': 'Diese Seite auf Deutsch',
+	'mode.label': 'Color mode',
+	'mode.light': 'Light',
+	'mode.dark': 'Dark',
+	'mode.display': 'Passenger information',
 
 	'work.title': 'Work',
 	'work.type.professional': 'Professional project',
@@ -35,6 +39,10 @@ const de: Record<keyof typeof en, string> = {
 	'meta.description': 'Portfolio von Tobias Oberpaul. Lorem ipsum dolor sit amet, consectetur adipiscing elit.',
 	'skip': 'Zum Inhalt springen',
 	'lang.switchLabel': 'This page in English',
+	'mode.label': 'Farbmodus',
+	'mode.light': 'Hell',
+	'mode.dark': 'Dunkel',
+	'mode.display': 'Reisendeninformation',
 
 	'work.title': 'Projekte',
 	'work.type.professional': 'Berufliches Projekt',
