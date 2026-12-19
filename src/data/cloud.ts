@@ -95,7 +95,9 @@ const motifsDe: Record<string, string> = {
 	'Workshop with cards on the floor': 'Workshop mit Karten auf dem Boden',
 	'Working at the long table': 'Arbeiten am langen Tisch',
 	'Castle ruin': 'Burgruine',
-	'The house from above': 'Das Haus von oben',
+	'Teams at work in the factory': 'Teams bei der Arbeit in der Factory',
+	'Pitch with the journey display': 'Pitch mit der Reiseanzeige',
+	'Team Choo Choo with the Audience Choice Award': 'Team Choo Choo mit dem Publikumspreis',
 };
 
 const months: Record<Lang, string[]> = {

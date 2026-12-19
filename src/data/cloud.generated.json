@@ -142,7 +142,7 @@
 			]
 		},
 		{
-			"id": "2024-mobilitaet-erleben",
+			"id": "2024-Mobilitat-Erleben",
 			"title": "Mobilität erleben",
 			"date": "2024",
 			"place": "",
@@ -150,23 +150,23 @@
 			"links": [],
 			"photos": [
 				{
-					"src": "events/2024-mobilitaet-erleben/dbux-20.jpg",
+					"src": "events/2024-Mobilitat-Erleben/whatsapp-image-2026-12-19-at-18-36-43-2.jpg",
 					"motif": "Exhibition with passenger information displays"
 				},
 				{
-					"src": "events/2024-mobilitaet-erleben/whatsapp-image-2026-12-19-at-18-36-43-1.jpg",
+					"src": "events/2024-Mobilitat-Erleben/whatsapp-image-2026-12-19-at-18-36-43-1.jpg",
 					"motif": "Mobility hub display"
 				},
 				{
-					"src": "events/2024-mobilitaet-erleben/whatsapp-image-2026-12-19-at-18-36-43.jpg",
+					"src": "events/2024-Mobilitat-Erleben/whatsapp-image-2026-12-19-at-18-36-43.jpg",
 					"motif": "Mirror installation with a colleague"
 				},
 				{
-					"src": "events/2024-mobilitaet-erleben/whatsapp-image-2026-12-19-at-18-36-44-1.jpg",
+					"src": "events/2024-Mobilitat-Erleben/whatsapp-image-2026-12-19-at-18-36-44-1.jpg",
 					"motif": "Panel on the inspiration stage"
 				},
 				{
-					"src": "events/2024-mobilitaet-erleben/whatsapp-image-2026-12-19-at-18-36-44-2.jpg",
+					"src": "events/2024-Mobilitat-Erleben/whatsapp-image-2026-12-19-at-18-36-44-2.jpg",
 					"motif": "Sitting in a vehicle mock-up"
 				}
 			]
@@ -246,10 +246,6 @@
 				{
 					"src": "events/2025-05-14_config_london/config.jpg",
 					"motif": "Balloon sculptures"
-				},
-				{
-					"src": "events/2025-05-14_config_london/dmyv0042.jpg",
-					"motif": "Keynote"
 				},
 				{
 					"src": "events/2025-05-14_config_london/img-0102.jpg",
@@ -362,10 +358,6 @@
 				{
 					"src": "events/2026-DBUX-Offsite/whatsapp-image-2026-12-19-at-18-30-19-3.jpg",
 					"motif": "Castle ruin"
-				},
-				{
-					"src": "events/2026-DBUX-Offsite/whatsapp-image-2026-12-19-at-18-30-19.jpg",
-					"motif": "The house from above"
 				}
 			]
 		},
@@ -391,6 +383,18 @@
 				{
 					"src": "events/2026-06-22_hack4rail_wien/img-4023.jpg",
 					"motif": "Sketches"
+				},
+				{
+					"src": "events/2026-06-22_hack4rail_wien/1782382623463.jpg",
+					"motif": "Teams at work in the factory"
+				},
+				{
+					"src": "events/2026-06-22_hack4rail_wien/1782382623565.jpg",
+					"motif": "Pitch with the journey display"
+				},
+				{
+					"src": "events/2026-06-22_hack4rail_wien/1782382623925.jpg",
+					"motif": "Team Choo Choo with the Audience Choice Award"
 				}
 			]
 		}
