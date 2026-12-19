@@ -132,7 +132,7 @@ const { label } = Astro.props;
 		const right = shoulder('RightArm');
 		const facing = left && right ? Math.atan2(-(left.z - right.z), left.x - right.x) : 0;
 		const towards = getComputedStyle(figure).direction === 'rtl' ? -1 : 1;
-		let yaw = towards * 0.45 - facing;
+		let yaw = towards * THREE.MathUtils.degToRad(15) - facing;
 		let targetYaw = yaw;
 		let drag: { x: number; yaw: number } | null = null;
 		addEventListener('pointermove', (event) => {
@@ -213,7 +213,11 @@ const { label } = Astro.props;
 
 	.avatar__canvas {
 		display: block;
-		mask-image: linear-gradient(black 62%, transparent 94%);
+		/* the site fade (--fade in global.css) over the lower 45 %, opaque above it */
+		mask-image: linear-gradient(#000, #000), linear-gradient(to bottom, var(--fade));
+		mask-size: 100% 56%, 100% 45%; /* 1 % overlap: no seam from rounding */
+		mask-position: top, bottom;
+		mask-repeat: no-repeat;
 		inline-size: 100%;
 		block-size: 100%;
 	}

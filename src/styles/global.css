@@ -9,6 +9,11 @@
 	--page-width: 75rem;
 	--text-width: 42rem;
 	--page-padding: var(--section-padding);
+	/* the one fade of the site (page edges, avatar): opaque to transparent along a smoothstep
+	   curve, which starts and ends softly; a linear ramp shows a visible edge where it begins */
+	--fade: #000 0%, rgb(0 0 0 / 0.97) 10%, rgb(0 0 0 / 0.9) 20%, rgb(0 0 0 / 0.78) 30%, rgb(0 0 0 / 0.65) 40%,
+		rgb(0 0 0 / 0.5) 50%, rgb(0 0 0 / 0.35) 60%, rgb(0 0 0 / 0.22) 70%, rgb(0 0 0 / 0.1) 80%,
+		rgb(0 0 0 / 0.03) 90%, transparent 100%;
 	scroll-behavior: smooth;
 	text-size-adjust: 100%;
 }
@@ -196,17 +201,18 @@ body::after {
 	inset-inline: 0;
 	z-index: 15;
 	block-size: var(--base-size-2400);
+	background: var(--background-enabled);
 	pointer-events: none;
 }
 
 body::before {
 	inset-block-start: 0;
-	background: linear-gradient(var(--background-enabled), rgb(from var(--background-enabled) r g b / 0));
+	mask-image: linear-gradient(to bottom, var(--fade));
 }
 
 body::after {
 	inset-block-end: 0;
-	background: linear-gradient(rgb(from var(--background-enabled) r g b / 0), var(--background-enabled));
+	mask-image: linear-gradient(to top, var(--fade));
 }
 
 /* the page does not scroll behind an open project */
