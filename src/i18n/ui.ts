@@ -26,7 +26,6 @@ const en = {
 	'case.tldr': 'TL;DR',
 	'case.highlights': 'Highlights',
 	'intro.work': 'View projects',
-	'intro.life': 'View my life',
 
 	'about.title': 'About',
 	'about.present': 'today',
@@ -81,7 +80,6 @@ const de: Record<keyof typeof en, string> = {
 	'case.tldr': 'TL;DR',
 	'case.highlights': 'Highlights',
 	'intro.work': 'Projekte ansehen',
-	'intro.life': 'Leben ansehen',
 
 	'about.title': 'Über mich',
 	'about.present': 'heute',

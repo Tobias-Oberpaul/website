@@ -668,21 +668,6 @@ const placeData = (slot: number) => points[order[slot]];
 			count.textContent = `1 / ${urls.length}`;
 		};
 
-		/*
-		 * "View my life" on the page (data-life-open): the link opens this layer like any project
-		 * link (project-overlay.ts), then the sequence plays at once. Closing the sequence closes the
-		 * layer too, so the visitor is back on the page where they started.
-		 */
-		document.addEventListener('click', (event) => {
-			const cta = (event.target as Element).closest('[data-life-open]');
-			if (!cta) return;
-			const pointer = (event as MouseEvent).detail > 0;
-			requestAnimationFrame(() => {
-				if (!cloud.open) return;
-				playLife(cloud.querySelector<HTMLButtonElement>('.life-card')!, pointer);
-				viewer.addEventListener('close', () => cloud.querySelector<HTMLElement>('[data-close]')?.click(), { once: true });
-			});
-		});
 		viewer.addEventListener('click', (event) => {
 			const target = event.target as Element;
 			if (target === viewer || target.matches('.cloud-viewer__stage, .cloud-viewer__top, .cloud-viewer__bar') || target.closest('[data-viewer-close]')) viewer.close();

@@ -12,7 +12,7 @@ export interface Experience {
 	to: number | null;
 }
 
-/** logo of an organization from the experience list, drawn in the text color (CSS mask) */
+/** mark of an organization (the symbol, without its name), drawn in the text color (CSS mask) */
 export interface Logo {
 	name: string;
 	/** file in public/logos/, an SVG or a PNG with transparency */
@@ -29,12 +29,12 @@ export interface Profile {
 	experience: Experience[];
 }
 
-/** the organizations of the experience list, newest first */
+/** marks of the organizations in the experience list; the name is written next to them */
 export const logos: Logo[] = [
-	{ name: 'Deutsche Bahn', src: 'logos/deutsche-bahn.svg', ratio: 58 / 40, scale: 1.15 },
-	{ name: 'SOVYY', src: 'logos/sovyy.svg', ratio: 168 / 26, scale: 0.62 },
-	{ name: 'Techpilot', src: 'logos/techpilot.svg', ratio: 181 / 32, scale: 0.85 },
-	{ name: 'Fidor Bank', src: 'logos/fidor-bank.png', ratio: 300 / 125, scale: 1.25 },
+	{ name: 'Deutsche Bahn', src: 'logos/deutsche-bahn.svg', ratio: 58 / 40, scale: 0.9 },
+	{ name: 'SOVYY', src: 'logos/sovyy-mark.svg', ratio: 48 / 24, scale: 0.75 },
+	{ name: 'Techpilot', src: 'logos/techpilot-mark.svg', ratio: 27.1 / 21.8, scale: 0.9 },
+	{ name: 'Fidor Bank', src: 'logos/fidor-bank-mark.png', ratio: 1, scale: 1 },
 ];
 
 const experience: Experience[] = [
