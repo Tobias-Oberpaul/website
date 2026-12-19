@@ -40,7 +40,10 @@ const alternateHref = localePath(otherLang(lang), alternateRoute);
 		<link rel="canonical" href={canonical} />
 		{langs.map((l) => <link rel="alternate" hreflang={l} href={absolute(localePath(l, l === lang ? route : alternateRoute))} />)}
 		<link rel="alternate" hreflang="x-default" href={absolute(localePath('en', lang === 'en' ? route : alternateRoute))} />
-		<link rel="icon" href={withBase('favicon.svg')} type="image/svg+xml" />
+		<!-- the head of the 3D avatar (public/models/avatar.glb), rendered once; see README -->
+		<link rel="icon" href={withBase('favicon-32.png')} type="image/png" sizes="32x32" />
+		<link rel="icon" href={withBase('favicon-192.png')} type="image/png" sizes="192x192" />
+		<link rel="apple-touch-icon" href={withBase('apple-touch-icon.png')} />
 		<!-- the font is needed for the first paint; without preload the text can swap fonts on every page load -->
 		<link rel="preload" href={interLatin} as="font" type="font/woff2" crossorigin />
 		<meta name="color-scheme" content="light dark" />

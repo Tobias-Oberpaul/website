@@ -339,10 +339,11 @@ const placeData = (slot: number) => points[order[slot]];
 				item.element.style.setProperty('--b', `${(-Math.asin(Math.max(-1, Math.min(1, y))) * 180) / Math.PI}deg`);
 				// depth of field: sharp in the view direction, blurred and faded towards the edge, where
 				// cards cannot be hit; in the overview only beyond the ring of neighbours (about 50° out).
-				// Beside an active card the others only fade back, without blur
+				// Beside an active card (clicked or focused with Tab) the others also fade back; their
+				// depth blur stays the same as in the overview, no extra blur
 				const depth = Math.max(0, Math.min(1, (-z - 0.2) / 0.3));
 				const aside = active && active !== item;
-				const blur = aside ? 0 : Math.round(Math.max(0, Math.min(1, (0.65 + z) / 0.45)) * 4);
+				const blur = Math.round(Math.max(0, Math.min(1, (0.65 + z) / 0.45)) * 4);
 				item.element.style.opacity = (depth * (aside ? 0.15 : 1)).toFixed(2);
 				item.element.style.setProperty('--blur', blur && depth > 0.05 ? `blur(${blur}px)` : 'none');
 				item.element.toggleAttribute('data-away', depth < 0.05);
