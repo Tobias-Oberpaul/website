@@ -287,14 +287,11 @@ const placeData = (slot: number) => points[order[slot]];
 		};
 
 		/*
-		 * Active card: hovered or focused. It turns to the middle, where it faces the visitor flat,
-		 * the others fade out. It stays active while the pointer is over it, or, after it slid away
-		 * from under the pointer, until the pointer moves on over the empty sphere.
-		 * Hover intent: a card becomes active only when the pointer rests on it for a moment, so
-		 * passing over cards on the way somewhere else does not turn the sphere.
+		 * Active card: clicked (or focused with the keyboard). It turns to the middle, where it faces
+		 * the visitor flat, and is shown alone. A click on its photos then opens them large.
+		 * Turning the sphere (drag, wheel, arrow keys) or a click on the empty sphere ends it.
 		 */
 		let active: (typeof items)[number] | null = null;
-		let settledAt: { x: number; y: number } | null = null;
 		const activate = (item: (typeof items)[number] | null) => {
 			if (active === item) return;
 			active?.element.removeAttribute('data-active');
@@ -302,35 +299,10 @@ const placeData = (slot: number) => points[order[slot]];
 			sphere.toggleAttribute('data-has-active', !!item);
 			if (item) {
 				item.element.setAttribute('data-active', '');
-				settledAt = null;
 				turnTo(item);
 			}
 			request();
 		};
-		const intentDelay = 280;
-		let intent: ReturnType<typeof setTimeout> | undefined;
-		for (const item of items) {
-			item.element.addEventListener('pointerenter', (event) => {
-				if (event.pointerType !== 'mouse' || dragging || item.element.hasAttribute('data-away')) return;
-				clearTimeout(intent);
-				intent = setTimeout(() => {
-					if (!dragging && !item.element.hasAttribute('data-away') && item.element.matches(':hover')) activate(item);
-				}, intentDelay);
-			});
-			item.element.addEventListener('pointerleave', () => clearTimeout(intent));
-		}
-		sphere.addEventListener('pointermove', (event) => {
-			if (!active || dragging || event.pointerType !== 'mouse') return;
-			if (active.element.contains(event.target as Node)) {
-				settledAt = null;
-				return;
-			}
-			// still turning: the card moves away from under the pointer, keep it
-			if (focus) return;
-			if (!settledAt) settledAt = { x: event.clientX, y: event.clientY };
-			else if (Math.hypot(event.clientX - settledAt.x, event.clientY - settledAt.y) > 48) activate(null);
-		});
-		sphere.addEventListener('pointerleave', () => activate(null));
 
 		const start = () => {
 			// lazy loading does not see positions in 3D: once the layer is open, load every photo
@@ -374,6 +346,7 @@ const placeData = (slot: number) => points[order[slot]];
 				moved = true;
 				sphere.setPointerCapture(event.pointerId);
 				sphere.dataset.dragging = '';
+				activate(null);
 			}
 			turnBy(dx * SPEED, dy * SPEED);
 			velocity.x = dx * SPEED * 0.5;
@@ -402,6 +375,7 @@ const placeData = (slot: number) => points[order[slot]];
 			(event) => {
 				event.preventDefault();
 				focus = null;
+				activate(null);
 				turnBy(-event.deltaX * 0.0016, -event.deltaY * 0.0016);
 				request();
 			},
@@ -417,6 +391,7 @@ const placeData = (slot: number) => points[order[slot]];
 			if (!key) return;
 			event.preventDefault();
 			focus = null;
+			activate(null);
 			turnBy(...key);
 			request();
 		});
@@ -424,9 +399,6 @@ const placeData = (slot: number) => points[order[slot]];
 			const item = items.find(({ element }) => element.contains(event.target as Node));
 			if (item && (event.target as Element).matches(':focus-visible')) activate(item);
 			else if (item) turnTo(item);
-		});
-		sphere.addEventListener('focusout', (event) => {
-			if (!sphere.contains(event.relatedTarget as Node) && !active?.element.matches(':hover')) activate(null);
 		});
 
 		// the photo of a stack under the pointer or focused with the keyboard lies on top (--h)
@@ -551,8 +523,14 @@ const placeData = (slot: number) => points[order[slot]];
 
 		cloud.addEventListener('click', (event) => {
 			const target = event.target as Element;
-			const photo = target.closest<HTMLButtonElement>('.photo-card');
 			const pointer = (event as MouseEvent).detail > 0;
+			// the first click on a card brings it to the middle; links in it work at once
+			const item = items.find(({ element }) => element.contains(target));
+			if (item && item !== active && !target.closest('a')) {
+				activate(item);
+				return;
+			}
+			const photo = target.closest<HTMLButtonElement>('.photo-card');
 			if (photo) {
 				photos = [...(photo.closest('.stack__photos')?.querySelectorAll<HTMLButtonElement>('.photo-card') ?? [photo])];
 				open(photo, { src: photo.dataset.full!, caption: photo.dataset.caption!, pointer });
@@ -767,6 +745,11 @@ const placeData = (slot: number) => points[order[slot]];
 		border-radius: var(--radius-300);
 		background: none;
 		cursor: zoom-in;
+	}
+
+	/* a card that is not in the middle yet: the click brings it there */
+	.cloud__item:not([data-active]) :is(.photo-card, .life-card) {
+		cursor: pointer;
 	}
 
 	.cloud__sphere[data-dragging] .photo-card {
