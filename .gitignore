@@ -4,6 +4,9 @@
 # design system source: the site uses the synced copy in src/styles/foundation.css
 Design-System/
 
+# local agent and editor configuration
+.kiro/
+
 # build output and dependencies
 dist/
 .astro/
