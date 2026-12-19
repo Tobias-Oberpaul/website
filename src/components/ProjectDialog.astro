@@ -128,13 +128,14 @@ const id = `project-${slug}`;
 			opacity 0.3s;
 	}
 
+	/* entry animation only when opened by a click, not on a page load (direct link, language switch) */
 	@starting-style {
-		.project-dialog[open] .project-dialog__sheet {
+		.project-dialog[open]:not([data-instant]) .project-dialog__sheet {
 			translate: 0 3rem;
 			opacity: 0;
 		}
 
-		.project-dialog[open]::backdrop {
+		.project-dialog[open]:not([data-instant])::backdrop {
 			opacity: 0;
 		}
 	}

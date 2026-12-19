@@ -31,6 +31,7 @@ let chosen: Mode | null = stored();
 export const current = (): Mode => chosen ?? (systemDark.matches ? 'dark' : 'light');
 
 export const apply = (mode: Mode | null) => {
+	root.dataset.siteMode = mode ?? current();
 	if (!mode) {
 		delete root.dataset.scheme;
 		root.dataset.color = 'neutral';
@@ -45,7 +46,8 @@ export const apply = (mode: Mode | null) => {
 
 const render = () => {
 	const mode = current();
-	for (const button of document.querySelectorAll<HTMLButtonElement>('[data-mode]')) {
+	root.dataset.siteMode = mode;
+	for (const button of document.querySelectorAll<HTMLButtonElement>('button[data-mode]')) {
 		button.setAttribute('aria-pressed', String(button.dataset.mode === mode));
 	}
 };

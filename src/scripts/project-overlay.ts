@@ -101,7 +101,9 @@ if (dialogs.length > 0 && main) {
 	// loaded on a project route: the dialog is rendered open, make it modal
 	const initial = current();
 	if (initial) {
+		initial.setAttribute('data-instant', '');
 		initial.close();
 		show(initial);
+		requestAnimationFrame(() => requestAnimationFrame(() => initial.removeAttribute('data-instant')));
 	}
 }

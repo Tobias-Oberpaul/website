@@ -1,5 +1,6 @@
 ---
 import '@fontsource-variable/inter';
+import interLatin from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
 import '../styles/foundation.css';
 import '../styles/global.css';
 import Header from '../components/Header.astro';
@@ -40,6 +41,8 @@ const alternateHref = localePath(otherLang(lang), alternateRoute);
 		{langs.map((l) => <link rel="alternate" hreflang={l} href={absolute(localePath(l, l === lang ? route : alternateRoute))} />)}
 		<link rel="alternate" hreflang="x-default" href={absolute(localePath('en', lang === 'en' ? route : alternateRoute))} />
 		<link rel="icon" href={withBase('favicon.svg')} type="image/svg+xml" />
+		<!-- the font is needed for the first paint; without preload the text can swap fonts on every page load -->
+		<link rel="preload" href={interLatin} as="font" type="font/woff2" crossorigin />
 		<meta name="color-scheme" content="light dark" />
 
 		<meta property="og:type" content="website" />
@@ -51,11 +54,18 @@ const alternateHref = localePath(otherLang(lang), alternateRoute);
 		<meta property="og:image" content={absolute(withBase(image))} />
 		<meta name="twitter:card" content="summary_large_image" />
 		<script is:inline>
-			// before the first paint: the stored color mode, same mapping as src/scripts/mode.ts
-			try {
-				const mode = { light: ['light', 'neutral', 'filled-1'], dark: ['dark', 'neutral', 'filled-1'], display: ['dark', 'navy', 'origin'] }[localStorage.getItem('mode')];
-				if (mode) Object.assign(document.documentElement.dataset, { scheme: mode[0], color: mode[1], material: mode[2] });
-			} catch {}
+			// before the first paint: the color mode (same mapping as src/scripts/mode.ts) and the
+			// effective mode in data-site-mode, so the mode switch shows its state without waiting for scripts
+			(() => {
+				const root = document.documentElement;
+				let stored = null;
+				try {
+					stored = localStorage.getItem('mode');
+				} catch {}
+				const mode = { light: ['light', 'neutral', 'filled-1'], dark: ['dark', 'neutral', 'filled-1'], display: ['dark', 'navy', 'origin'] }[stored];
+				if (mode) Object.assign(root.dataset, { scheme: mode[0], color: mode[1], material: mode[2] });
+				root.dataset.siteMode = mode ? stored : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+			})();
 		</script>
 
 	</head>

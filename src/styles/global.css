@@ -13,7 +13,16 @@
 	text-size-adjust: 100%;
 }
 
+/* navigations between pages of the site cross-fade instead of flashing (language switch) */
+@view-transition {
+	navigation: auto;
+}
+
 @media (prefers-reduced-motion: reduce) {
+	@view-transition {
+		navigation: none;
+	}
+
 	:root {
 		scroll-behavior: auto;
 	}

@@ -56,6 +56,15 @@ const modes = [
 		text-decoration: none;
 	}
 
+	/* pressed look of the mode switch from data-site-mode on <html>, set before the first paint */
+	:global(:root[data-site-mode='light']) .header__tools :global(button[data-mode='light']),
+	:global(:root[data-site-mode='dark']) .header__tools :global(button[data-mode='dark']),
+	:global(:root[data-site-mode='display']) .header__tools :global(button[data-mode='display']) {
+		background: var(--alt-background-enabled);
+		color: var(--alt-text-enabled);
+		border-color: var(--alt-border-enabled-decorative);
+	}
+
 	.header__tools {
 		display: flex;
 		align-items: center;
