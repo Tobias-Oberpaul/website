@@ -34,25 +34,25 @@ I joined DB Fernverkehr in February 2022 as Senior UX Design Manager. From 2022 
 
 Typography, spacing, sizes, icons, color and shape are coordinated as one system. A design decision refers to others instead of standing alone: a size sets the type, the spacing and the targets of everything inside it, a color mode sets the right contrast for text and borders. Teams pick a context, not a value.
 
-<Figure alt="The same list of connections three times, from dense to airy" caption="The same interface in three densities: functional, regular, expressive. Only the mode changes, spacing and line heights follow from it." wide>
-	<Densities lang="en" />
-</Figure>
-
-<Figure alt="Grid of eight hues in five materials each, light and dark" caption="Every hue in the same steps, with a matching text color, in light and dark. So semantic tokens work the same in every color." wide>
-	<Palette lang="en" />
+<Figure alt="Choice of surface, mode and size, next to a notice with text and two buttons that adapts" caption="A context instead of single values: pick surface, mode and size, and contrast, type, spacing and targets of everything inside follow. Rebuilt with the tokens of this site." wide>
+	<ContextChoice lang="en" />
 </Figure>
 
 ### Themebuilder: individuality without knowing every dependency
 
 How can a team give its product its own look without understanding every dependency of the system? The [Themebuilder](https://design-system.deutschebahn.com/themebuilder/) turns the architecture into a tool. Teams choose presets, primary and neutral colors, semantic and additional colors, shape and typography. They see the effect on real components and modules, in light and dark mode, with contrast feedback, and take the result as code.
 
-<Figure alt="Choice of primary color and mode, next to a preview with text, tags, a notice and buttons" caption="The principle to try out, rebuilt: pick a color or mode, and every component follows, because it only binds to semantic tokens." wide>
-	<Themebuilder lang="en" />
+<Figure alt="Choice of primary color and shape, next to a button in the states normal, hover and disabled, light and dark" caption="The team decides color and shape; states, dark mode and the text color on the fill follow, without the team knowing the dependencies. A simplified rebuild." wide>
+	<ThemeStates lang="en" />
 </Figure>
 
 ### Passenger information as a domain example
 
 For about five years the DB UX team has worked closely with the passenger information team. Their RI Extension builds on the shared foundations and adds what passenger information needs on top. It shows the idea of the system: a common base that carries specialized requirements instead of forcing every problem into the same solution.
+
+<Figure alt="Departure list of München Hbf with a delay and a track change; either the shared base or the domain extension is marked" caption="What the base provides and what the domain adds. A simplified example with sample data, not the RI Extension itself." wide>
+	<DomainExtension lang="en" />
+</Figure>
 
 ### From design to code
 

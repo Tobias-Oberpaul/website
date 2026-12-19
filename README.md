@@ -83,11 +83,11 @@ The body is free MDX, so every project can tell its story in its own structure. 
 
 Without `src`, `Figure` shows a placeholder in the given ratio.
 
-Preferred over images: a coded visual from `src/visuals/` as the content of `Figure` (no `src`, the `alt` names the group). Available without import: `Densities`, `Palette`, `Themebuilder`, `Trip`, `Companion`. New ones are registered in `src/components/ProjectDialog.astro`. No material from the old oberpaul.com; why: [docs/site.decision-case-figures.md](docs/site.decision-case-figures.md).
+Preferred over images: a coded visual from `src/visuals/` as the content of `Figure` (no `src`, the `alt` names the group). Available without import: `ContextChoice`, `ThemeStates`, `DomainExtension`, `Trip`, `Companion`. New ones are registered in `src/components/ProjectDialog.astro`. No material from the old oberpaul.com; why: [docs/site.decision-case-figures.md](docs/site.decision-case-figures.md).
 
 ```mdx
 <Figure alt="…" caption="…" wide>
-  <Palette lang="de" />
+  <ContextChoice lang="de" />
 </Figure>
 ```
 

@@ -8,17 +8,18 @@ Scope: `<Figure>` in `src/content/projects/**`. The preview at the top of the ov
 ## Decision
 
 - Direction from Tobias (19 Dec 2026): no material from the old site oberpaul.com. Everything is made new, either coded or as a fresh screenshot of a live product. Coded visuals are preferred over JPGs.
-- A figure is real UI built with the Foundation tokens: `<Figure alt caption><Palette lang="de" /></Figure>`. The components are in `src/visuals/` and are registered in `ProjectDialog.astro`. Text stays selectable, sharp in every size, and follows light, dark and blue mode.
+- A figure is real UI built with the Foundation tokens: `<Figure alt caption><ContextChoice lang="de" /></Figure>`. The components are in `src/visuals/` and are registered in `ProjectDialog.astro`. Text stays selectable, sharp in every size, and follows light, dark and blue mode.
 - Coded figures show the principle, rebuilt with this site's Foundation, not a copy of the product UI. Captions say so where it could be mistaken for the product ("nachgebaut", "Beispieldaten"). The real product is linked in the text.
+- Every figure gets its own motif from the section it belongs to. Motifs of the old article (one table in three densities, the palette grid, the Themebuilder screen) are not rebuilt either (Tobias, 19 Dec 2026).
 - A screenshot of a live product stays possible as `<Figure src>` when the real UI matters and cannot be rebuilt honestly.
 
 ## Current figures
 
 | Project | Figure | Component |
 | --- | --- | --- |
-| DB UX Design System | One list in three densities | `Densities` (only `data-density` changes) |
-| DB UX Design System | Every hue in the same materials, light and dark | `Palette` |
-| DB UX Design System | Principle of the Themebuilder, to try out | `Themebuilder` (color and mode via `data-demo-set`) |
+| DB UX Design System | Relations: pick surface and size, everything inside follows; shows the one line of code | `ContextChoice` |
+| DB UX Design System | Themebuilder: color and shape decided, states and dark mode follow | `ThemeStates` |
+| DB UX Design System | Domain example: what the base provides and what an extension adds | `DomainExtension` |
 | Travel Assistant | Sentence with tags, follow-up question, connections | `Trip view="sentence|question|connections"`, after the local app |
 | AI Companion | The four display states | `AiCompanion still="…"` (the overlay demo without controls) |
 
