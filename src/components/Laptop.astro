@@ -1,7 +1,7 @@
 ---
 /**
  * A laptop with a screenshot on its screen, drawn with three.js and turned by dragging.
- * The model is built from a few rounded boxes, no model file. Three.js is loaded only when the
+ * The model is built in code after a MacBook Pro 14" (without logo), no model file. Three.js is loaded only when the
  * laptop comes into view (shared with the avatar), and a frame is drawn only while something
  * moves: no render loop at rest.
  * Before that, without JavaScript or WebGL, the screenshot is shown flat in the same place.
@@ -23,6 +23,8 @@ const { src, alt } = Astro.props;
 </figure>
 
 <script>
+	import type { Material, Shape } from 'three';
+
 	const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
 	const start = async (figure: HTMLElement) => {
@@ -33,88 +35,213 @@ const { src, alt } = Astro.props;
 		const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
 		renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 		renderer.outputColorSpace = THREE.SRGBColorSpace;
-		renderer.toneMapping = THREE.ACESFilmicToneMapping;
+		// neutral: keeps the silver neutral and the screenshot in its own colors
+		renderer.toneMapping = THREE.NeutralToneMapping;
 		const scene = new THREE.Scene();
 		const pmrem = new THREE.PMREMGenerator(renderer);
-		scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-		const light = new THREE.DirectionalLight(0xffffff, 1.2);
-		light.position.set(-1, 3, 2);
+		scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.02).texture;
+		scene.environmentIntensity = 1.1;
+		const light = new THREE.DirectionalLight(0xffffff, 0.8);
+		light.position.set(-2, 4, 3);
 		scene.add(light);
 
 		const texture = await new THREE.TextureLoader().loadAsync(figure.dataset.src!);
 		texture.colorSpace = THREE.SRGBColorSpace;
 		texture.anisotropy = renderer.capabilities.getMaxAnisotropy();
 
-		// units: the screen is 1.6 wide, 16:10
-		const W = 1.72;
-		const D = 1.18;
-		const T = 0.05;
-		const aluminium = new THREE.MeshStandardMaterial({ color: 0xc8ccd2, metalness: 0.75, roughness: 0.32 });
-		const dark = new THREE.MeshStandardMaterial({ color: 0x1b1d21, metalness: 0.2, roughness: 0.6 });
+		/*
+		 * A MacBook Pro 14" in its proportions (312.6 x 221.2 mm, base 1.6 wide), without logo:
+		 * a base with soft edges, black keyboard well with keys, speaker grilles beside it, a large
+		 * trackpad; a thin lid with black glass, thin bezels and the notch; a dark hinge bar.
+		 */
+		const W = 1.6;
+		const D = 1.13;
+		const T = 0.042;
+		const roundedRect = (w: number, h: number, r: number, x = -w / 2, y = -h / 2) => {
+			const shape = new THREE.Shape();
+			shape.moveTo(x + r, y);
+			shape.lineTo(x + w - r, y);
+			shape.quadraticCurveTo(x + w, y, x + w, y + r);
+			shape.lineTo(x + w, y + h - r);
+			shape.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+			shape.lineTo(x + r, y + h);
+			shape.quadraticCurveTo(x, y + h, x, y + h - r);
+			shape.lineTo(x, y + r);
+			shape.quadraticCurveTo(x, y, x + r, y);
+			return shape;
+		};
+		const slab = (w: number, h: number, r: number, depth: number, bevel: number, y = -h / 2) => {
+			const geometry = new THREE.ExtrudeGeometry(roundedRect(w - 2 * bevel, h - 2 * bevel, r, -(w - 2 * bevel) / 2, y + bevel), {
+				depth: depth - 2 * bevel,
+				bevelEnabled: true,
+				bevelThickness: bevel,
+				bevelSize: bevel,
+				bevelSegments: 5,
+				curveSegments: 16,
+			});
+			geometry.translate(0, 0, bevel);
+			return geometry;
+		};
+		// on the deck: a flat shape lying on the top face of the base
+		const onDeck = (shape: Shape, material: Material, lift = 0.0006) => {
+			const mesh = new THREE.Mesh(new THREE.ShapeGeometry(shape, 12), material);
+			mesh.rotation.x = -Math.PI / 2;
+			mesh.position.y = T + lift;
+			return mesh;
+		};
+
+		const silver = new THREE.MeshStandardMaterial({ color: 0xe3e5e8, metalness: 1, roughness: 0.38 });
+		const black = new THREE.MeshStandardMaterial({ color: 0x0c0c0e, metalness: 0, roughness: 0.45 });
+		const keyCap = new THREE.MeshStandardMaterial({ color: 0x141416, metalness: 0, roughness: 0.6 });
+		const glass = new THREE.MeshStandardMaterial({ color: 0x050506, metalness: 0, roughness: 0.08 });
 		const laptop = new THREE.Group();
 
-		const base = new THREE.Mesh(new RoundedBoxGeometry(W, T, D, 4, 0.025), aluminium);
-		base.position.y = T / 2;
+		// base, lying: the shape is drawn in x/y and turned onto the floor (y of the shape -> -z)
+		const base = new THREE.Mesh(slab(W, D, 0.07, T, 0.012), silver);
+		base.rotation.x = -Math.PI / 2;
 		laptop.add(base);
-		const keyboard = new THREE.Mesh(new RoundedBoxGeometry(W * 0.84, 0.004, D * 0.4, 2, 0.002), dark);
-		keyboard.position.set(0, T, -D * 0.17);
-		laptop.add(keyboard);
-		const trackpad = new THREE.Mesh(
-			new RoundedBoxGeometry(W * 0.34, 0.003, D * 0.28, 2, 0.002),
-			new THREE.MeshStandardMaterial({ color: 0xbfc3c9, metalness: 0.6, roughness: 0.45 })
-		);
-		trackpad.position.set(0, T, D * 0.27);
-		laptop.add(trackpad);
 
-		// the lid turns around the back edge of the base
+		// keyboard: 6 rows in key units, the MacBook layout without labels
+		const keyboardWidth = W * 0.78;
+		const u = keyboardWidth / 14.5;
+		const rows = [
+			{ h: 0.62, keys: Array(14).fill(1.0357) },
+			{ h: 1, keys: [...Array(13).fill(1), 1.5] },
+			{ h: 1, keys: [1.5, ...Array(13).fill(1)] },
+			{ h: 1, keys: [1.8, ...Array(11).fill(1), 1.7] },
+			{ h: 1, keys: [2.35, ...Array(10).fill(1), 2.15] },
+			{ h: 1, keys: [1, 1, 1, 1.25, 5, 1.25, 1, 1, 1, 1], arrows: true },
+		];
+		const keyboardDepth = rows.reduce((sum, row) => sum + row.h, 0) * u;
+		const keyboardBack = -D / 2 + 0.085;
+		const well = onDeck(
+			roundedRect(keyboardWidth + 0.02, keyboardDepth + 0.02, 0.012, -(keyboardWidth + 0.02) / 2, D / 2 - 0.085 - keyboardDepth - 0.01),
+			black
+		);
+		laptop.add(well);
+		const keyGeometry = new RoundedBoxGeometry(1, 1, 1, 2, 0.18);
+		const keyCount = rows.reduce((sum, row) => sum + row.keys.length + (row.arrows ? 1 : 0), 0);
+		const keys = new THREE.InstancedMesh(keyGeometry, keyCap, keyCount);
+		const matrix = new THREE.Matrix4();
+		let index = 0;
+		const gap = 0.16 * u;
+		const keyHeight = 0.006;
+		const place = (x: number, z: number, w: number, d: number) => {
+			matrix.compose(
+				new THREE.Vector3(x, T + keyHeight / 2, z),
+				new THREE.Quaternion(),
+				new THREE.Vector3(w - gap, keyHeight, d - gap)
+			);
+			keys.setMatrixAt(index++, matrix);
+		};
+		let z = keyboardBack;
+		for (const row of rows) {
+			let x = -keyboardWidth / 2;
+			const d = row.h * u;
+			row.keys.forEach((k, i) => {
+				const w = k * u;
+				// the last three units of the bottom row are the arrow keys: left, up and down (half), right
+				if (row.arrows && i === row.keys.length - 2) {
+					place(x + w / 2, z + d / 4, w, d / 2);
+					place(x + w / 2, z + (3 * d) / 4, w, d / 2);
+				} else {
+					place(x + w / 2, z + d / 2, w, d);
+				}
+				x += w;
+			});
+			z += d;
+		}
+		keys.count = index;
+		laptop.add(keys);
+
+		// speaker grilles beside the keyboard: fine holes as a texture
+		const grilleCanvas = document.createElement('canvas');
+		grilleCanvas.width = 64;
+		grilleCanvas.height = 512;
+		const g = grilleCanvas.getContext('2d')!;
+		g.fillStyle = 'rgba(20,20,24,0.75)';
+		for (let gy = 4; gy < 512; gy += 8) {
+			for (let gx = (gy - 4) % 16 ? 8 : 4; gx < 64; gx += 8) {
+				g.beginPath();
+				g.arc(gx, gy, 1.6, 0, Math.PI * 2);
+				g.fill();
+			}
+		}
+		const grilleTexture = new THREE.CanvasTexture(grilleCanvas);
+		grilleTexture.colorSpace = THREE.SRGBColorSpace;
+		grilleTexture.anisotropy = 8;
+		const grilleMaterial = new THREE.MeshStandardMaterial({ map: grilleTexture, transparent: true, metalness: 0.5, roughness: 0.6 });
+		const grilleWidth = (W - keyboardWidth) / 2 - 0.07;
+		for (const side of [-1, 1]) {
+			const grille = new THREE.Mesh(new THREE.PlaneGeometry(grilleWidth, keyboardDepth + 0.02), grilleMaterial);
+			grille.rotation.x = -Math.PI / 2;
+			grille.position.set(side * (keyboardWidth / 2 + 0.01 + 0.025 + grilleWidth / 2), T + 0.0005, keyboardBack + keyboardDepth / 2);
+			laptop.add(grille);
+		}
+
+		// trackpad: flush glass in the color of the case, a fine edge around it
+		const padWidth = W * 0.5;
+		const padDepth = D * 0.39;
+		const padFront = D / 2 - 0.04;
+		const padMaterial = new THREE.MeshStandardMaterial({ color: 0xdadce0, metalness: 0.6, roughness: 0.25 });
+		// shape y is -z on the deck: the pad runs from padFront - padDepth to padFront
+		laptop.add(onDeck(roundedRect(padWidth, padDepth, 0.025, -padWidth / 2, -padFront), padMaterial));
+		const padEdge = onDeck(
+			roundedRect(padWidth + 0.006, padDepth + 0.006, 0.028, -(padWidth + 0.006) / 2, -padFront - 0.003),
+			new THREE.MeshStandardMaterial({ color: 0xa9adb3, metalness: 0.8, roughness: 0.4 }),
+			0.0003
+		);
+		laptop.add(padEdge);
+
+		// hinge bar: dark, across most of the width, at the back edge
+		const hingeBar = new THREE.Mesh(new THREE.CylinderGeometry(T * 0.42, T * 0.42, W * 0.86, 32), new THREE.MeshStandardMaterial({ color: 0x232427, metalness: 0.6, roughness: 0.45 }));
+		hingeBar.rotation.z = Math.PI / 2;
+		hingeBar.position.set(0, T * 0.62, -D / 2 + T * 0.32);
+		laptop.add(hingeBar);
+
+		// the lid turns around the hinge
 		const hinge = new THREE.Group();
-		hinge.position.set(0, T, -D / 2 + 0.02);
+		hinge.position.set(0, T * 0.62, -D / 2 + T * 0.32);
 		laptop.add(hinge);
-		const H = 1.12;
-		const lid = new THREE.Mesh(new RoundedBoxGeometry(W, H, 0.03, 4, 0.014), aluminium);
-		lid.position.set(0, H / 2, 0);
+		const LT = 0.018;
+		const bezel = 0.022;
+		const screenWidth = W - 2 * bezel;
+		const screenHeight = screenWidth / 1.6;
+		const H = screenHeight + bezel + 0.05;
+		const lid = new THREE.Mesh(slab(W, H, 0.06, LT, 0.006, 0), silver);
+		lid.position.set(0, 0.01, -LT - 0.004);
 		hinge.add(lid);
-		const bezel = new THREE.Mesh(new THREE.PlaneGeometry(W - 0.03, H - 0.03), dark);
-		bezel.position.set(0, H / 2, 0.0155);
-		hinge.add(bezel);
+		const glassPanel = new THREE.Mesh(new THREE.ShapeGeometry(roundedRect(W - 0.008, H - 0.008, 0.056, -(W - 0.008) / 2, 0.004), 16), glass);
+		glassPanel.position.set(0, 0.01, -0.0035);
+		hinge.add(glassPanel);
+		// the display: the screenshot in its own colors, not affected by light or tone mapping
 		const screen = new THREE.Mesh(
-			new THREE.PlaneGeometry(1.6, 1.0),
+			new THREE.PlaneGeometry(screenWidth, screenHeight),
 			new THREE.MeshBasicMaterial({ map: texture, toneMapped: false })
 		);
-		screen.position.set(0, H / 2 + 0.01, 0.016);
+		screen.position.set(0, 0.01 + H - bezel - screenHeight / 2, -0.003);
 		hinge.add(screen);
+		const notch = new THREE.Mesh(new THREE.ShapeGeometry(roundedRect(0.12, 0.024, 0.008, -0.06, -0.024), 8), glass);
+		notch.position.set(0, 0.01 + H - bezel + 0.004, -0.0028);
+		hinge.add(notch);
 
-		// a soft contact shadow under the base
-		const shadowCanvas = document.createElement('canvas');
-		shadowCanvas.width = shadowCanvas.height = 128;
-		const context = shadowCanvas.getContext('2d')!;
-		const gradient = context.createRadialGradient(64, 64, 0, 64, 64, 64);
-		gradient.addColorStop(0, 'rgba(0,0,0,0.35)');
-		gradient.addColorStop(1, 'rgba(0,0,0,0)');
-		context.fillStyle = gradient;
-		context.fillRect(0, 0, 128, 128);
-		const shadow = new THREE.Mesh(
-			new THREE.PlaneGeometry(W * 1.5, D * 1.6),
-			new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(shadowCanvas), transparent: true, depthWrite: false })
-		);
-		shadow.rotation.x = -Math.PI / 2;
-		shadow.position.y = 0.001;
-		laptop.add(shadow);
-
-		// turn around the middle of the whole laptop
-		laptop.position.z = 0.15;
+		// turn around the middle of the open laptop, so it stays in place while it turns
+		hinge.rotation.x = -0.32;
+		const bounds = new THREE.Box3().setFromObject(laptop);
+		const middle = bounds.getCenter(new THREE.Vector3());
+		laptop.position.set(-middle.x, -middle.y, -middle.z);
 		const pivot = new THREE.Group();
 		pivot.add(laptop);
 		scene.add(pivot);
 
 		const camera = new THREE.PerspectiveCamera(28, 1, 0.1, 20);
-		const target = new THREE.Vector3(0, 0.4, 0);
+		const target = new THREE.Vector3(0, 0, 0);
 		const resize = () => {
 			const { width, height } = figure.getBoundingClientRect();
 			if (!width || !height) return;
 			renderer.setSize(width, height, false);
 			camera.aspect = width / height;
-			// fit the laptop (about 2.9 wide and 2.1 high with room to turn) into the box
+			// fit the laptop (about 2.9 wide and 2.1 high, room to turn with room to turn) into the box
 			const fitHeight = Math.max(2.1, 2.9 / camera.aspect);
 			const distance = fitHeight / 2 / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
 			camera.position.set(0, target.y + distance * 0.22, distance);
@@ -138,8 +265,8 @@ const { src, alt } = Astro.props;
 				else state[key] = goal[key];
 			}
 			pivot.rotation.set(state.pitch, state.yaw, 0);
-			// closed: lid flat on the base; open: tilted back by 12 degrees
-			hinge.rotation.x = THREE.MathUtils.lerp(Math.PI / 2, -0.21, state.open);
+			// closed: lid flat on the base; open: tilted back by about 18 degrees, as a MacBook usually stands
+			hinge.rotation.x = THREE.MathUtils.lerp(Math.PI / 2, -0.32, state.open);
 			renderer.render(scene, camera);
 			if (moving || drag) request();
 		};
