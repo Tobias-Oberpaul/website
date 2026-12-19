@@ -155,15 +155,21 @@ const placeData = (slot: number) => points[order[slot]];
 			<figcaption class="cloud-viewer__caption"></figcaption>
 		</figure>
 		<div class="cloud-viewer__controls" data-size="xl">
-			<Button
-				class="cloud-viewer__toggle"
-				material="filled-2"
-				icon="pause"
-				label={t('cloud.pause')}
-				data-label-play={t('cloud.play')}
-				data-label-pause={t('cloud.pause')}
-				hidden
-			/>
+			<span class="cloud-viewer__play" hidden>
+				<Button
+					class="cloud-viewer__toggle"
+					material="filled-2"
+					icon="pause"
+					label={t('cloud.pause')}
+					data-label-play={t('cloud.play')}
+					data-label-pause={t('cloud.pause')}
+				/>
+				<!-- progress of the loop: how far the sequence has played -->
+				<svg class="cloud-viewer__ring" viewBox="0 0 52 52" aria-hidden="true">
+					<circle class="cloud-viewer__ring-track" cx="26" cy="26" r="24" pathLength="100" />
+					<circle class="cloud-viewer__ring-progress" cx="26" cy="26" r="24" pathLength="100" />
+				</svg>
+			</span>
 			<Button material="filled-2" icon="close" label={t('cloud.closePhoto')} data-viewer-close />
 		</div>
 	</dialog>
@@ -368,34 +374,62 @@ const placeData = (slot: number) => points[order[slot]];
 		const image = viewer.querySelector<HTMLImageElement>('.cloud-viewer__image')!;
 		const caption = viewer.querySelector<HTMLElement>('.cloud-viewer__caption')!;
 		const toggle = viewer.querySelector<HTMLButtonElement>('.cloud-viewer__toggle')!;
+		const play = viewer.querySelector<HTMLElement>('.cloud-viewer__play')!;
+		const ring = viewer.querySelector<SVGCircleElement>('.cloud-viewer__ring-progress')!;
 		const FRAME = 450;
-		let timer = 0;
 		let sequence: string[] = [];
 		let index = 0;
-		const nextFrame = () => {
-			index = (index + 1) % sequence.length;
-			image.src = sequence[index];
+		// playback by time: the frame and the ring follow the elapsed time of the loop
+		let playing = false;
+		let elapsed = 0;
+		let startedAt = 0;
+		let loop = 0;
+		const draw = (time: number) => {
+			const total = sequence.length * FRAME;
+			const position = (elapsed + (playing ? time - startedAt : 0)) % total;
+			const next = Math.floor(position / FRAME);
+			if (next !== index) {
+				index = next;
+				image.src = sequence[index];
+			}
+			ring.style.strokeDashoffset = String(100 - (position / total) * 100);
+			if (playing) loop = requestAnimationFrame(draw);
 		};
-		const setPlaying = (playing: boolean) => {
-			clearInterval(timer);
-			timer = playing ? window.setInterval(nextFrame, FRAME) : 0;
+		const setPlaying = (value: boolean) => {
+			const now = performance.now();
+			if (playing && !value) elapsed += now - startedAt;
+			playing = value;
+			startedAt = now;
+			cancelAnimationFrame(loop);
+			if (sequence.length) loop = requestAnimationFrame(draw);
 			media.toggleAttribute('data-playing', playing);
 			toggle.setAttribute('aria-label', (playing ? toggle.dataset.labelPause : toggle.dataset.labelPlay) ?? '');
 			toggle.querySelector('path')?.setAttribute('d', playing ? 'M8 5v14M16 5v14' : 'M8 5v14l11-7z');
 		};
-		toggle.addEventListener('click', () => setPlaying(!timer));
+		toggle.addEventListener('click', () => setPlaying(!playing));
 		viewer.addEventListener('close', () => setPlaying(false));
 
-		const open = (opener: HTMLElement, options: { src: string; caption: string; sequence?: string[] }) => {
+		const open = (opener: HTMLElement, options: { src: string; caption: string; sequence?: string[]; pointer?: boolean }) => {
 			image.src = options.src;
 			image.alt = options.caption;
 			caption.textContent = options.caption;
 			sequence = options.sequence ?? [];
 			index = 0;
+			elapsed = 0;
+			ring.style.strokeDashoffset = '100';
 			media.toggleAttribute('data-old', sequence.length > 0);
-			toggle.hidden = sequence.length === 0;
+			play.hidden = sequence.length === 0;
 			viewer.showModal();
-			viewer.addEventListener('close', () => opener.focus({ preventScroll: true }), { once: true });
+			// opened with the pointer: focus returns without the focus ring, so the photo does not stay in front
+			viewer.addEventListener(
+				'close',
+				() => {
+					// the dialog restores focus by itself, after Escape with a visible ring: focus again
+					opener.blur();
+					opener.focus({ preventScroll: true, focusVisible: !options.pointer } as FocusOptions);
+				},
+				{ once: true }
+			);
 			if (sequence.length) {
 				// load every frame first, so the loop never waits for the network
 				Promise.all(sequence.map((url) => new Promise((done) => Object.assign(new Image(), { onload: done, onerror: done, src: url })))).then(() => {
@@ -408,11 +442,12 @@ const placeData = (slot: number) => points[order[slot]];
 		cloud.addEventListener('click', (event) => {
 			const target = event.target as Element;
 			const photo = target.closest<HTMLButtonElement>('.photo-card');
-			if (photo) open(photo, { src: photo.dataset.full!, caption: photo.dataset.caption! });
+			const pointer = (event as MouseEvent).detail > 0;
+			if (photo) open(photo, { src: photo.dataset.full!, caption: photo.dataset.caption!, pointer });
 			const life = target.closest<HTMLButtonElement>('.life-card');
 			if (life) {
 				const urls: string[] = JSON.parse(life.dataset.life!);
-				open(life, { src: urls[0], caption: life.dataset.caption!, sequence: urls });
+				open(life, { src: urls[0], caption: life.dataset.caption!, sequence: urls, pointer });
 			}
 		});
 		viewer.addEventListener('click', (event) => {
@@ -640,17 +675,21 @@ const placeData = (slot: number) => points[order[slot]];
 		translate: calc(var(--k) * 6px) calc(var(--k) * -4px);
 		transition:
 			translate 0.35s cubic-bezier(0.2, 0.8, 0.2, 1),
-			rotate 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+			rotate 0.35s cubic-bezier(0.2, 0.8, 0.2, 1),
+			scale 0.2s;
 	}
 
-	.stack:is(:hover, :focus-within) .stack__photo {
+	.stack:is(:hover, :has(:focus-visible)) .stack__photo {
+		/* fanned: left to right, each above its left neighbor */
+		z-index: calc(var(--k) + 1);
 		rotate: calc(var(--o) * 5deg);
 		translate: calc(var(--o) * min(42%, 2.2 / var(--n) * 100%)) calc(max(var(--o), -1 * var(--o)) * 6%);
 	}
 
-	/* the photo under the pointer comes to the front */
-	.stack .stack__photo:is(:hover, :focus-within) {
+	/* only the photo under the pointer (or focused with the keyboard) comes to the front */
+	.stack .stack__photo:is(:hover, :has(:focus-visible)) {
 		z-index: 20;
+		scale: 1.06;
 	}
 
 	.stack__info {
@@ -666,7 +705,7 @@ const placeData = (slot: number) => points[order[slot]];
 			translate 0.2s;
 	}
 
-	.stack:is(:hover, :focus-within) .stack__info {
+	.stack:is(:hover, :has(:focus-visible)) .stack__info {
 		opacity: 1;
 		translate: 0 0;
 		pointer-events: auto;
@@ -843,8 +882,39 @@ const placeData = (slot: number) => points[order[slot]];
 		gap: var(--same-content-elements);
 	}
 
-	.cloud-viewer__toggle[hidden] {
+	.cloud-viewer__play {
+		position: relative;
+		display: inline-flex;
+	}
+
+	.cloud-viewer__play[hidden] {
 		display: none;
+	}
+
+	/* the ring lies around the button, a little outside, and lets clicks through */
+	.cloud-viewer__ring {
+		position: absolute;
+		inset: -6px;
+		inline-size: calc(100% + 12px);
+		block-size: calc(100% + 12px);
+		rotate: -90deg;
+		pointer-events: none;
+	}
+
+	.cloud-viewer__ring circle {
+		fill: none;
+		stroke-width: 3;
+	}
+
+	.cloud-viewer__ring-track {
+		stroke: rgb(255 255 255 / 0.3);
+	}
+
+	.cloud-viewer__ring-progress {
+		stroke: #fff;
+		stroke-linecap: round;
+		stroke-dasharray: 100;
+		stroke-dashoffset: 100;
 	}
 
 	@media (prefers-reduced-motion: reduce) {

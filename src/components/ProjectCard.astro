@@ -45,6 +45,7 @@ const Demo = demos[demo];
 		if (!tip) continue;
 		const hide = () => tip.removeAttribute('data-visible');
 		card.addEventListener('pointermove', (event) => {
+			// over the content of the UI the tooltip hides; over empty areas the target is the link
 			if (event.pointerType !== 'mouse' || (event.target as Element).closest('.ui-preview__panel')) return hide();
 			const box = card.getBoundingClientRect();
 			tip.style.translate = `${event.clientX - box.left}px ${event.clientY - box.top}px`;
@@ -64,9 +65,18 @@ const Demo = demos[demo];
 		margin-block-end: var(--base-size-400);
 	}
 
-	/* the usable UI lies above the stretched link */
+	/*
+	 * The UI lies above the stretched link. Its empty areas let the pointer through to the link,
+	 * so they open the project too; only the content itself (controls, text, rows) stays usable.
+	 * pointer-events is inherited: everything inside a content element is usable as well.
+	 */
 	.project-card :global(.ui-preview__panel) {
 		z-index: 2;
+		pointer-events: none;
+	}
+
+	.project-card :global(.ui-preview__panel :is(button, input, select, textarea, a, label, p, h1, h2, h3, h4, li, time, .modes__card)) {
+		pointer-events: auto;
 	}
 
 	.project-card__title {
