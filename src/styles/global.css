@@ -52,6 +52,28 @@ body {
 	-webkit-font-smoothing: antialiased;
 }
 
+/* selected text: inverted in light and dark (text color becomes the background, without the
+   transparency of low emphasis, so the selection is solid everywhere). The display mode uses the
+   signal yellow of passenger information; navy text on it has about 11:1 contrast.
+   #ffd500 is a site value, the Foundation yellow (#ffea00) is a different shade */
+:root,
+[data-material] {
+	/* taken where the color mode is set, so low-emphasis text inside selects like the rest */
+	--selection-background: rgb(from var(--text-enabled) r g b);
+	--selection-text: var(--background-enabled);
+}
+
+[data-site-mode='display'],
+[data-site-mode='display'] [data-material] {
+	--selection-background: #ffd500;
+	--selection-text: #192176;
+}
+
+::selection {
+	background: var(--selection-background);
+	color: var(--selection-text);
+}
+
 /* every element that sets a color mode paints its own tokens */
 [data-material] {
 	color: var(--text-enabled);
@@ -216,7 +238,8 @@ body::after {
 	line-height: var(--line-height-body);
 	font-weight: var(--font-weight-regular);
 	letter-spacing: 0;
-	opacity: var(--opacity-low-emphasis);
+	/* low emphasis as text color, not as opacity: opacity would also dim the selection */
+	color: rgb(from var(--text-enabled) r g b / var(--opacity-low-emphasis));
 }
 
 /* Long text from MDX */

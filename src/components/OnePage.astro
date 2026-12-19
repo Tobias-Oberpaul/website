@@ -149,15 +149,16 @@ const route = open ? `work/${openSlug}/` : cloudOpen ? 'explore/' : '';
 	}
 
 	/* small portrait left of the heading and the text. On wide windows it is exactly as tall as
-	   both (grid stretch, no aspect ratio of its own; Avatar.astro frames any box shape). On narrow
-	   windows the column would be too thin, so the portrait floats and the text flows on below it */
+	   both (grid stretch); Avatar.astro then sets the width the avatar needs to never be cut, the
+	   inline-size here only holds the place until then. On narrow windows the column would be too
+	   thin, so the portrait floats and the text flows on below it */
 	.about__intro {
 		display: flow-root;
 	}
 
 	.about__intro :global(.avatar) {
 		float: inline-start;
-		inline-size: 6rem;
+		inline-size: 8rem;
 		block-size: 8rem;
 		aspect-ratio: auto;
 		margin-inline-end: var(--grouped-content-elements);
@@ -166,12 +167,13 @@ const route = open ? `work/${openSlug}/` : cloudOpen ? 'explore/' : '';
 	@media (width >= 40em) {
 		.about__intro {
 			display: grid;
-			grid-template-columns: 6rem minmax(0, 1fr);
+			grid-template-columns: auto minmax(0, 1fr);
 			gap: var(--grouped-content-elements);
 		}
 
 		.about__intro :global(.avatar) {
 			float: none;
+			inline-size: 9rem;
 			block-size: auto;
 			margin: 0;
 		}

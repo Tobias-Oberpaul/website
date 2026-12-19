@@ -97,12 +97,21 @@ const { label } = Astro.props;
 		// A point nearer to the camera looks larger: at depth z it grows by distance / (distance - z)
 		const distance = size.y * 2.5;
 		const halfWidth = (radius * distance) / (distance - radius);
+		// The height of the box always shows the same part of the body (head to about the waist),
+		// so the avatar keeps its size; the box takes the width the fit needs.
+		const frameHeight = size.y * 0.48;
+		const fit = (2 * halfWidth) / frameHeight;
+		let fittedHeight = 0;
 		const resize = () => {
 			const { width, height } = figure.getBoundingClientRect();
-			if (!width || !height) return;
+			if (!height) return;
+			if (Math.abs(height - fittedHeight) > 0.5) {
+				fittedHeight = height;
+				figure.style.inlineSize = `${Math.ceil(height * fit)}px`;
+				return; // the observer calls again with the new width
+			}
 			renderer.setSize(width, height, false);
 			camera.aspect = width / height;
-			const frameHeight = (2 * halfWidth) / camera.aspect;
 			const y = top - frameHeight / 2;
 			camera.fov = THREE.MathUtils.radToDeg(2 * Math.atan(frameHeight / 2 / distance));
 			camera.position.set(0, y, distance);
@@ -116,8 +125,15 @@ const { label } = Astro.props;
 
 		// pointer: the head looks towards it; drag turns the whole avatar
 		const look = { x: 0, y: 0 };
-		let yaw = 0;
-		let targetYaw = 0;
+		// initially the avatar turns a little towards the content (inline end). The clip itself
+		// stands turned, so its mean facing (from the shoulders) is taken out first
+		const shoulder = (name: string) => model.getObjectByName(name)?.getWorldPosition(new THREE.Vector3());
+		const left = shoulder('LeftArm');
+		const right = shoulder('RightArm');
+		const facing = left && right ? Math.atan2(-(left.z - right.z), left.x - right.x) : 0;
+		const towards = getComputedStyle(figure).direction === 'rtl' ? -1 : 1;
+		let yaw = towards * 0.45 - facing;
+		let targetYaw = yaw;
 		let drag: { x: number; yaw: number } | null = null;
 		addEventListener('pointermove', (event) => {
 			const r = figure.getBoundingClientRect();
