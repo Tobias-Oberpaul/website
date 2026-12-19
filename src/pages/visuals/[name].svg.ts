@@ -8,9 +8,11 @@ import type { APIRoute, GetStaticPaths } from 'astro';
 import { renderCrop, type CropSpec } from '../../visuals/lib/crop';
 import { renderVisual, type VisualSpec } from '../../visuals/lib/render';
 
+/** in the JSON files `mode` may be left out, it defaults to "crop" */
 type Spec = CropSpec | (VisualSpec & { mode: 'extrude' });
+type SpecFile = Omit<CropSpec, 'mode'> & { mode?: Spec['mode'] } | (VisualSpec & { mode: 'extrude' });
 
-const specs = import.meta.glob<Spec>('/src/visuals/*.json', { eager: true, import: 'default' });
+const specs = import.meta.glob<SpecFile>('/src/visuals/*.json', { eager: true, import: 'default' });
 const sources = import.meta.glob<string>('/src/visuals/*.svg', { eager: true, query: '?raw', import: 'default' });
 
 const nameOf = (path: string) => path.split('/').pop()!.replace(/\.json$/, '');
@@ -19,7 +21,8 @@ export const getStaticPaths: GetStaticPaths = () =>
 	Object.entries(specs).map(([path, spec]) => ({ params: { name: nameOf(path) }, props: { spec } }));
 
 export const GET: APIRoute = ({ params, props }) => {
-	const spec = { mode: 'crop', ...(props.spec as Spec) } as Spec;
+	const raw = props.spec as SpecFile;
+	const spec = { ...raw, mode: raw.mode ?? "crop" } as Spec;
 	const name = params.name!;
 	const file = `src/visuals/${name}.json`;
 	const source = spec.source ? sources[`/src/visuals/${spec.source}`] : undefined;
