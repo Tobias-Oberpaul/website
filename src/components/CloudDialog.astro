@@ -14,7 +14,6 @@
  */
 import { getImage } from 'astro:assets';
 import Button from './Button.astro';
-import Icon from './Icon.astro';
 import { site } from '../config/site';
 import { cloudEvents, lifePhotos } from '../data/cloud';
 import { localePath, otherLang, useTranslations, type Lang } from '../i18n/utils';
@@ -58,6 +57,22 @@ const points = Array.from({ length: slots }, (_, k) => {
 	return { x: Math.cos(k * golden) * ring, y, z: Math.sin(k * golden) * ring };
 });
 const front = points.reduce((best, point, k) => (point.z < points[best].z && Math.abs(point.y) < 0.5 ? k : best), 0);
+// The life card is the core piece and about twice as large: the places around it are pushed out
+// to a minimum angle, along the great circle away from it, so its neighbors do not overlap it
+const clearance = 1.12; // radians, about 64°: neighbors nearer than that look large and overlap it
+const f = points[front];
+for (const [k, p] of points.entries()) {
+	if (k === front) continue;
+	const dot = p.x * f.x + p.y * f.y + p.z * f.z;
+	if (Math.acos(Math.min(1, dot)) >= clearance) continue;
+	const u = { x: p.x - dot * f.x, y: p.y - dot * f.y, z: p.z - dot * f.z };
+	const length = Math.hypot(u.x, u.y, u.z) || 1;
+	points[k] = {
+		x: Math.cos(clearance) * f.x + (Math.sin(clearance) * u.x) / length,
+		y: Math.cos(clearance) * f.y + (Math.sin(clearance) * u.y) / length,
+		z: Math.cos(clearance) * f.z + (Math.sin(clearance) * u.z) / length,
+	};
+}
 const order = [front, ...points.map((_, k) => k).filter((k) => k !== front)];
 const place = (slot: number) => {
 	const { x, y, z } = points[order[slot]];
@@ -94,10 +109,7 @@ const placeData = (slot: number) => points[order[slot]];
 						<span class="old-film">
 							<img src={lifeUrls[0]} width={life[0].attributes.width} height={life[0].attributes.height} alt="" decoding="async" draggable="false" />
 						</span>
-						<span class="life-card__label">
-							<Icon name="play" />
-							{t('cloud.life')}
-						</span>
+						<span class="life-card__label">{t('cloud.life')}</span>
 					</button>
 				</li>
 				{
@@ -154,8 +166,7 @@ const placeData = (slot: number) => points[order[slot]];
 			aria-hidden="true"
 			data-tip-event={t('cloud.tipEvent')}
 			data-tip-life={t('cloud.tipLife')}
-			data-tip-photo={t('cloud.tipPhoto')}
-			data-tip-play={t('cloud.play')}></span>
+			data-tip-photo={t('cloud.tipPhoto')}></span>
 	</div>
 
 	<!-- full screen: close top right, caption and actions in a fixed bar, only the photo moves -->
@@ -442,8 +453,9 @@ const placeData = (slot: number) => points[order[slot]];
 			const item = target.closest('.cloud__item');
 			if (!item || target.closest('a')) return null;
 			const life = item.classList.contains('cloud__item--life');
-			if (!item.hasAttribute('data-active')) return life ? tip.dataset.tipLife : tip.dataset.tipEvent;
-			if (target.closest('.life-card')) return tip.dataset.tipPlay;
+			// the life card plays at once, it is not brought to the middle first
+			if (life) return tip.dataset.tipLife;
+			if (!item.hasAttribute('data-active')) return tip.dataset.tipEvent;
 			if (target.closest('.photo-card')) return tip.dataset.tipPhoto;
 			return null;
 		};
@@ -480,6 +492,7 @@ const placeData = (slot: number) => points[order[slot]];
 			if (next !== index) {
 				index = next;
 				image.src = sequence[index];
+				count.textContent = `${index + 1} / ${sequence.length}`;
 			}
 			ring.style.strokeDashoffset = String(100 - (position / total) * 100);
 			if (playing) loop = requestAnimationFrame(draw);
@@ -494,6 +507,15 @@ const placeData = (slot: number) => points[order[slot]];
 			media.toggleAttribute('data-playing', playing);
 			toggle.setAttribute('aria-label', (playing ? toggle.dataset.labelPause : toggle.dataset.labelPlay) ?? '');
 			toggle.querySelector('path')?.setAttribute('d', playing ? 'M8 5v14M16 5v14' : 'M8 5v14l11-7z');
+		};
+		// previous / next in the sequence: stops the loop and shows that photo, play goes on from there
+		const step = (delta: number) => {
+			setPlaying(false);
+			index = (index + delta + sequence.length) % sequence.length;
+			elapsed = index * FRAME;
+			image.src = sequence[index];
+			count.textContent = `${index + 1} / ${sequence.length}`;
+			ring.style.strokeDashoffset = String(100 - (index / sequence.length) * 100);
 		};
 		toggle.addEventListener('click', () => setPlaying(!playing));
 		// a click on the playing sequence toggles too, the same state as the button
@@ -548,20 +570,25 @@ const placeData = (slot: number) => points[order[slot]];
 		};
 		gallery.addEventListener('click', (event) => {
 			const button = (event.target as Element).closest<HTMLElement>('[data-gallery]');
-			if (button) showPhoto(current + Number(button.dataset.gallery));
+			if (!button) return;
+			if (sequence.length) step(Number(button.dataset.gallery));
+			else showPhoto(current + Number(button.dataset.gallery));
 		});
 		viewer.addEventListener('keydown', (event) => {
 			if (gallery.hidden || !['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
 			event.preventDefault();
-			showPhoto(current + (event.key === 'ArrowRight' ? 1 : -1));
+			const delta = event.key === 'ArrowRight' ? 1 : -1;
+			if (sequence.length) step(delta);
+			else showPhoto(current + delta);
 		});
 
 		cloud.addEventListener('click', (event) => {
 			const target = event.target as Element;
 			const pointer = (event as MouseEvent).detail > 0;
-			// the first click on a card brings it to the middle; links in it work at once
+			// the first click on a card brings it to the middle; links in it work at once.
+			// The life card plays at once.
 			const item = items.find(({ element }) => element.contains(target));
-			if (item && item !== active && !target.closest('a')) {
+			if (item && item !== active && !target.closest('a, .life-card')) {
 				activate(item);
 				return;
 			}
@@ -574,9 +601,11 @@ const placeData = (slot: number) => points[order[slot]];
 			}
 			const life = target.closest<HTMLButtonElement>('.life-card');
 			if (life) {
-				gallery.hidden = true;
 				const urls: string[] = JSON.parse(life.dataset.life!);
 				open(life, { src: urls[0], caption: life.dataset.caption!, sequence: urls, pointer });
+				// the photos of the sequence can also be gone through one by one, like a gallery
+				gallery.hidden = false;
+				count.textContent = `1 / ${urls.length}`;
 			}
 		});
 		viewer.addEventListener('click', (event) => {
@@ -698,7 +727,7 @@ const placeData = (slot: number) => points[order[slot]];
 		padding-inline: calc(1.6 * min(21rem, 70vw));
 		pointer-events: none;
 		inline-size: min(21rem, 70vw);
-		transform: translate(-50%, -50%) rotateY(var(--a)) rotateX(var(--b)) translateZ(calc(-1 * var(--r)));
+		transform: translate(-50%, -50%) rotateY(var(--a)) rotateX(var(--b)) translateZ(calc(-1 * var(--depth, 1) * var(--r)));
 		backface-visibility: hidden;
 		transition: opacity 0.3s;
 	}
@@ -716,8 +745,12 @@ const placeData = (slot: number) => points[order[slot]];
 		z-index: 1;
 	}
 
+	/* the core piece: about twice the size of the other cards. It stands a little in front of the
+	   sphere (8 % nearer, which also enlarges it by 1 / 0.92), so where neighbors overlap it, it
+	   lies on top */
 	.cloud__item--life {
-		inline-size: min(30rem, 84vw);
+		--depth: 0.92;
+		inline-size: min(38rem, 84vw);
 	}
 
 
@@ -1002,7 +1035,7 @@ const placeData = (slot: number) => points[order[slot]];
 			translate 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
 	}
 
-	.cloud__item:is([data-active], :has(:focus-visible)) .life-card__label {
+	.cloud__item:is([data-active], :hover, :has(:focus-visible)) .life-card__label {
 		opacity: 1;
 		translate: 0 0;
 	}
