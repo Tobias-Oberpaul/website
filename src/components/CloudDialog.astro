@@ -146,7 +146,6 @@ const placeData = (slot: number) => points[order[slot]];
 								)}
 								<h3 class="event-card__title">{event.title}</h3>
 								{event.role && <p class="event-card__role">{event.role}</p>}
-								{event.detail && <p class="event-card__detail">{event.detail}</p>}
 								{event.links.map((link) => (
 									<a class="event-card__link" href={link} target="_blank" rel="noopener noreferrer">
 										{new URL(link).hostname.replace(/^www\./, '')}
@@ -167,7 +166,7 @@ const placeData = (slot: number) => points[order[slot]];
 									<ul class="stack__photos" role="list">
 										{photos.map((photo, k) => (
 											<li class="stack__photo" style={`--k: ${k}; --o: ${(k - (photos.length - 1) / 2).toFixed(2)}`}>
-												<button class="photo-card" type="button" data-full={photo.full} data-caption={photo.alt} data-motif={photo.motif} aria-label={`${photo.alt}, ${t('cloud.enlarge')}`}>
+												<button class="photo-card" type="button" data-full={photo.full} data-caption={photo.alt} aria-label={`${photo.alt}, ${t('cloud.enlarge')}`}>
 													<img src={photo.thumb} srcset={photo.thumbSet} sizes="20rem" alt="" loading="lazy" decoding="async" draggable="false" />
 												</button>
 											</li>
@@ -188,8 +187,7 @@ const placeData = (slot: number) => points[order[slot]];
 			data-size="sm"
 			aria-hidden="true"
 			data-tip-event={t('cloud.tipEvent')}
-			data-tip-life={t('cloud.tipLife')}
-			data-tip-photo={t('cloud.tipPhoto')}></span>
+			data-tip-life={t('cloud.tipLife')}></span>
 	</div>
 
 	<!-- full screen: close top right, caption and actions in a fixed bar, only the photo moves -->
@@ -332,21 +330,29 @@ const placeData = (slot: number) => points[order[slot]];
 				velocity.y *= 0.92;
 				again = true;
 			}
+			let front: (typeof items)[number] | null = null;
+			let frontZ = -Infinity;
 			for (const item of items) {
 				const [x, y, z] = apply(R, item.p);
 				// no roll: turned left or right, then up or down, so the card stays upright
 				item.element.style.setProperty('--a', `${(Math.atan2(-x, -z) * 180) / Math.PI}deg`);
 				item.element.style.setProperty('--b', `${(-Math.asin(Math.max(-1, Math.min(1, y))) * 180) / Math.PI}deg`);
 				// depth of field: sharp in the view direction, blurred and faded towards the edge, where
-				// cards cannot be hit; beside an active card the others recede far out of focus
+				// cards cannot be hit; in the overview only beyond the ring of neighbours (about 50° out).
+				// Beside an active card the others only fade back, without blur
 				const depth = Math.max(0, Math.min(1, (-z - 0.2) / 0.3));
 				const aside = active && active !== item;
-				// in the overview only beyond the ring of neighbours (about 50° out), and gently
-				const blur = aside ? 16 : Math.round(Math.max(0, Math.min(1, (0.65 + z) / 0.45)) * 4);
-				item.element.style.opacity = (depth * (aside ? 0.4 : 1)).toFixed(2);
+				const blur = aside ? 0 : Math.round(Math.max(0, Math.min(1, (0.65 + z) / 0.45)) * 4);
+				item.element.style.opacity = (depth * (aside ? 0.15 : 1)).toFixed(2);
 				item.element.style.setProperty('--blur', blur && depth > 0.05 ? `blur(${blur}px)` : 'none');
 				item.element.toggleAttribute('data-away', depth < 0.05);
+				if (-z > frontZ) {
+					frontZ = -z;
+					front = item;
+				}
 			}
+			// the card nearest to the view direction carries the focus ring of the sphere
+			for (const item of items) item.element.toggleAttribute('data-front', item === front);
 			if (again) request();
 		};
 		const request = () => {
@@ -506,12 +512,10 @@ const placeData = (slot: number) => points[order[slot]];
 			if (!item || target.closest('a')) return null;
 			const life = item.classList.contains('cloud__item--life');
 			// the life card plays at once, it is not brought to the middle first
-			// an event names itself in its caption below, which slides out on hover; a photo tip names the motif
-			const name = (template: string | undefined, value: string | null | undefined) => template?.replace('{name}', value?.trim() ?? '');
+			// an event names itself in its caption below, which slides out on hover. On the photos of
+			// the card in the middle there is no tip: the zoom cursor says enough, a tip would cover them
 			if (life) return tip.dataset.tipLife;
 			if (!item.hasAttribute('data-active')) return tip.dataset.tipEvent;
-			const photo = target.closest<HTMLElement>('.photo-card');
-			if (photo) return name(tip.dataset.tipPhoto, photo.dataset.motif);
 			return null;
 		};
 		sphere.addEventListener('pointermove', (event) => {
@@ -654,13 +658,30 @@ const placeData = (slot: number) => points[order[slot]];
 				showPhoto(photos.indexOf(photo));
 			}
 			const life = target.closest<HTMLButtonElement>('.life-card');
-			if (life) {
-				const urls: string[] = JSON.parse(life.dataset.life!);
-				open(life, { src: urls[0], caption: life.dataset.caption!, sequence: urls, pointer });
-				// the photos of the sequence can also be gone through one by one, like a gallery
-				gallery.hidden = false;
-				count.textContent = `1 / ${urls.length}`;
-			}
+			if (life) playLife(life, pointer);
+		});
+		const playLife = (life: HTMLButtonElement, pointer: boolean) => {
+			const urls: string[] = JSON.parse(life.dataset.life!);
+			open(life, { src: urls[0], caption: life.dataset.caption!, sequence: urls, pointer });
+			// the photos of the sequence can also be gone through one by one, like a gallery
+			gallery.hidden = false;
+			count.textContent = `1 / ${urls.length}`;
+		};
+
+		/*
+		 * "View my life" on the page (data-life-open): the link opens this layer like any project
+		 * link (project-overlay.ts), then the sequence plays at once. Closing the sequence closes the
+		 * layer too, so the visitor is back on the page where they started.
+		 */
+		document.addEventListener('click', (event) => {
+			const cta = (event.target as Element).closest('[data-life-open]');
+			if (!cta) return;
+			const pointer = (event as MouseEvent).detail > 0;
+			requestAnimationFrame(() => {
+				if (!cloud.open) return;
+				playLife(cloud.querySelector<HTMLButtonElement>('.life-card')!, pointer);
+				viewer.addEventListener('close', () => cloud.querySelector<HTMLElement>('[data-close]')?.click(), { once: true });
+			});
 		});
 		viewer.addEventListener('click', (event) => {
 			const target = event.target as Element;
@@ -730,9 +751,18 @@ const placeData = (slot: number) => points[order[slot]];
 		cursor: grabbing;
 	}
 
+	/*
+	 * The sphere takes the focus for the arrow keys. A ring around the whole window would say
+	 * nothing, so the ring goes around the card in front: the content that the arrow keys move.
+	 */
 	.cloud__sphere:focus-visible {
+		outline: none;
+	}
+
+	.cloud__sphere:focus-visible .cloud__item[data-front] > :is(.life-card, .stack, .event-text) {
 		outline: 2px solid var(--border-enabled);
-		outline-offset: -6px;
+		outline-offset: var(--base-size-200);
+		border-radius: var(--radius-300);
 	}
 
 	.cloud__world {
@@ -863,8 +893,7 @@ const placeData = (slot: number) => points[order[slot]];
 		line-height: var(--line-height-body);
 	}
 
-	.event-card__role,
-	.event-card__detail {
+	.event-card__role {
 		font-size: var(--font-size-small);
 		line-height: var(--line-height-small);
 	}
@@ -918,16 +947,7 @@ const placeData = (slot: number) => points[order[slot]];
 	}
 
 	.cloud__item[data-active] .stack[data-lifted] .stack__photo:not([data-on-top]) .photo-card::after {
-		opacity: 0.4;
-	}
-
-	/* the other photos of the stack go out of focus, with their shape, like the cards around an active one */
-	.photo-card {
-		transition: filter 0.2s;
-	}
-
-	.cloud__item[data-active] .stack[data-lifted] .stack__photo:not([data-on-top]) .photo-card {
-		filter: blur(6px);
+		opacity: 0.6;
 	}
 
 	.photo-card:focus-visible {

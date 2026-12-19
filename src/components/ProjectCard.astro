@@ -1,5 +1,6 @@
 ---
 /**
+ * Title and description sit inside the card, above the UI (like a product feature card).
  * The whole tile opens the project: the title link is stretched over the card. Only the UI panel
  * inside the preview lies above it and stays usable on its own. A link cannot contain the
  * preview's buttons, so the card is not one big <a>.
@@ -17,25 +18,27 @@ interface Props {
 }
 const { project, lang } = Astro.props;
 const t = useTranslations(lang);
-const { title, type, demo } = project.data;
+const { title, summary, demo } = project.data;
 const slug = slugOf(project);
 const Demo = demos[demo];
 ---
 
 <article class="project-card">
-	<UiPreview label={`${title}: ${t('work.preview')}`}>
+	<UiPreview label={`${title}: ${t('work.preview')}`} ratio="6/5">
+		<Fragment slot="header">
+			<h3 class="project-card__title">
+				<a
+					class="project-card__link"
+					href={localePath(lang, `work/${slug}/`)}
+					data-project={slug}
+					aria-haspopup="dialog"
+					aria-controls={`project-${slug}`}>{title}</a
+				>
+			</h3>
+			<p class="project-card__summary" data-emphasis="low">{summary}</p>
+		</Fragment>
 		<Demo lang={lang} size="sm" />
 	</UiPreview>
-	<h3 class="project-card__title">
-		<a
-			class="project-card__link"
-			href={localePath(lang, `work/${slug}/`)}
-			data-project={slug}
-			aria-haspopup="dialog"
-			aria-controls={`project-${slug}`}>{title}</a
-		>
-	</h3>
-	<p class="project-card__type" data-emphasis="low">{t(`work.type.${type}` as const)}</p>
 	<span class="project-card__tip tooltip" data-material="inverted" data-size="sm" aria-hidden="true">{t('work.open').replace('{name}', title)}</span>
 </article>
 
@@ -62,10 +65,6 @@ const Demo = demos[demo];
 		position: relative;
 	}
 
-	.project-card :global(.ui-preview) {
-		margin-block-end: var(--base-size-400);
-	}
-
 	/*
 	 * The UI lies above the stretched link. Its empty areas let the pointer through to the link,
 	 * so they open the project too; only the content itself (controls, text, rows) stays usable.
@@ -82,8 +81,8 @@ const Demo = demos[demo];
 
 	.project-card__title {
 		margin: 0;
-		font-size: var(--font-size-body);
-		line-height: var(--line-height-body);
+		font-size: var(--font-size-h5);
+		line-height: var(--line-height-h5);
 	}
 
 	.project-card__link {
@@ -107,8 +106,8 @@ const Demo = demos[demo];
 		outline-offset: var(--base-size-200);
 	}
 
-	.project-card__type {
-		margin: 0;
+	.project-card__summary {
+		margin: var(--base-size-100) 0 0;
 		color: var(--text-enabled);
 	}
 

@@ -32,11 +32,9 @@ const places: Record<string, Record<Lang, string>> = {
 	print: { en: 'Print', de: 'Print' },
 };
 
+/** a result replaces the role: the caption stays three short lines (date and place, title, role) */
 const results: Record<string, Record<Lang, string>> = {
-	'2026-06-22_hack4rail_wien': {
-		en: 'Audience Choice Award, Team Choo Choo: “One Screen. One Journey. Integrated Station Information incl. Rail Replacement”',
-		de: 'Publikumspreis, Team Choo Choo: „One Screen. One Journey. Integrated Station Information incl. Rail Replacement“',
-	},
+	'2026-06-22_hack4rail_wien': { en: 'Audience Choice Award', de: 'Publikumspreis' },
 };
 
 /** German alt texts per motif; the English ones are the motifs of the generated data */
@@ -129,7 +127,6 @@ export interface CloudEvent {
 	when: string;
 	place: string;
 	role: string;
-	detail?: string;
 	links: string[];
 	photos: CloudPhoto[];
 }
@@ -140,8 +137,7 @@ export const cloudEvents = (lang: Lang): CloudEvent[] =>
 		title: event.title,
 		when: when(event.date, lang),
 		place: places[event.place]?.[lang] ?? event.place,
-		role: roles[event.role]?.[lang] ?? event.role,
-		detail: results[event.id]?.[lang] ?? event.talk ?? undefined,
+		role: results[event.id]?.[lang] ?? roles[event.role]?.[lang] ?? event.role,
 		links: event.links ?? [],
 		photos: event.photos.map((photo) => ({
 			image: image(photo.src),

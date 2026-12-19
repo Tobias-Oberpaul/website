@@ -51,7 +51,8 @@ for (const event of events) {
 	const photos = [];
 	for (const photo of event.photos) {
 		// photos with other people only when Tobias released them (released: true)
-		if ((photo.otherPeopleRecognizable && !photo.released) || photo.credit) {
+		// hidden: true leaves a photo in the reference data without showing it
+if ((photo.otherPeopleRecognizable && !photo.released) || photo.credit || photo.hidden) {
 			skipped++;
 			continue;
 		}

@@ -1,7 +1,7 @@
 ---
 /**
- * Name, color mode and language switch, nothing else. The one-pager is short enough to scroll,
- * so there is no navigation and no menu.
+ * Name, the entry to "more about me", color mode and language switch, nothing else. The
+ * one-pager is short enough to scroll, so there is no navigation and no menu.
  */
 import Button from './Button.astro';
 import { site } from '../config/site';
@@ -27,6 +27,24 @@ const modes = [
 	<div class="header__inner">
 		<a class="header__name" href={localePath(lang)}>{site.name}</a>
 		<div class="header__tools" data-size="lg">
+			<!-- the entry to the cloud layer, on every page; on the one-pager it opens as overlay.
+			     Narrow windows have no room for the text: there it is an icon with the text as tooltip -->
+			<Button
+				class="header__explore"
+				href={localePath(lang, 'explore/')}
+				material="outlined"
+				data-project="explore"
+				aria-haspopup="dialog">{t('cloud.open')}</Button
+			>
+			<Button
+				class="header__explore header__explore--icon"
+				href={localePath(lang, 'explore/')}
+				material="outlined"
+				icon="person"
+				label={t('cloud.open')}
+				data-project="explore"
+				aria-haspopup="dialog"
+			/>
 			<!-- the pressed state is set by src/scripts/mode.ts, the system setting decides until a choice -->
 			<div data-attached="horizontal" role="group" aria-label={t('mode.label')}>
 				{modes.map(({ mode, icon, label }) => <Button material="outlined" icon={icon} label={label} data-mode={mode} aria-pressed="false" />)}
@@ -103,5 +121,19 @@ const modes = [
 		display: flex;
 		align-items: center;
 		gap: var(--grouped-content-elements);
+	}
+
+	.header__tools :global(.header__explore--icon) {
+		display: none;
+	}
+
+	@media (width < 40em) {
+		.header__tools :global(.header__explore:not(.header__explore--icon)) {
+			display: none;
+		}
+
+		.header__tools :global(.header__explore--icon) {
+			display: inline-flex;
+		}
 	}
 </style>
