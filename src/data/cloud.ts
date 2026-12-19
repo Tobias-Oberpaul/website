@@ -57,6 +57,21 @@ const motifsDe: Record<string, string> = {
 	'Challenge 12 sign': 'Schild der Challenge 12',
 	'Open Innovation Factory': 'Open Innovation Factory',
 	Sketches: 'Skizzen',
+	'Two speakers on stage with the slide': 'Zwei Vortragende auf der Bühne mit der Folie',
+	'Tobias on stage': 'Tobias auf der Bühne',
+	'The audience in the hall': 'Das Publikum im Saal',
+	'Conversation after the talk': 'Gespräch nach dem Vortrag',
+	'Moderation at the banner': 'Moderation am Banner',
+	'Talk in front of the screen wall': 'Vortrag vor der Bildschirmwand',
+	'Two speakers at the screen': 'Zwei Vortragende am Bildschirm',
+	'The audience': 'Das Publikum',
+	'Conversation in the break': 'Gespräch in der Pause',
+	'Group photo on stage': 'Gruppenfoto auf der Bühne',
+	'Exhibition with passenger information displays': 'Ausstellung mit Anzeigen der Reisendeninformation',
+	'Working together at laptops': 'Gemeinsames Arbeiten an Laptops',
+	'Team at the table': 'Team am Tisch',
+	'Team outside in the courtyard': 'Team draußen im Innenhof',
+	'Group at the banner': 'Gruppe am Banner',
 };
 
 const months: Record<Lang, string[]> = {
@@ -65,6 +80,7 @@ const months: Record<Lang, string[]> = {
 };
 /** '2023' -> '2023', '2023-10-10/…' -> 'Oct 2023' */
 const when = (date: string, lang: Lang) => {
+	if (!date) return '';
 	const [year, month] = date.split('/')[0].split('-');
 	return month ? `${months[lang][Number(month) - 1]} ${year}` : year;
 };

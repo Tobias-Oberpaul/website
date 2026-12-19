@@ -104,11 +104,13 @@ const placeData = (slot: number) => points[order[slot]];
 					cards.map(({ event, photos }, i) => {
 						const facts = (
 							<>
-								<p class="event-card__when" data-emphasis="low">
-									{event.when} · {event.place}
-								</p>
+								{(event.when || event.place) && (
+									<p class="event-card__when" data-emphasis="low">
+										{[event.when, event.place].filter(Boolean).join(' · ')}
+									</p>
+								)}
 								<h3 class="event-card__title">{event.title}</h3>
-								<p class="event-card__role">{event.role}</p>
+								{event.role && <p class="event-card__role">{event.role}</p>}
 								{event.detail && <p class="event-card__detail">{event.detail}</p>}
 								{event.links.map((link) => (
 									<a class="event-card__link" href={link} target="_blank" rel="noopener noreferrer">
@@ -420,6 +422,20 @@ const placeData = (slot: number) => points[order[slot]];
 			if (!sphere.contains(event.relatedTarget as Node) && !active?.element.matches(':hover')) activate(null);
 		});
 
+		// the photo of a stack under the pointer or focused with the keyboard lies on top (--h)
+		for (const stack of cloud.querySelectorAll<HTMLElement>('.stack')) {
+			const photos = [...stack.querySelectorAll<HTMLElement>('.stack__photo')];
+			const reset = () => stack.style.removeProperty('--h');
+			photos.forEach((photo, k) => {
+				photo.addEventListener('pointerenter', () => stack.style.setProperty('--h', String(k)));
+				photo.addEventListener('focusin', (event) => {
+					if ((event.target as Element).matches(':focus-visible')) stack.style.setProperty('--h', String(k));
+				});
+			});
+			stack.addEventListener('pointerleave', reset);
+			stack.addEventListener('focusout', (event) => !stack.contains(event.relatedTarget as Node) && reset());
+		}
+
 		// viewer inside the layer: a photo, or the life sequence playing in a loop.
 		// Escape and the close button close only the viewer.
 		const media = viewer.querySelector<HTMLElement>('.cloud-viewer__media')!;
@@ -611,16 +627,28 @@ const placeData = (slot: number) => points[order[slot]];
 	}
 
 	/* every card: turned to its direction (left/right, then up/down, never rolled), pushed out to the sphere, facing the eye */
+	/*
+	 * Chromium clips the content of a 3D-transformed element that overflows to its left (or top).
+	 * The fanned photos would be cut there, so every item gets room on both sides as padding;
+	 * the padding is not hit, only the content.
+	 */
 	.cloud__item {
 		position: absolute;
+		box-sizing: content-box;
+		padding-inline: calc(1.6 * min(21rem, 70vw));
+		pointer-events: none;
 		inline-size: min(21rem, 70vw);
 		transform: translate(-50%, -50%) rotateY(var(--a)) rotateX(var(--b)) translateZ(calc(-1 * var(--r)));
 		backface-visibility: hidden;
 		transition: opacity 0.3s;
 	}
 
-	.cloud__item[data-away],
-	.cloud__sphere[data-has-active] .cloud__item:not([data-active]) {
+	.cloud__item > * {
+		pointer-events: auto;
+	}
+
+	.cloud__item[data-away] > *,
+	.cloud__sphere[data-has-active] .cloud__item:not([data-active]) > * {
 		pointer-events: none;
 	}
 
@@ -776,38 +804,6 @@ const placeData = (slot: number) => points[order[slot]];
 	 */
 	.stack {
 		--h: calc((var(--n) - 1) / 2);
-	}
-
-	.stack:has(.stack__photo:nth-child(1):is(:hover, :has(:focus-visible))) {
-		--h: 0;
-	}
-
-	.stack:has(.stack__photo:nth-child(2):is(:hover, :has(:focus-visible))) {
-		--h: 1;
-	}
-
-	.stack:has(.stack__photo:nth-child(3):is(:hover, :has(:focus-visible))) {
-		--h: 2;
-	}
-
-	.stack:has(.stack__photo:nth-child(4):is(:hover, :has(:focus-visible))) {
-		--h: 3;
-	}
-
-	.stack:has(.stack__photo:nth-child(5):is(:hover, :has(:focus-visible))) {
-		--h: 4;
-	}
-
-	.stack:has(.stack__photo:nth-child(6):is(:hover, :has(:focus-visible))) {
-		--h: 5;
-	}
-
-	.stack:has(.stack__photo:nth-child(7):is(:hover, :has(:focus-visible))) {
-		--h: 6;
-	}
-
-	.stack:has(.stack__photo:nth-child(8):is(:hover, :has(:focus-visible))) {
-		--h: 7;
 	}
 
 	.cloud__item:is([data-active], :has(:focus-visible)) .stack .stack__photo {

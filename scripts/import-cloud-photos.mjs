@@ -4,7 +4,7 @@
  *   npm run import:cloud
  *
  * Source: .references/events/events.json and .references/events/Private-Images/life.json
- * (not in git). Only photos without other recognizable people are taken, and photos that
+ * (not in git). Photos with other recognizable people are taken only with released: true, and photos that
  * have a note to use them in one place only are left out of the life sequence.
  * Every photo is converted to JPEG, at most 2000 px, without metadata (no camera, date or
  * place in the published file).
@@ -48,7 +48,8 @@ let skipped = 0;
 for (const event of events) {
 	const photos = [];
 	for (const photo of event.photos) {
-		if (photo.otherPeopleRecognizable || photo.credit) {
+		// photos with other people only when Tobias released them (released: true)
+		if ((photo.otherPeopleRecognizable && !photo.released) || photo.credit) {
 			skipped++;
 			continue;
 		}
@@ -59,6 +60,9 @@ for (const event of events) {
 	const { folder, event: title, date, place, role, links = [], talk, result } = event;
 	outEvents.push({ id: folder, title, date, place, role, links, talk, result, photos });
 }
+
+// chronological, events without a date at the end
+outEvents.sort((a, b) => (a.date || '9999').localeCompare(b.date || '9999'));
 
 const life = JSON.parse(readFileSync(join(references, 'Private-Images/life.json'), 'utf8'));
 const outLife = [];

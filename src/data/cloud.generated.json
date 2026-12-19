@@ -1,17 +1,6 @@
 {
 	"events": [
 		{
-			"id": "2023-06-29_hack4rail_wien",
-			"title": "Hack4Rail (DreiLänderHack)",
-			"date": "2023-06-29/2023-06-30",
-			"place": "Wien",
-			"role": "participant",
-			"links": [
-				"https://osrd.fr/fr/blog/2023/07/19/osrd-au-dreil%C3%A4nder-hack-%C3%A0-vienne/"
-			],
-			"photos": []
-		},
-		{
 			"id": "2023_open-source-day-db_frankfurt",
 			"title": "Open Source Day @ DB",
 			"date": "2023",
@@ -35,6 +24,17 @@
 					"motif": "Interview cover graphic"
 				}
 			]
+		},
+		{
+			"id": "2023-06-29_hack4rail_wien",
+			"title": "Hack4Rail (DreiLänderHack)",
+			"date": "2023-06-29/2023-06-30",
+			"place": "Wien",
+			"role": "participant",
+			"links": [
+				"https://osrd.fr/fr/blog/2023/07/19/osrd-au-dreil%C3%A4nder-hack-%C3%A0-vienne/"
+			],
+			"photos": []
 		},
 		{
 			"id": "2023-10-10_adobe-max_los-angeles",
@@ -80,6 +80,26 @@
 			"talk": "DB UX: Ein übergreifendes Zusammenarbeitsmodell",
 			"photos": [
 				{
+					"src": "events/2023-11-09_world-usability-day_frankfurt/dbux-24.jpg",
+					"motif": "Two speakers on stage with the slide"
+				},
+				{
+					"src": "events/2023-11-09_world-usability-day_frankfurt/dbux-28.jpg",
+					"motif": "Tobias on stage"
+				},
+				{
+					"src": "events/2023-11-09_world-usability-day_frankfurt/dbux-29.jpg",
+					"motif": "The audience in the hall"
+				},
+				{
+					"src": "events/2023-11-09_world-usability-day_frankfurt/dbux-25.jpg",
+					"motif": "Conversation after the talk"
+				},
+				{
+					"src": "events/2023-11-09_world-usability-day_frankfurt/dbux-26.jpg",
+					"motif": "Moderation at the banner"
+				},
+				{
 					"src": "events/2023-11-09_world-usability-day_frankfurt/img-5699.jpg",
 					"motif": "At the banner"
 				}
@@ -92,7 +112,24 @@
 			"place": "Amsterdam",
 			"role": "speaker",
 			"links": [],
-			"photos": []
+			"photos": [
+				{
+					"src": "events/2024_ux-logistics-klm-ns_amsterdam/dbux-04.jpg",
+					"motif": "Talk in front of the screen wall"
+				},
+				{
+					"src": "events/2024_ux-logistics-klm-ns_amsterdam/dbux-05.jpg",
+					"motif": "Two speakers at the screen"
+				},
+				{
+					"src": "events/2024_ux-logistics-klm-ns_amsterdam/dbux-01.jpg",
+					"motif": "The audience"
+				},
+				{
+					"src": "events/2024_ux-logistics-klm-ns_amsterdam/dbux-03.jpg",
+					"motif": "Conversation in the break"
+				}
+			]
 		},
 		{
 			"id": "2024_design-system-leadership-summit_frankfurt",
@@ -101,7 +138,26 @@
 			"place": "Frankfurt",
 			"role": "participant",
 			"links": [],
-			"photos": []
+			"photos": [
+				{
+					"src": "events/2024_design-system-leadership-summit_frankfurt/dbux-49.jpg",
+					"motif": "Group photo on stage"
+				}
+			]
+		},
+		{
+			"id": "2024-mobilitaet-erleben",
+			"title": "Mobilität erleben",
+			"date": "2024",
+			"place": "",
+			"role": "",
+			"links": [],
+			"photos": [
+				{
+					"src": "events/2024-mobilitaet-erleben/dbux-20.jpg",
+					"motif": "Exhibition with passenger information displays"
+				}
+			]
 		},
 		{
 			"id": "2025_ux-titans_book",
@@ -191,6 +247,28 @@
 				{
 					"src": "events/2026-06-22_hack4rail_wien/img-4023.jpg",
 					"motif": "Sketches"
+				}
+			]
+		},
+		{
+			"id": "dbux-onsite",
+			"title": "DB UX Onsite",
+			"date": "",
+			"place": "",
+			"role": "",
+			"links": [],
+			"photos": [
+				{
+					"src": "events/dbux-onsite/dbux-39.jpg",
+					"motif": "Working together at laptops"
+				},
+				{
+					"src": "events/dbux-onsite/dbux-42.jpg",
+					"motif": "Team at the table"
+				},
+				{
+					"src": "events/dbux-onsite/dbux-44.jpg",
+					"motif": "Team outside in the courtyard"
 				}
 			]
 		}
