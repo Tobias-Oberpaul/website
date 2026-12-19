@@ -68,7 +68,7 @@ Every page exists at `/en/…` and `/de/…` under the same path. The root page 
 
 ## Projects
 
-Frontmatter fields are defined in `src/content.config.ts`. `type` is `professional`, `collaborative` or `independent` and is shown on every tile and in the overlay. `order` sorts, `draft: true` hides a project in production. Links belong in the text.
+Frontmatter fields are defined in `src/content.config.ts`. `type` is `professional`, `collaborative` or `independent` and is shown in the overlay. `order` sorts, `draft: true` hides a project, also on the dev server (to see drafts: `SHOW_DRAFTS=1 npm run dev`). `tldr` and `highlights` (at most three) are optional. Links belong in the text.
 
 The body is free MDX, so every project can tell its story in its own structure. Use `###` for headings (the project title is the `h2`). Two components are available without import:
 

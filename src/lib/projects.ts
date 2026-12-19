@@ -13,11 +13,12 @@ export const typeColor: Record<ProjectType, string> = {
 /** 'en/hack4rail' -> 'hack4rail' */
 export const slugOf = (project: Project) => project.id.split('/').slice(1).join('/');
 
-/** Projects of one language, sorted, without drafts in production */
+/**
+ * Projects of one language, sorted. Drafts are hidden everywhere, also on the dev server, so it
+ * shows what will be published. To see them: SHOW_DRAFTS=1 npm run dev
+ */
+const showDrafts = process.env.SHOW_DRAFTS === '1';
 export const getProjects = async (lang: Lang) =>
-	(
-		await getCollection(
-			'projects',
-			({ id, data }) => id.startsWith(`${lang}/`) && (import.meta.env.DEV || !data.draft)
-		)
-	).sort((a, b) => a.data.order - b.data.order);
+	(await getCollection('projects', ({ id, data }) => id.startsWith(`${lang}/`) && (showDrafts || !data.draft))).sort(
+		(a, b) => a.data.order - b.data.order
+	);
