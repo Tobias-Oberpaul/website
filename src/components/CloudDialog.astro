@@ -925,14 +925,17 @@ const placeData = (slot: number) => points[order[slot]];
 		content: '';
 		position: absolute;
 		inset: 0;
-		background: var(--background-enabled);
-		opacity: 0;
+		background: transparent;
 		pointer-events: none;
-		transition: opacity 0.2s;
+		/*
+		 * The color fades, not the opacity: an opacity transition gets its own compositing layer,
+		 * and inside the 3D sphere the browser drew that layer as a grey rectangle beside the card
+		 */
+		transition: background-color 0.2s;
 	}
 
 	.cloud__item[data-active] .stack[data-lifted] .stack__photo:not([data-on-top]) .photo-card::after {
-		opacity: 0.6;
+		background: rgb(from var(--background-enabled) r g b / 0.6);
 	}
 
 	.photo-card:focus-visible {
