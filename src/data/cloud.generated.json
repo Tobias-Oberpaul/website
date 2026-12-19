@@ -1,0 +1,280 @@
+{
+	"events": [
+		{
+			"id": "2023-06-29_hack4rail_wien",
+			"title": "Hack4Rail (DreiLänderHack)",
+			"date": "2023-06-29/2023-06-30",
+			"place": "Wien",
+			"role": "participant",
+			"links": [
+				"https://osrd.fr/fr/blog/2023/07/19/osrd-au-dreil%C3%A4nder-hack-%C3%A0-vienne/"
+			],
+			"photos": []
+		},
+		{
+			"id": "2023_open-source-day-db_frankfurt",
+			"title": "Open Source Day @ DB",
+			"date": "2023",
+			"place": "Frankfurt",
+			"role": "speaker",
+			"links": [],
+			"photos": []
+		},
+		{
+			"id": "2023_the-design-system-guide_interview",
+			"title": "The Design System Guide, interview (Romina Kavcic)",
+			"date": "2023",
+			"place": "online",
+			"role": "interview",
+			"links": [],
+			"photos": [
+				{
+					"src": "events/2023_the-design-system-guide_interview/the-design-system-guide.jpg",
+					"motif": "Interview cover graphic"
+				}
+			]
+		},
+		{
+			"id": "2023-10-10_adobe-max_los-angeles",
+			"title": "Adobe MAX",
+			"date": "2023-10-10/2023-10-12",
+			"place": "Los Angeles",
+			"role": "invited attendee",
+			"links": [],
+			"photos": [
+				{
+					"src": "events/2023-10-10_adobe-max_los-angeles/adobe-max.jpg",
+					"motif": "Keynote stage"
+				},
+				{
+					"src": "events/2023-10-10_adobe-max_los-angeles/img-4381.jpg",
+					"motif": "Show floor, Graphic Design area"
+				},
+				{
+					"src": "events/2023-10-10_adobe-max_los-angeles/img-4438.jpg",
+					"motif": "Graffiti wall with DB"
+				},
+				{
+					"src": "events/2023-10-10_adobe-max_los-angeles/img-4495.jpg",
+					"motif": "MAX Bash sign"
+				},
+				{
+					"src": "events/2023-10-10_adobe-max_los-angeles/img-4577.jpg",
+					"motif": "Los Angeles Convention Center"
+				},
+				{
+					"src": "events/2023-10-10_adobe-max_los-angeles/img-4583.jpg",
+					"motif": "Live T-shirt printing"
+				}
+			]
+		},
+		{
+			"id": "2023-11-09_world-usability-day_frankfurt",
+			"title": "World Usability Day @ DB",
+			"date": "2023-11-09",
+			"place": "Frankfurt",
+			"role": "speaker",
+			"links": [],
+			"talk": "DB UX: Ein übergreifendes Zusammenarbeitsmodell",
+			"photos": [
+				{
+					"src": "events/2023-11-09_world-usability-day_frankfurt/img-5699.jpg",
+					"motif": "At the banner"
+				}
+			]
+		},
+		{
+			"id": "2024_ux-logistics-klm-ns_amsterdam",
+			"title": "UX Logistics @ KLM/NS",
+			"date": "2024",
+			"place": "Amsterdam",
+			"role": "speaker",
+			"links": [],
+			"photos": []
+		},
+		{
+			"id": "2024_design-system-leadership-summit_frankfurt",
+			"title": "Design System Leadership Summit (SAP × Figma)",
+			"date": "2024",
+			"place": "Frankfurt",
+			"role": "participant",
+			"links": [],
+			"photos": []
+		},
+		{
+			"id": "2025_ux-titans_book",
+			"title": "UX Titans: Insights from the World of UX Thought Leaders (eds. Dr. Benjamin Franz, Dr. Michaela Kauer-Franz)",
+			"date": "2025",
+			"place": "print",
+			"role": "book interview",
+			"links": [],
+			"photos": [
+				{
+					"src": "events/2025_ux-titans_book/ux-titans.jpg",
+					"motif": "The book in hand"
+				}
+			]
+		},
+		{
+			"id": "2025-05-14_config_london",
+			"title": "Config (Figma)",
+			"date": "2025-05-14/2025-05-15",
+			"place": "London",
+			"role": "invited attendee",
+			"links": [],
+			"photos": [
+				{
+					"src": "events/2025-05-14_config_london/config.jpg",
+					"motif": "Balloon sculptures"
+				},
+				{
+					"src": "events/2025-05-14_config_london/dmyv0042.jpg",
+					"motif": "Keynote"
+				},
+				{
+					"src": "events/2025-05-14_config_london/img-0102.jpg",
+					"motif": "Hall"
+				},
+				{
+					"src": "events/2025-05-14_config_london/img-0136.jpg",
+					"motif": "Sticker wall with DB"
+				}
+			]
+		},
+		{
+			"id": "2025-06-23_hack4rail_bern",
+			"title": "Hack4Rail",
+			"date": "2025-06-23/2025-06-25",
+			"place": "Bern (SBB)",
+			"role": "participant",
+			"links": [
+				"https://www.youtube.com/watch?v=F_wM7T0TsnQ&t=107s"
+			],
+			"photos": [
+				{
+					"src": "events/2025-06-23_hack4rail_bern/img-0668.jpg",
+					"motif": "SBB headquarters"
+				},
+				{
+					"src": "events/2025-06-23_hack4rail_bern/img-0661.jpg",
+					"motif": "Whiteboard"
+				},
+				{
+					"src": "events/2025-06-23_hack4rail_bern/img-0683.jpg",
+					"motif": "Prototype on screen"
+				}
+			]
+		},
+		{
+			"id": "2026-06-22_hack4rail_wien",
+			"title": "Hack4Rail",
+			"date": "2026-06-22/2026-06-24",
+			"place": "Wien (ÖBB Open Innovation Factory)",
+			"role": "participant",
+			"links": [
+				"https://openinnovation.oebb.at/de/ueberuns/inspirationen/hack4railinwien"
+			],
+			"result": "Audience Choice Award (Publikumspreis), Team Choo Choo: \"One Screen. One Journey. Integrated Station Information incl. Rail Replacement\" (Tobias in the team, as indicated by him on 19.12.2026)",
+			"photos": [
+				{
+					"src": "events/2026-06-22_hack4rail_wien/img-4020.jpg",
+					"motif": "Challenge 12 sign"
+				},
+				{
+					"src": "events/2026-06-22_hack4rail_wien/rlyt6886.jpg",
+					"motif": "Open Innovation Factory"
+				},
+				{
+					"src": "events/2026-06-22_hack4rail_wien/img-4023.jpg",
+					"motif": "Sketches"
+				}
+			]
+		}
+	],
+	"life": [
+		{
+			"src": "life/01.jpg"
+		},
+		{
+			"src": "life/02.jpg"
+		},
+		{
+			"src": "life/03.jpg"
+		},
+		{
+			"src": "life/04.jpg"
+		},
+		{
+			"src": "life/05.jpg"
+		},
+		{
+			"src": "life/06.jpg"
+		},
+		{
+			"src": "life/07.jpg"
+		},
+		{
+			"src": "life/08.jpg"
+		},
+		{
+			"src": "life/09.jpg"
+		},
+		{
+			"src": "life/10.jpg"
+		},
+		{
+			"src": "life/11.jpg"
+		},
+		{
+			"src": "life/12.jpg"
+		},
+		{
+			"src": "life/13.jpg"
+		},
+		{
+			"src": "life/14.jpg"
+		},
+		{
+			"src": "life/15.jpg"
+		},
+		{
+			"src": "life/16.jpg"
+		},
+		{
+			"src": "life/17.jpg"
+		},
+		{
+			"src": "life/18.jpg"
+		},
+		{
+			"src": "life/19.jpg"
+		},
+		{
+			"src": "life/20.jpg"
+		},
+		{
+			"src": "life/21.jpg"
+		},
+		{
+			"src": "life/22.jpg"
+		},
+		{
+			"src": "life/23.jpg"
+		},
+		{
+			"src": "life/24.jpg"
+		},
+		{
+			"src": "life/25.jpg"
+		},
+		{
+			"src": "life/26.jpg"
+		},
+		{
+			"src": "life/27.jpg"
+		},
+		{
+			"src": "life/28.jpg"
+		}
+	]
+}

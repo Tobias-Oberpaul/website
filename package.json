@@ -13,7 +13,8 @@
 		"preview": "astro preview",
 		"check": "astro check",
 		"sync:foundation": "node scripts/sync-foundation.mjs",
-		"check:product": "node scripts/check-site.mjs"
+		"check:product": "node scripts/check-site.mjs",
+		"import:cloud": "node scripts/import-cloud-photos.mjs"
 	},
 	"dependencies": {
 		"@astrojs/mdx": "^8.2.0",

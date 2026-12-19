@@ -1,0 +1,102 @@
+/**
+ * Content of the cloud layer: events, talks and media, and the photos of Tobias growing older.
+ * The facts and photos come from src/data/cloud.generated.json (npm run import:cloud);
+ * this file adds the texts in both languages.
+ */
+import type { ImageMetadata } from 'astro';
+import generated from './cloud.generated.json';
+import type { Lang } from '../i18n/utils';
+
+const images = import.meta.glob<ImageMetadata>('/src/assets/cloud/**/*.jpg', { eager: true, import: 'default' });
+const image = (src: string) => {
+	const found = images[`/src/assets/cloud/${src}`];
+	if (!found) throw new Error(`src/data/cloud.ts: image ${src} not found, run npm run import:cloud`);
+	return found;
+};
+
+const roles: Record<string, Record<Lang, string>> = {
+	speaker: { en: 'Speaker', de: 'Vortrag' },
+	participant: { en: 'Participant', de: 'Teilnahme' },
+	'invited attendee': { en: 'Invited attendee', de: 'Eingeladener Gast' },
+	interview: { en: 'Interview', de: 'Interview' },
+	'book interview': { en: 'Book interview', de: 'Buchinterview' },
+};
+
+const places: Record<string, Record<Lang, string>> = {
+	Wien: { en: 'Vienna', de: 'Wien' },
+	'Wien (ÖBB Open Innovation Factory)': { en: 'Vienna, ÖBB Open Innovation Factory', de: 'Wien, ÖBB Open Innovation Factory' },
+	'Bern (SBB)': { en: 'Bern, SBB', de: 'Bern, SBB' },
+	print: { en: 'Print', de: 'Print' },
+};
+
+const results: Record<string, Record<Lang, string>> = {
+	'2026-06-22_hack4rail_wien': {
+		en: 'Audience Choice Award, Team Choo Choo: “One Screen. One Journey. Integrated Station Information incl. Rail Replacement”',
+		de: 'Publikumspreis, Team Choo Choo: „One Screen. One Journey. Integrated Station Information incl. Rail Replacement“',
+	},
+};
+
+/** German alt texts per motif; the English ones are the motifs of the generated data */
+const motifsDe: Record<string, string> = {
+	'Interview cover graphic': 'Titelgrafik des Interviews',
+	'Keynote stage': 'Bühne der Keynote',
+	'Show floor, Graphic Design area': 'Messehalle, Bereich Graphic Design',
+	'Graffiti wall with DB': 'Graffiti-Wand mit DB',
+	'MAX Bash sign': 'Schild des MAX Bash',
+	'Los Angeles Convention Center': 'Los Angeles Convention Center',
+	'Live T-shirt printing': 'Live-T-Shirt-Druck',
+	'At the banner': 'Tobias am Banner des World Usability Day',
+	'The book in hand': 'Das Buch in der Hand',
+	'Balloon sculptures': 'Ballon-Skulpturen',
+	Keynote: 'Keynote',
+	Hall: 'Halle',
+	'Sticker wall with DB': 'Sticker-Wand mit DB',
+	'SBB headquarters': 'Hauptsitz der SBB',
+	Whiteboard: 'Whiteboard',
+	'Prototype on screen': 'Prototyp auf dem Bildschirm',
+	'Challenge 12 sign': 'Schild der Challenge 12',
+	'Open Innovation Factory': 'Open Innovation Factory',
+	Sketches: 'Skizzen',
+};
+
+const months: Record<Lang, string[]> = {
+	en: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+	de: ['Jan.', 'Feb.', 'März', 'Apr.', 'Mai', 'Juni', 'Juli', 'Aug.', 'Sep.', 'Okt.', 'Nov.', 'Dez.'],
+};
+/** '2023' -> '2023', '2023-10-10/…' -> 'Oct 2023' */
+const when = (date: string, lang: Lang) => {
+	const [year, month] = date.split('/')[0].split('-');
+	return month ? `${months[lang][Number(month) - 1]} ${year}` : year;
+};
+
+export interface CloudPhoto {
+	image: ImageMetadata;
+	alt: string;
+}
+export interface CloudEvent {
+	id: string;
+	title: string;
+	when: string;
+	place: string;
+	role: string;
+	detail?: string;
+	links: string[];
+	photos: CloudPhoto[];
+}
+
+export const cloudEvents = (lang: Lang): CloudEvent[] =>
+	generated.events.map((event) => ({
+		id: event.id,
+		title: event.title,
+		when: when(event.date, lang),
+		place: places[event.place]?.[lang] ?? event.place,
+		role: roles[event.role]?.[lang] ?? event.role,
+		detail: results[event.id]?.[lang] ?? event.talk ?? undefined,
+		links: event.links ?? [],
+		photos: event.photos.map((photo) => ({
+			image: image(photo.src),
+			alt: `${event.title}: ${lang === 'de' ? (motifsDe[photo.motif] ?? photo.motif) : photo.motif}`,
+		})),
+	}));
+
+export const lifePhotos: ImageMetadata[] = generated.life.map((photo) => image(photo.src));

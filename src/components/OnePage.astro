@@ -7,6 +7,8 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import '../demos/demo.css';
 import ProjectCard from './ProjectCard.astro';
+import Button from './Button.astro';
+import CloudDialog from './CloudDialog.astro';
 import ProjectDialog from './ProjectDialog.astro';
 import { site } from '../config/site';
 import { profile } from '../data/profile';
@@ -15,7 +17,7 @@ import { getProjects, slugOf } from '../lib/projects';
 
 interface Props {
 	lang: Lang;
-	/** slug of the project shown as overlay */
+	/** slug of the project shown as overlay, or 'explore' for the cloud */
 	openSlug?: string;
 }
 
@@ -25,14 +27,15 @@ const { intro, about, experience } = profile[lang];
 const projects = await getProjects(lang);
 const translated = new Set((await getProjects(otherLang(lang))).map(slugOf));
 const open = projects.find((project) => slugOf(project) === openSlug);
-const route = open ? `work/${openSlug}/` : '';
+const cloudOpen = openSlug === 'explore';
+const route = open ? `work/${openSlug}/` : cloudOpen ? 'explore/' : '';
 ---
 
 <BaseLayout
 	lang={lang}
 	route={route}
 	alternateRoute={open && !translated.has(openSlug!) ? '' : route}
-	title={open?.data.title}
+	title={open?.data.title ?? (cloudOpen ? t('cloud.title') : undefined)}
 	description={open?.data.summary}
 >
 	<div data-home={localePath(lang)} data-home-title={site.name} data-alternate-home={localePath(otherLang(lang))}>
@@ -72,6 +75,15 @@ const route = open ? `work/${openSlug}/` : '';
 						))
 					}
 				</ol>
+				<p class="about__more" data-size="lg">
+					<Button
+						href={localePath(lang, 'explore/')}
+						material="filled-2"
+						data-project="explore"
+						aria-haspopup="dialog"
+						aria-controls="project-explore">{t('cloud.open')}</Button
+					>
+				</p>
 			</div>
 		</section>
 	</div>
@@ -82,6 +94,7 @@ const route = open ? `work/${openSlug}/` : '';
 				<ProjectDialog project={project} lang={lang} open={project === open} hasTranslation={translated.has(slugOf(project))} />
 			))
 		}
+		<CloudDialog lang={lang} open={cloudOpen} />
 	</Fragment>
 </BaseLayout>
 
@@ -127,6 +140,10 @@ const route = open ? `work/${openSlug}/` : '';
 		margin: var(--grouped-content-collections) 0 0;
 		padding: 0;
 		list-style: none;
+	}
+
+	.about__more {
+		margin: var(--grouped-content-collections) 0 0;
 	}
 
 	.experience li {

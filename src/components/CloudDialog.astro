@@ -1,0 +1,532 @@
+---
+/**
+ * The cloud: a separate layer with events, talks and media, and photos of Tobias growing older.
+ * It is opened on purpose and closed right away (close button, Escape, Back), like a project:
+ * same overlay behavior (src/scripts/project-overlay.ts), own URL /<lang>/explore/.
+ *
+ * Wide screens: a free field to drag and scroll through. Small screens: one column.
+ * The DOM order is chronological, so keyboard and screen reader get a plain sequence.
+ */
+import { getImage } from 'astro:assets';
+import Button from './Button.astro';
+import { site } from '../config/site';
+import { cloudEvents, lifePhotos } from '../data/cloud';
+import { localePath, otherLang, useTranslations, type Lang } from '../i18n/utils';
+
+interface Props {
+	lang: Lang;
+	open?: boolean;
+}
+const { lang, open = false } = Astro.props;
+const t = useTranslations(lang);
+const events = cloudEvents(lang);
+
+// small deterministic offsets, so the field looks placed by hand but never changes
+const offset = (i: number) => {
+	const x = Math.sin(i * 12.9898) * 43758.5453;
+	const y = Math.sin(i * 78.233) * 12543.123;
+	return `--dx: ${((x - Math.floor(x)) * 2 - 1).toFixed(2)}; --dy: ${((y - Math.floor(y)) * 2 - 1).toFixed(2)}`;
+};
+
+type Card =
+	| { kind: 'event'; event: (typeof events)[number] }
+	| { kind: 'photo'; event: (typeof events)[number]; alt: string; thumb: string; thumbSet: string; full: string; portrait: boolean };
+const cards: Card[] = [];
+for (const event of events) {
+	cards.push({ kind: 'event', event });
+	for (const photo of event.photos) {
+		const thumb = await getImage({ src: photo.image, widths: [360, 720], format: 'webp' });
+		const full = await getImage({ src: photo.image, width: Math.min(1800, photo.image.width), format: 'webp' });
+		cards.push({
+			kind: 'photo',
+			event,
+			alt: photo.alt,
+			thumb: thumb.src,
+			thumbSet: thumb.srcSet.attribute,
+			full: full.src,
+			portrait: photo.image.height > photo.image.width,
+		});
+	}
+}
+const life = await Promise.all(lifePhotos.map((photo) => getImage({ src: photo, width: 960, format: 'webp' })));
+const lifeUrls = life.map((photo) => photo.src);
+---
+
+<dialog
+	class="project-dialog cloud"
+	id="project-explore"
+	aria-labelledby="cloud-title"
+	open={open}
+	data-slug="explore"
+	data-href={localePath(lang, 'explore/')}
+	data-alternate={localePath(otherLang(lang), 'explore/')}
+	data-title={`${t('cloud.title')} · ${site.name}`}
+>
+	<div class="cloud__sheet" data-material="filled-1">
+		<header class="cloud__bar">
+			<h2 class="cloud__title" id="cloud-title">{t('cloud.title')}</h2>
+			<p class="cloud__hint" data-emphasis="low" aria-hidden="true">{t('cloud.hint')}</p>
+			<div data-size="xl">
+				<Button href={localePath(lang)} material="filled-2" icon="close" label={t('cloud.close')} data-close />
+			</div>
+		</header>
+
+		<div class="cloud__canvas" tabindex="0" role="region" aria-label={t('cloud.title')}>
+			<ol class="cloud__field" role="list">
+				<li class="cloud__item cloud__item--life" style={offset(0)}>
+					<figure class="life" data-life={JSON.stringify(lifeUrls)}>
+						<div class="life__frame">
+							<img
+								class="life__image"
+								src={lifeUrls[0]}
+								width={life[0].attributes.width}
+								height={life[0].attributes.height}
+								alt={`${t('cloud.lifeAlt')} 1 / ${lifeUrls.length}`}
+								data-alt={t('cloud.lifeAlt')}
+								loading="lazy"
+								decoding="async"
+								draggable="false"
+							/>
+						</div>
+						<figcaption class="life__caption">
+							<label class="life__label" for={`life-${lang}`}>{t('cloud.life')}</label>
+							<input class="life__range" id={`life-${lang}`} type="range" min="1" max={lifeUrls.length} value="1" step="1" />
+						</figcaption>
+					</figure>
+				</li>
+				{
+					cards.map((card, i) =>
+						card.kind === 'event' ? (
+							<li class="cloud__item cloud__item--event" style={offset(i + 1)}>
+								<article class="event-card" data-material="filled-2">
+									<p class="event-card__when" data-emphasis="low">
+										{card.event.when} · {card.event.place}
+									</p>
+									<h3 class="event-card__title">{card.event.title}</h3>
+									<p class="event-card__role">{card.event.role}</p>
+									{card.event.detail && <p class="event-card__detail">{card.event.detail}</p>}
+									{card.event.links.map((link) => (
+										<a class="event-card__link" href={link} target="_blank" rel="noopener noreferrer">
+											{new URL(link).hostname.replace(/^www\./, '')}
+											<span class="visually-hidden"> ({t('external')})</span>
+										</a>
+									))}
+								</article>
+							</li>
+						) : (
+							<li class:list={['cloud__item cloud__item--photo', { 'cloud__item--portrait': card.portrait }]} style={offset(i + 1)}>
+								<button class="photo-card" type="button" data-full={card.full} data-caption={card.alt} aria-label={`${card.alt}, ${t('cloud.enlarge')}`}>
+									<img src={card.thumb} srcset={card.thumbSet} sizes="18rem" alt="" loading="lazy" decoding="async" draggable="false" />
+								</button>
+							</li>
+						)
+					)
+				}
+			</ol>
+		</div>
+	</div>
+
+	<dialog class="cloud-viewer" aria-label={t('cloud.enlarge')}>
+		<figure class="cloud-viewer__figure">
+			<img class="cloud-viewer__image" alt="" />
+			<figcaption class="cloud-viewer__caption"></figcaption>
+		</figure>
+		<div class="cloud-viewer__close" data-size="xl">
+			<Button material="filled-2" icon="close" label={t('cloud.closePhoto')} data-viewer-close />
+		</div>
+	</dialog>
+</dialog>
+
+<script>
+	for (const cloud of document.querySelectorAll<HTMLDialogElement>('dialog.cloud')) {
+		const canvas = cloud.querySelector<HTMLElement>('.cloud__canvas')!;
+		const viewer = cloud.querySelector<HTMLDialogElement>('.cloud-viewer')!;
+		const lifeCard = cloud.querySelector<HTMLElement>('.cloud__item--life');
+
+		// open: start with the life card in the middle of the field
+		const center = () => {
+			if (!lifeCard || getComputedStyle(canvas).overflowX !== 'auto') return;
+			canvas.scrollTo({
+				left: lifeCard.offsetLeft + lifeCard.offsetWidth / 2 - canvas.clientWidth / 2,
+				top: lifeCard.offsetTop + lifeCard.offsetHeight / 2 - canvas.clientHeight / 2,
+				behavior: 'instant',
+			});
+		};
+		new MutationObserver(() => cloud.open && requestAnimationFrame(center)).observe(cloud, { attributes: true, attributeFilter: ['open'] });
+		if (cloud.open) requestAnimationFrame(center);
+
+		// drag the field with a mouse; touch and trackpads scroll natively
+		let drag: { x: number; y: number; left: number; top: number; moved: boolean } | null = null;
+		canvas.addEventListener('pointerdown', (event) => {
+			if (event.pointerType !== 'mouse' || event.button !== 0 || (event.target as Element).closest('a, input, label')) return;
+			drag = { x: event.clientX, y: event.clientY, left: canvas.scrollLeft, top: canvas.scrollTop, moved: false };
+		});
+		canvas.addEventListener('pointermove', (event) => {
+			if (!drag) return;
+			const dx = event.clientX - drag.x;
+			const dy = event.clientY - drag.y;
+			if (!drag.moved && Math.hypot(dx, dy) < 4) return;
+			if (!drag.moved) {
+				drag.moved = true;
+				canvas.setPointerCapture(event.pointerId);
+				canvas.dataset.dragging = '';
+			}
+			canvas.scrollLeft = drag.left - dx;
+			canvas.scrollTop = drag.top - dy;
+		});
+		const end = (event: PointerEvent) => {
+			if (!drag) return;
+			if (drag.moved) {
+				// a drag is not a click on the photo below the pointer
+				canvas.addEventListener('click', (click) => click.stopPropagation(), { capture: true, once: true });
+				canvas.releasePointerCapture(event.pointerId);
+			}
+			delete canvas.dataset.dragging;
+			drag = null;
+		};
+		canvas.addEventListener('pointerup', end);
+		canvas.addEventListener('pointercancel', end);
+
+		// photo viewer inside the layer: Escape and the close button close only the photo
+		cloud.addEventListener('click', (event) => {
+			const card = (event.target as Element).closest<HTMLButtonElement>('.photo-card');
+			if (!card) return;
+			const image = viewer.querySelector<HTMLImageElement>('.cloud-viewer__image')!;
+			image.src = card.dataset.full!;
+			image.alt = card.dataset.caption!;
+			viewer.querySelector('.cloud-viewer__caption')!.textContent = card.dataset.caption!;
+			viewer.showModal();
+			viewer.addEventListener('close', () => card.focus({ preventScroll: true }), { once: true });
+		});
+		viewer.addEventListener('click', (event) => {
+			if (event.target === viewer || (event.target as Element).closest('[data-viewer-close]')) viewer.close();
+		});
+		viewer.addEventListener('cancel', (event) => event.stopPropagation());
+
+		// growing older: the range input, or dragging across the photo
+		const life = cloud.querySelector<HTMLElement>('.life');
+		if (life) {
+			const urls: string[] = JSON.parse(life.dataset.life!);
+			const image = life.querySelector<HTMLImageElement>('.life__image')!;
+			const range = life.querySelector<HTMLInputElement>('.life__range')!;
+			const frame = life.querySelector<HTMLElement>('.life__frame')!;
+			let loaded = false;
+			const preload = () => {
+				if (loaded) return;
+				loaded = true;
+				for (const url of urls) new Image().src = url;
+			};
+			const show = (n: number) => {
+				const index = Math.max(1, Math.min(urls.length, n));
+				range.value = String(index);
+				image.src = urls[index - 1];
+				image.alt = `${image.dataset.alt} ${index} / ${urls.length}`;
+			};
+			range.addEventListener('input', () => show(Number(range.value)));
+			range.addEventListener('focus', preload);
+			frame.addEventListener('pointerenter', preload);
+			frame.addEventListener('pointerdown', (event) => {
+				event.stopPropagation();
+				preload();
+				frame.setPointerCapture(event.pointerId);
+				const box = frame.getBoundingClientRect();
+				const at = (x: number) => show(Math.round(((x - box.left) / box.width) * (urls.length - 1)) + 1);
+				at(event.clientX);
+				const move = (e: PointerEvent) => at(e.clientX);
+				frame.addEventListener('pointermove', move);
+				frame.addEventListener('pointerup', () => frame.removeEventListener('pointermove', move), { once: true });
+			});
+		}
+	}
+</script>
+
+<style>
+	.cloud {
+		position: fixed;
+		inset: 0;
+		z-index: 50;
+		inline-size: 100%;
+		block-size: 100%;
+		max-inline-size: none;
+		max-block-size: none;
+		margin: 0;
+		padding: var(--base-size-400);
+		border: 0;
+		background: transparent;
+		color: inherit;
+		overflow: hidden;
+	}
+
+	.cloud:not([open]) {
+		display: none;
+	}
+
+	.cloud[open]:not(:modal) {
+		background: rgb(0 0 0 / 0.4);
+	}
+
+	.cloud::backdrop {
+		background: rgb(0 0 0 / 0.4);
+		backdrop-filter: blur(6px);
+	}
+
+	.cloud__sheet {
+		display: flex;
+		flex-direction: column;
+		block-size: 100%;
+		border-radius: var(--radius-500);
+		background: var(--background-enabled);
+		overflow: hidden;
+		transition: opacity 0.3s, scale 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+	}
+
+	@starting-style {
+		.cloud[open]:not([data-instant]) .cloud__sheet {
+			opacity: 0;
+			scale: 0.97;
+		}
+	}
+
+	.cloud__bar {
+		display: flex;
+		align-items: center;
+		gap: var(--grouped-content-elements);
+		padding: var(--base-size-400) var(--base-size-400) var(--base-size-400) var(--base-size-600);
+		border-block-end: var(--border-width) solid var(--border-enabled-decorative);
+	}
+
+	.cloud__title {
+		margin: 0;
+		font-size: var(--font-size-h5);
+		line-height: var(--line-height-h5);
+	}
+
+	.cloud__hint {
+		flex: 1;
+		margin: 0;
+		color: var(--text-enabled);
+		font-size: var(--font-size-small);
+	}
+
+	/* small screens: one column that scrolls */
+	.cloud__canvas {
+		flex: 1;
+		overflow-y: auto;
+		overscroll-behavior: contain;
+	}
+
+	.cloud__canvas:focus-visible {
+		outline: 2px solid var(--border-enabled);
+		outline-offset: -4px;
+	}
+
+	.cloud__field {
+		display: grid;
+		gap: var(--content-collection);
+		margin: 0;
+		padding: var(--base-size-600);
+		list-style: none;
+	}
+
+	.cloud__item {
+		min-inline-size: 0;
+	}
+
+	/* wide screens: a free field to drag through */
+	@media (width >= 48em) {
+		.cloud__canvas {
+			overflow: auto;
+			cursor: grab;
+			scrollbar-width: thin;
+		}
+
+		.cloud__canvas[data-dragging] {
+			cursor: grabbing;
+			user-select: none;
+		}
+
+		.cloud__field {
+			grid-template-columns: repeat(9, 17rem);
+			grid-auto-flow: dense;
+			align-items: start;
+			gap: var(--base-size-1600) var(--base-size-1000);
+			inline-size: max-content;
+			padding: var(--base-size-2400);
+		}
+
+		.cloud__item {
+			translate: calc(var(--dx) * 1.75rem) calc(var(--dy) * 2.5rem);
+		}
+
+		.cloud__item--life {
+			grid-column: 4 / span 2;
+			grid-row: 2 / span 2;
+			translate: none;
+		}
+
+		.cloud__item--portrait {
+			grid-row: span 2;
+		}
+	}
+
+	.cloud__hint {
+		visibility: hidden;
+	}
+
+	@media (width >= 48em) and (pointer: fine) {
+		.cloud__hint {
+			visibility: visible;
+		}
+	}
+
+	/* event card: the facts of one event */
+	.event-card {
+		display: grid;
+		gap: var(--base-size-200);
+		padding: var(--base-size-500);
+		border-radius: var(--radius-300);
+		background: var(--background-enabled);
+		cursor: auto;
+	}
+
+	.event-card p {
+		margin: 0;
+	}
+
+	.event-card__when {
+		color: var(--text-enabled);
+		font-size: var(--font-size-small);
+		line-height: var(--line-height-small);
+	}
+
+	.event-card__title {
+		margin: 0;
+		font-size: var(--font-size-body);
+		line-height: var(--line-height-body);
+	}
+
+	.event-card__role,
+	.event-card__detail {
+		font-size: var(--font-size-small);
+		line-height: var(--line-height-small);
+	}
+
+	.event-card__link {
+		justify-self: start;
+		font-size: var(--font-size-small);
+	}
+
+	/* photo card: a button that opens the photo large */
+	.photo-card {
+		display: block;
+		inline-size: 100%;
+		padding: 0;
+		border: 0;
+		border-radius: var(--radius-300);
+		background: none;
+		cursor: zoom-in;
+	}
+
+	.cloud__canvas[data-dragging] .photo-card {
+		cursor: grabbing;
+	}
+
+	.photo-card img {
+		display: block;
+		inline-size: 100%;
+		block-size: auto;
+		aspect-ratio: 4 / 3;
+		object-fit: cover;
+		border-radius: inherit;
+		-webkit-user-drag: none;
+	}
+
+	.cloud__item--portrait .photo-card img {
+		aspect-ratio: 3 / 4;
+	}
+
+	.photo-card:focus-visible {
+		outline: 2px solid var(--border-enabled);
+		outline-offset: var(--base-size-100);
+	}
+
+	/* growing older */
+	.life {
+		display: grid;
+		gap: var(--base-size-400);
+		margin: 0;
+	}
+
+	.life__frame {
+		overflow: hidden;
+		border-radius: var(--radius-300);
+		cursor: ew-resize;
+		touch-action: pan-y;
+	}
+
+	.life__image {
+		display: block;
+		inline-size: 100%;
+		block-size: auto;
+		aspect-ratio: 16 / 9;
+		object-fit: cover;
+		user-select: none;
+		-webkit-user-drag: none;
+	}
+
+	.life__caption {
+		display: grid;
+		gap: var(--base-size-200);
+	}
+
+	.life__label {
+		font-weight: var(--font-weight-bold);
+	}
+
+	.life__range {
+		inline-size: 100%;
+		min-block-size: var(--base-size-600);
+		accent-color: var(--text-enabled);
+	}
+
+	/* the photo large */
+	.cloud-viewer {
+		max-inline-size: min(92vw, 110rem);
+		max-block-size: 92vh;
+		padding: 0;
+		border: 0;
+		border-radius: var(--radius-300);
+		background: transparent;
+		overflow: visible;
+	}
+
+	.cloud-viewer::backdrop {
+		background: rgb(0 0 0 / 0.75);
+	}
+
+	.cloud-viewer__figure {
+		display: grid;
+		gap: var(--base-size-300);
+		margin: 0;
+	}
+
+	.cloud-viewer__image {
+		display: block;
+		max-inline-size: 100%;
+		max-block-size: calc(92vh - 3rem);
+		inline-size: auto;
+		block-size: auto;
+		border-radius: var(--radius-300);
+	}
+
+	.cloud-viewer__caption {
+		color: #fff;
+		font-size: var(--font-size-small);
+	}
+
+	.cloud-viewer__close {
+		position: absolute;
+		inset-block-start: var(--base-size-300);
+		inset-inline-end: var(--base-size-300);
+	}
+</style>

@@ -27,6 +27,15 @@ const en = {
 	'about.title': 'About',
 	'about.present': 'today',
 
+	'cloud.open': 'Explore more about me',
+	'cloud.title': 'More about me',
+	'cloud.hint': 'Drag to explore',
+	'cloud.close': 'Close',
+	'cloud.life': 'Growing older',
+	'cloud.lifeAlt': 'Tobias over the years, photo',
+	'cloud.enlarge': 'show larger',
+	'cloud.closePhoto': 'Close photo',
+
 	'footer.imprint': 'Imprint',
 	'footer.privacy': 'Privacy',
 
@@ -60,6 +69,15 @@ const de: Record<keyof typeof en, string> = {
 
 	'about.title': 'Über mich',
 	'about.present': 'heute',
+
+	'cloud.open': 'Mehr von mir entdecken',
+	'cloud.title': 'Mehr über mich',
+	'cloud.hint': 'Ziehen zum Erkunden',
+	'cloud.close': 'Schließen',
+	'cloud.life': 'Älter werden',
+	'cloud.lifeAlt': 'Tobias über die Jahre, Foto',
+	'cloud.enlarge': 'größer anzeigen',
+	'cloud.closePhoto': 'Foto schließen',
 
 	'footer.imprint': 'Impressum',
 	'footer.privacy': 'Datenschutz',

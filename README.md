@@ -50,6 +50,12 @@ Every project shows a real, working piece of UI instead of a picture: text can b
 
 The current demos are placeholders with sample data. Why previews are live UI: [docs/site.decision-live-ui-previews.md](docs/site.decision-live-ui-previews.md) `accepted`; the SVG visuals before it: [docs/site.decision-coded-visuals.md](docs/site.decision-coded-visuals.md) `superseded`.
 
+## Cloud
+
+"Explore more about me" under About opens a separate layer (`src/components/CloudDialog.astro`, route `/<lang>/explore/`): events, talks and media with their photos, and a sequence of photos of Tobias growing older to scrub through. Wide screens get a free field to drag through, small screens one column; the DOM order is chronological.
+
+Content: `src/data/cloud.generated.json` and `src/assets/cloud/`, created by `npm run import:cloud` from `.references/events/events.json` and `.references/events/Private-Images/life.json` (private, not in git). The import leaves out photos with other recognizable people (`otherPeopleRecognizable`), press photos (`credit`) and photos with a note, converts HEIC, scales to 2000 px and removes all metadata. Texts in both languages: `src/data/cloud.ts`.
+
 ## Color modes
 
 Three modes in the header: light, dark and passenger information. Light and dark are the Foundation schemes and follow the system until a visitor picks one. Passenger information is a minimal allusion to station displays: dark scheme, Foundation color `navy` (origin `#192176`) and material `origin` on `<html>`. The choice is stored in `localStorage` (`mode`) and applied before the first paint. Mapping: `src/scripts/mode.ts`, and the same in the inline script of `src/layouts/BaseLayout.astro`.
