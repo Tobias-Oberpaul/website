@@ -122,7 +122,7 @@ const placeData = (slot: number) => points[order[slot]];
 						const data = placeData(i + 1);
 						return photos.length === 0 ? (
 							<li class="cloud__item cloud__item--event" style={at} data-x={data.x} data-y={data.y} data-z={data.z}>
-								<article class="event-card" data-material="filled-2">{facts}</article>
+								<article class="event-text">{facts}</article>
 							</li>
 						) : (
 							<li class="cloud__item cloud__item--stack" style={at} data-x={data.x} data-y={data.y} data-z={data.z}>
@@ -238,7 +238,8 @@ const placeData = (slot: number) => points[order[slot]];
 
 		// the radius follows the viewport, the perspective equals the radius: a card in front has scale 1
 		const resize = () => {
-			const radius = Math.round(Math.max(560, Math.min(1200, Math.max(innerWidth, innerHeight) * 0.62)));
+			// small enough that the few cards sit close together; large enough that the edges are not distorted much
+			const radius = Math.round(Math.max(380, Math.min(620, Math.max(innerWidth, innerHeight) * 0.34)));
 			stage.style.setProperty('--r', `${radius}px`);
 		};
 
@@ -270,7 +271,7 @@ const placeData = (slot: number) => points[order[slot]];
 				item.element.style.setProperty('--a', `${(Math.atan2(-x, -z) * 180) / Math.PI}deg`);
 				item.element.style.setProperty('--b', `${(-Math.asin(Math.max(-1, Math.min(1, y))) * 180) / Math.PI}deg`);
 				// cards far from the view direction fade out and cannot be hit
-				const opacity = Math.max(0, Math.min(1, (-z - 0.35) / 0.3));
+				const opacity = Math.max(0, Math.min(1, (-z - 0.2) / 0.3));
 				item.element.style.opacity = opacity.toFixed(2);
 				item.element.toggleAttribute('data-away', opacity < 0.05);
 			}
@@ -570,7 +571,7 @@ const placeData = (slot: number) => points[order[slot]];
 	/* every card: turned to its direction (left/right, then up/down, never rolled), pushed out to the sphere, facing the eye */
 	.cloud__item {
 		position: absolute;
-		inline-size: min(18rem, 70vw);
+		inline-size: min(21rem, 70vw);
 		transform: translate(-50%, -50%) rotateY(var(--a)) rotateX(var(--b)) translateZ(calc(-1 * var(--r)));
 		backface-visibility: hidden;
 		transition: opacity 0.2s;
@@ -826,24 +827,29 @@ const placeData = (slot: number) => points[order[slot]];
 		}
 	}
 
-	/* growing older: a card like the photos, the first frame in black and white */
+	/* growing older: only the photo, its label slides out below on hover like the facts of a stack */
 	.life-card {
-		display: grid;
-		gap: var(--base-size-300);
+		position: relative;
+		display: block;
 		inline-size: 100%;
-		padding: var(--base-size-300);
-		border: var(--border-width) solid var(--border-enabled-decorative);
-		border-radius: var(--radius-400);
-		background: var(--background-enabled);
+		padding: 0;
+		border: 0;
+		background: none;
 		color: var(--text-enabled);
 		font: inherit;
-		text-align: start;
 		cursor: pointer;
 	}
 
 	.life-card:focus-visible {
 		outline: 2px solid var(--border-enabled);
-		outline-offset: var(--base-size-100);
+		outline-offset: var(--base-size-200);
+		border-radius: var(--radius-300);
+	}
+
+	.life-card .old-film {
+		position: relative;
+		z-index: 1;
+		border: var(--border-width) solid var(--border-enabled-decorative);
 	}
 
 	.life-card img {
@@ -856,11 +862,62 @@ const placeData = (slot: number) => points[order[slot]];
 	}
 
 	.life-card__label {
+		position: absolute;
+		inset-block-start: 100%;
+		inset-inline: 0;
 		display: flex;
 		align-items: center;
+		justify-content: center;
 		gap: var(--base-size-200);
-		padding-inline: var(--base-size-100);
+		padding-block-start: var(--base-size-600);
 		font-weight: var(--font-weight-bold);
+		opacity: 0;
+		translate: 0 -100%;
+		transition:
+			opacity 0.25s,
+			translate 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+	}
+
+	.life-card:is(:hover, :focus-visible) .life-card__label {
+		opacity: 1;
+		translate: 0 0;
+	}
+
+	@media (hover: none) {
+		.life-card__label {
+			position: static;
+			opacity: 1;
+			translate: 0;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.life-card__label {
+			transition: none;
+		}
+	}
+
+	/* an event without photos: its facts as plain text, no card */
+	.event-text {
+		display: grid;
+		gap: var(--base-size-100);
+		color: var(--text-enabled);
+		text-align: center;
+		user-select: text;
+	}
+
+	.event-text p,
+	.event-text h3 {
+		margin: 0;
+	}
+
+	.event-text .event-card__title {
+		font-size: var(--font-size-h5);
+		line-height: var(--line-height-h5);
+	}
+
+	.event-text .event-card__link {
+		justify-self: center;
 	}
 
 	/*
