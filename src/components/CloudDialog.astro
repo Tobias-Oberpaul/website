@@ -2,7 +2,8 @@
 /**
  * The cloud: a full-screen layer with events, talks and media, and photos of Tobias growing
  * older (a looping black-and-white sequence). The visitor stands in the middle of a sphere; the cards sit on its inside. Dragging,
- * the wheel or the arrow keys turn the sphere and bring other cards into view.
+ * the wheel or the arrow keys turn the sphere freely in every direction; the cards always stay
+ * upright, they are turned to face the visitor without roll.
  * Opened on purpose, closed right away (close button, Escape, Back), like a project:
  * same overlay behavior (src/scripts/project-overlay.ts), own URL /<lang>/explore/.
  *
@@ -42,19 +43,28 @@ const life = await Promise.all(lifePhotos.map((photo) => getImage({ src: photo, 
 const lifeUrls = life.map((photo) => photo.src);
 
 /*
- * Places on the sphere: three rows (equator, below, above), the life card in front, the other
- * cards around the sphere in chronological order. Every row is shifted a third of a column,
- * so neighbors never stand on top of each other.
+ * Places on the sphere: all cards spread evenly over the whole sphere (Fibonacci sphere),
+ * in chronological order from top to bottom. The life card takes the point nearest the front,
+ * the script turns it exactly to the front when the layer opens.
+ * A place is a unit vector (x right, y up, z towards the visitor); --a and --b are the angles of
+ * that place, so the cards also stand on the sphere without JavaScript.
  */
-const ROWS = [0, -30, 30];
 const slots = cards.length + 1;
-const columns = Math.ceil(slots / ROWS.length);
-const step = 360 / columns;
-const place = (k: number) => {
-	const row = k % ROWS.length;
-	const lon = Math.floor(k / ROWS.length) * step + row * (step / ROWS.length);
-	return `--lon: ${lon.toFixed(2)}deg; --lat: ${ROWS[row]}deg`;
+const golden = Math.PI * (3 - Math.sqrt(5));
+const points = Array.from({ length: slots }, (_, k) => {
+	const y = 1 - (2 * (k + 0.5)) / slots;
+	const ring = Math.sqrt(1 - y * y);
+	return { x: Math.cos(k * golden) * ring, y, z: Math.sin(k * golden) * ring };
+});
+const front = points.reduce((best, point, k) => (point.z < points[best].z && Math.abs(point.y) < 0.5 ? k : best), 0);
+const order = [front, ...points.map((_, k) => k).filter((k) => k !== front)];
+const place = (slot: number) => {
+	const { x, y, z } = points[order[slot]];
+	const a = (Math.atan2(-x, -z) * 180) / Math.PI;
+	const b = (-Math.asin(y) * 180) / Math.PI;
+	return `--a: ${a.toFixed(2)}deg; --b: ${b.toFixed(2)}deg`;
 };
+const placeData = (slot: number) => points[order[slot]];
 ---
 
 <dialog
@@ -78,7 +88,7 @@ const place = (k: number) => {
 		</header>
 		<div class="cloud__sphere" tabindex="0" role="region" aria-label={t('cloud.title')} aria-describedby="cloud-hint">
 			<ol class="cloud__world" role="list">
-				<li class="cloud__item cloud__item--life" style={place(0)}>
+				<li class="cloud__item cloud__item--life" style={place(0)} data-x={placeData(0).x} data-y={placeData(0).y} data-z={placeData(0).z}>
 					<button class="life-card" type="button" data-life={JSON.stringify(lifeUrls)} data-caption={t('cloud.life')} aria-label={`${t('cloud.life')}, ${t('cloud.play')}`}>
 						<span class="old-film">
 							<img src={lifeUrls[0]} width={life[0].attributes.width} height={life[0].attributes.height} alt="" decoding="async" draggable="false" />
@@ -92,7 +102,7 @@ const place = (k: number) => {
 				{
 					cards.map((card, i) =>
 						card.kind === 'event' ? (
-							<li class="cloud__item cloud__item--event" style={place(i + 1)}>
+							<li class="cloud__item cloud__item--event" style={place(i + 1)} data-x={placeData(i + 1).x} data-y={placeData(i + 1).y} data-z={placeData(i + 1).z}>
 								<article class="event-card" data-material="filled-2">
 									<p class="event-card__when" data-emphasis="low">
 										{card.event.when} · {card.event.place}
@@ -109,7 +119,7 @@ const place = (k: number) => {
 								</article>
 							</li>
 						) : (
-							<li class:list={['cloud__item cloud__item--photo', { 'cloud__item--portrait': card.portrait }]} style={place(i + 1)}>
+							<li class:list={['cloud__item cloud__item--photo', { 'cloud__item--portrait': card.portrait }]} style={place(i + 1)} data-x={placeData(i + 1).x} data-y={placeData(i + 1).y} data-z={placeData(i + 1).z}>
 								<button class="photo-card" type="button" data-full={card.full} data-caption={card.alt} aria-label={`${card.alt}, ${t('cloud.enlarge')}`}>
 									<img src={card.thumb} srcset={card.thumbSet} sizes="20rem" alt="" loading="lazy" decoding="async" draggable="false" />
 								</button>
@@ -152,18 +162,49 @@ const place = (k: number) => {
 		const sphere = cloud.querySelector<HTMLElement>('.cloud__sphere')!;
 		const world = cloud.querySelector<HTMLElement>('.cloud__world')!;
 		const viewer = cloud.querySelector<HTMLDialogElement>('.cloud-viewer')!;
+		type Vec = [number, number, number];
+		type Mat = [Vec, Vec, Vec];
 		const items = [...cloud.querySelectorAll<HTMLElement>('.cloud__item')].map((element) => ({
 			element,
-			lon: parseFloat(element.style.getPropertyValue('--lon')),
-			lat: parseFloat(element.style.getPropertyValue('--lat')),
+			p: [Number(element.dataset.x), Number(element.dataset.y), Number(element.dataset.z)] as Vec,
 		}));
 
-		// view direction: yaw around the vertical axis, pitch up and down (limited)
-		const view = { yaw: 0, pitch: 0 };
-		const target = { yaw: 0, pitch: 0 };
-		const velocity = { yaw: 0, pitch: 0 };
-		const PITCH = 40;
-		const clampPitch = (value: number) => Math.max(-PITCH, Math.min(PITCH, value));
+		/*
+		 * Orientation of the sphere as a rotation matrix: it turns freely in every direction.
+		 * Coordinates: x right, y up, z towards the visitor, the visitor looks along -z.
+		 * Every card is placed by the direction it has after the rotation and turned to face the
+		 * visitor without roll, so its text is always upright, wherever the sphere stands.
+		 */
+		const identity = (): Mat => [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
+		let R = identity();
+		const apply = (m: Mat, v: Vec): Vec => [
+			m[0][0] * v[0] + m[0][1] * v[1] + m[0][2] * v[2],
+			m[1][0] * v[0] + m[1][1] * v[1] + m[1][2] * v[2],
+			m[2][0] * v[0] + m[2][1] * v[1] + m[2][2] * v[2],
+		];
+		const multiply = (a: Mat, b: Mat): Mat => [0, 1, 2].map((i) => [0, 1, 2].map((j) => a[i][0] * b[0][j] + a[i][1] * b[1][j] + a[i][2] * b[2][j])) as Mat;
+		/** rotation about a unit axis (Rodrigues) */
+		const rotation = ([x, y, z]: Vec, angle: number): Mat => {
+			const c = Math.cos(angle);
+			const s = Math.sin(angle);
+			const t = 1 - c;
+			return [
+				[t * x * x + c, t * x * y - s * z, t * x * z + s * y],
+				[t * x * y + s * z, t * y * y + c, t * y * z - s * x],
+				[t * x * z - s * y, t * y * z + s * x, t * z * z + c],
+			];
+		};
+		const turn = (axis: Vec, angle: number) => {
+			if (angle) R = multiply(rotation(axis, angle), R);
+		};
+		/** dx, dy in radians: dx turns around the vertical axis of the view, dy around the horizontal one */
+		const turnBy = (dx: number, dy: number) => {
+			turn([0, 1, 0], -dx);
+			turn([1, 0, 0], -dy);
+		};
+
+		const velocity = { x: 0, y: 0 };
+		let focus: Vec | null = null;
 
 		// the radius follows the viewport, the perspective equals the radius: a card in front has scale 1
 		const resize = () => {
@@ -174,46 +215,57 @@ const place = (k: number) => {
 		let frame = 0;
 		const render = () => {
 			frame = 0;
-			const ease = reduceMotion.matches ? 1 : 0.18;
-			view.yaw += (target.yaw - view.yaw) * ease;
-			view.pitch += (target.pitch - view.pitch) * ease;
-			world.style.setProperty('--yaw', `${view.yaw}deg`);
-			world.style.setProperty('--pitch', `${view.pitch}deg`);
-			// cards far from the view direction fade out and cannot be hit
+			let again = false;
+			if (focus) {
+				// turn the focused place to the front along the shortest way
+				const v = apply(R, focus);
+				const angle = Math.acos(Math.max(-1, Math.min(1, -v[2])));
+				if (angle < 0.002) focus = null;
+				else {
+					const axis: Vec = [v[1], -v[0], 0];
+					const length = Math.hypot(...axis) || 1;
+					turn([axis[0] / length, axis[1] / length, 0], reduceMotion.matches ? angle : angle * 0.18);
+					again = true;
+				}
+			} else if (!dragging && !reduceMotion.matches && (Math.abs(velocity.x) > 0.0004 || Math.abs(velocity.y) > 0.0004)) {
+				// a little inertia after letting go
+				turnBy(velocity.x, velocity.y);
+				velocity.x *= 0.92;
+				velocity.y *= 0.92;
+				again = true;
+			}
 			for (const item of items) {
-				const m = new DOMMatrix().rotateAxisAngleSelf(1, 0, 0, view.pitch).rotateAxisAngleSelf(0, 1, 0, view.yaw + item.lon).rotateAxisAngleSelf(1, 0, 0, item.lat);
-				const facing = -m.transformPoint({ x: 0, y: 0, z: -1 }).z;
-				const opacity = Math.max(0, Math.min(1, (facing - 0.35) / 0.3));
+				const [x, y, z] = apply(R, item.p);
+				// no roll: turned left or right, then up or down, so the card stays upright
+				item.element.style.setProperty('--a', `${(Math.atan2(-x, -z) * 180) / Math.PI}deg`);
+				item.element.style.setProperty('--b', `${(-Math.asin(Math.max(-1, Math.min(1, y))) * 180) / Math.PI}deg`);
+				// cards far from the view direction fade out and cannot be hit
+				const opacity = Math.max(0, Math.min(1, (-z - 0.35) / 0.3));
 				item.element.style.opacity = opacity.toFixed(2);
 				item.element.toggleAttribute('data-away', opacity < 0.05);
 			}
-			const moving = Math.abs(target.yaw - view.yaw) > 0.05 || Math.abs(target.pitch - view.pitch) > 0.05;
-			if (!dragging && (Math.abs(velocity.yaw) > 0.02 || Math.abs(velocity.pitch) > 0.02) && !reduceMotion.matches) {
-				// a little inertia after letting go
-				target.yaw += velocity.yaw;
-				target.pitch = clampPitch(target.pitch + velocity.pitch);
-				velocity.yaw *= 0.92;
-				velocity.pitch *= 0.92;
-				request();
-			} else if (moving) request();
+			if (again) request();
 		};
 		const request = () => {
 			if (!frame) frame = requestAnimationFrame(render);
 		};
 		const turnTo = (item: (typeof items)[number]) => {
-			velocity.yaw = velocity.pitch = 0;
-			// the nearest equivalent angle, so the sphere never spins the long way round
-			let yaw = -item.lon;
-			while (yaw - target.yaw > 180) yaw -= 360;
-			while (yaw - target.yaw < -180) yaw += 360;
-			target.yaw = yaw;
-			target.pitch = clampPitch(-item.lat);
+			velocity.x = velocity.y = 0;
+			focus = item.p;
 			request();
 		};
 
 		const start = () => {
 			resize();
-			view.yaw = target.yaw = view.pitch = target.pitch = 0;
+			R = identity();
+			velocity.x = velocity.y = 0;
+			// the life card exactly in front, at once
+			const v = items[0].p;
+			const angle = Math.acos(Math.max(-1, Math.min(1, -v[2])));
+			const axis: Vec = [v[1], -v[0], 0];
+			const length = Math.hypot(...axis);
+			if (length > 1e-6) turn([axis[0] / length, axis[1] / length, 0], angle);
+			focus = null;
 			request();
 		};
 		new MutationObserver(() => cloud.open && start()).observe(cloud, { attributes: true, attributeFilter: ['open'] });
@@ -224,12 +276,13 @@ const place = (k: number) => {
 		let dragging = false;
 		let last = { x: 0, y: 0, time: 0 };
 		let moved = false;
-		const SPEED = 0.12;
+		const SPEED = 0.0022;
 		sphere.addEventListener('pointerdown', (event) => {
 			if (event.button !== 0 || (event.target as Element).closest('a')) return;
 			dragging = true;
 			moved = false;
-			velocity.yaw = velocity.pitch = 0;
+			focus = null;
+			velocity.x = velocity.y = 0;
 			last = { x: event.clientX, y: event.clientY, time: event.timeStamp };
 		});
 		sphere.addEventListener('pointermove', (event) => {
@@ -242,10 +295,9 @@ const place = (k: number) => {
 				sphere.setPointerCapture(event.pointerId);
 				sphere.dataset.dragging = '';
 			}
-			target.yaw += dx * SPEED;
-			target.pitch = clampPitch(target.pitch - dy * SPEED);
-			velocity.yaw = dx * SPEED * 0.5;
-			velocity.pitch = -dy * SPEED * 0.5;
+			turnBy(dx * SPEED, dy * SPEED);
+			velocity.x = dx * SPEED * 0.5;
+			velocity.y = dy * SPEED * 0.5;
 			last = { x: event.clientX, y: event.clientY, time: event.timeStamp };
 			request();
 		});
@@ -257,21 +309,20 @@ const place = (k: number) => {
 				sphere.releasePointerCapture(event.pointerId);
 				sphere.addEventListener('click', (click) => click.stopPropagation(), { capture: true, once: true });
 				// no inertia when the pointer stood still before letting go
-				if (event.timeStamp - last.time > 80) velocity.yaw = velocity.pitch = 0;
+				if (event.timeStamp - last.time > 80) velocity.x = velocity.y = 0;
 				request();
 			}
 		};
 		sphere.addEventListener('pointerup', end);
 		sphere.addEventListener('pointercancel', end);
 
-		// wheel and trackpad turn the sphere
+		// wheel and trackpad turn the sphere: vertical scrolling turns up and down, horizontal sideways
 		sphere.addEventListener(
 			'wheel',
 			(event) => {
 				event.preventDefault();
-				const horizontal = Math.abs(event.deltaX) > Math.abs(event.deltaY);
-				target.yaw -= (horizontal ? event.deltaX : event.deltaY) * 0.08;
-				if (horizontal) target.pitch = clampPitch(target.pitch + event.deltaY * 0.08);
+				focus = null;
+				turnBy(-event.deltaX * 0.0016, -event.deltaY * 0.0016);
 				request();
 			},
 			{ passive: false }
@@ -280,12 +331,13 @@ const place = (k: number) => {
 		// arrow keys on the sphere, and focus brings a card to the front
 		sphere.addEventListener('keydown', (event) => {
 			if (event.target !== sphere) return;
-			const keys: Record<string, [number, number]> = { ArrowLeft: [15, 0], ArrowRight: [-15, 0], ArrowUp: [0, 10], ArrowDown: [0, -10] };
-			const turn = keys[event.key];
-			if (!turn) return;
+			const step = Math.PI / 12;
+			const keys: Record<string, [number, number]> = { ArrowLeft: [step, 0], ArrowRight: [-step, 0], ArrowUp: [0, step], ArrowDown: [0, -step] };
+			const key = keys[event.key];
+			if (!key) return;
 			event.preventDefault();
-			target.yaw += turn[0];
-			target.pitch = clampPitch(target.pitch + turn[1]);
+			focus = null;
+			turnBy(...key);
 			request();
 		});
 		sphere.addEventListener('focusin', (event) => {
@@ -420,15 +472,15 @@ const place = (k: number) => {
 		padding: 0;
 		list-style: none;
 		transform-style: preserve-3d;
-		transform: translateZ(var(--r)) rotateX(var(--pitch, 0deg)) rotateY(var(--yaw, 0deg));
-		will-change: transform;
+		/* the origin of the cards is the eye: they are placed around it */
+		transform: translateZ(var(--r));
 	}
 
-	/* every card: turned to its place, pushed out to the inside of the sphere, facing the center */
+	/* every card: turned to its direction (left/right, then up/down, never rolled), pushed out to the sphere, facing the eye */
 	.cloud__item {
 		position: absolute;
 		inline-size: min(18rem, 70vw);
-		transform: translate(-50%, -50%) rotateY(var(--lon)) rotateX(var(--lat)) translateZ(calc(-1 * var(--r)));
+		transform: translate(-50%, -50%) rotateY(var(--a)) rotateX(var(--b)) translateZ(calc(-1 * var(--r)));
 		backface-visibility: hidden;
 		transition: opacity 0.2s;
 	}
