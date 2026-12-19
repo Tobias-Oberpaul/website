@@ -1,0 +1,86 @@
+---
+/** Placeholder demo with sample data: departures and arrivals of a station */
+import Button from '../components/Button.astro';
+import type { Lang } from '../i18n/utils';
+
+interface Props {
+	lang: Lang;
+	size: 'sm' | 'md';
+}
+const { lang } = Astro.props;
+const text = {
+	en: { station: 'München Hbf', departures: 'Departures', arrivals: 'Arrivals', platform: 'Pl.', view: 'Show' },
+	de: { station: 'München Hbf', departures: 'Abfahrt', arrivals: 'Ankunft', platform: 'Gl.', view: 'Anzeigen' },
+}[lang];
+const rows = {
+	departures: [
+		{ time: '14:02', line: 'ICE 512', place: 'Hamburg-Altona', platform: '17' },
+		{ time: '14:10', line: 'RE 4', place: 'Salzburg Hbf', platform: '12', delay: '+5' },
+		{ time: '14:16', line: 'S 8', place: 'Flughafen', platform: '1' },
+		{ time: '14:24', line: 'RJX 61', place: 'Wien Hbf', platform: '13' },
+	],
+	arrivals: [
+		{ time: '14:04', line: 'ICE 621', place: 'Frankfurt (Main) Hbf', platform: '21' },
+		{ time: '14:11', line: 'RB 16', place: 'Nürnberg Hbf', platform: '24', delay: '+3' },
+		{ time: '14:19', line: 'S 2', place: 'Erding', platform: '2' },
+		{ time: '14:27', line: 'EC 85', place: 'Verona Porta Nuova', platform: '14' },
+	],
+};
+---
+
+<div class="demo departures" data-demo>
+	<p class="demo__eyebrow">{text.station}</p>
+	<div data-attached="horizontal" data-demo-set="data-view" role="group" aria-label={text.view}>
+		<Button material="filled-2" data-value="departures" aria-pressed="true">{text.departures}</Button>
+		<Button material="filled-2" data-value="arrivals" aria-pressed="false">{text.arrivals}</Button>
+	</div>
+	<div class="departures__lists" data-demo-target data-view="departures">
+		{
+			Object.entries(rows).map(([view, list]) => (
+				<ul class="demo-list" role="list" data-list={view}>
+					{list.map((row) => (
+						<li>
+							<span class="demo-time">{row.time}</span>
+							<span class="demo-badge" data-material="vibrant" data-color="primary">
+								{row.line}
+							</span>
+							<span>
+								{row.place}
+								{row.delay && (
+									<span class="departures__delay" data-color="critical" data-vibrant="true">
+										{' '}
+										{row.delay}
+									</span>
+								)}
+							</span>
+							<span class="demo-muted">
+								{text.platform} {row.platform}
+							</span>
+						</li>
+					))}
+				</ul>
+			))
+		}
+	</div>
+</div>
+
+<style>
+	.departures__lists {
+		inline-size: 100%;
+		max-inline-size: 36em;
+	}
+
+	.departures__lists .demo-list > li {
+		grid-template-columns: 3.5em 5.5em minmax(0, 1fr) 4em;
+	}
+
+	.departures__lists:not([data-view='arrivals']) [data-list='arrivals'],
+	.departures__lists[data-view='arrivals'] [data-list='departures'] {
+		display: none;
+	}
+
+	.departures__delay {
+		color: var(--text-enabled);
+		font-weight: var(--font-weight-bold);
+	}
+</style>

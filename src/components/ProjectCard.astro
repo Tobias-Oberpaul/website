@@ -1,6 +1,10 @@
 ---
-/** Image, title and kind of work. Everything else is in the overlay */
-import Figure from './Figure.astro';
+/**
+ * Working UI preview, title and kind of work. The preview stays usable, so the project opens
+ * from its title, not from the whole tile.
+ */
+import UiPreview from './UiPreview.astro';
+import { demos } from '../demos';
 import { localePath, useTranslations, type Lang } from '../i18n/utils';
 import { slugOf, type Project } from '../lib/projects';
 
@@ -10,12 +14,15 @@ interface Props {
 }
 const { project, lang } = Astro.props;
 const t = useTranslations(lang);
-const { title, type, cover } = project.data;
+const { title, type, demo } = project.data;
 const slug = slugOf(project);
+const Demo = demos[demo];
 ---
 
 <article class="project-card">
-	<Figure src={cover.src} alt={cover.alt} ratio="4/3" />
+	<UiPreview label={`${title}: ${t('work.preview')}`}>
+		<Demo lang={lang} size="sm" />
+	</UiPreview>
 	<h3 class="project-card__title">
 		<a
 			class="project-card__link"
@@ -29,17 +36,8 @@ const slug = slugOf(project);
 </article>
 
 <style>
-	.project-card {
-		position: relative;
-	}
-
-	.project-card :global(.figure) {
-		margin: 0 0 var(--base-size-400);
-		transition: opacity 0.2s;
-	}
-
-	.project-card:hover :global(.figure) {
-		opacity: 0.85;
+	.project-card :global(.ui-preview) {
+		margin-block-end: var(--base-size-400);
 	}
 
 	.project-card__title {
@@ -49,24 +47,14 @@ const slug = slugOf(project);
 	}
 
 	.project-card__link {
-		text-decoration: none;
+		text-decoration: underline;
+		text-decoration-color: transparent;
+		text-underline-offset: 0.2em;
+		transition: text-decoration-color 0.2s;
 	}
 
-	/* the whole card is the target, the link stays the only interactive element */
-	.project-card__link::after {
-		content: '';
-		position: absolute;
-		inset: 0;
-		border-radius: var(--radius-300);
-	}
-
-	.project-card__link:focus-visible {
-		outline: none;
-	}
-
-	.project-card__link:focus-visible::after {
-		outline: 2px solid var(--border-enabled);
-		outline-offset: var(--base-size-200);
+	.project-card__link:hover {
+		text-decoration-color: currentColor;
 	}
 
 	.project-card__type {

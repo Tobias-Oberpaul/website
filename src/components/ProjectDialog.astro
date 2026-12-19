@@ -9,6 +9,8 @@ import { render } from 'astro:content';
 import Button from './Button.astro';
 import Figure from './Figure.astro';
 import Gallery from './Gallery.astro';
+import UiPreview from './UiPreview.astro';
+import { demos } from '../demos';
 import { site } from '../config/site';
 import { localePath, otherLang, useTranslations, type Lang } from '../i18n/utils';
 import { slugOf, type Project } from '../lib/projects';
@@ -25,7 +27,8 @@ interface Props {
 const { project, lang, open = false, hasTranslation } = Astro.props;
 const t = useTranslations(lang);
 const slug = slugOf(project);
-const { title, summary, type, organization, role, period, cover } = project.data;
+const { title, summary, type, organization, role, period, demo } = project.data;
+const Demo = demos[demo];
 const { Content } = await render(project);
 const facts = [
 	{ label: t('case.type'), value: t(`work.type.${type}` as const) },
@@ -65,7 +68,9 @@ const id = `project-${slug}`;
 				}
 			</dl>
 
-			<Figure src={cover.src} alt={cover.alt} ratio="16/9" wide eager={open} />
+			<UiPreview label={`${title}: ${t('work.preview')}`} size="md" ratio="16/9" wide>
+				<Demo lang={lang} size="md" />
+			</UiPreview>
 
 			<div class="prose">
 				<Content components={{ Figure, Gallery }} />

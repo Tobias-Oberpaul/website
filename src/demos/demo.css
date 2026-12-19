@@ -1,0 +1,90 @@
+/* Shared parts of the UI previews, bound to Foundation tokens. Units in em follow data-size. */
+
+.demo {
+	display: grid;
+	gap: 1.25em;
+	justify-items: start;
+}
+
+.demo__eyebrow {
+	margin: 0;
+	opacity: var(--opacity-low-emphasis);
+}
+
+.demo__title {
+	margin: -0.75em 0 0;
+	font-size: 1.6em;
+	line-height: 1.25;
+	font-weight: var(--font-weight-bold);
+	letter-spacing: -0.01em;
+}
+
+.demo__row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--same-content-elements);
+}
+
+/* text field: its boundary is the only indicator, so it uses the full contrast border */
+.demo-field {
+	box-sizing: border-box;
+	block-size: calc(
+		max(var(--content-height), var(--text-line-height) + 2 * var(--content-padding-block)) + 2 *
+			var(--component-padding-block)
+	);
+	inline-size: 14em;
+	padding: 0 calc(var(--component-padding-inline) + var(--content-padding-inline) + var(--text-padding-inline));
+	border: var(--border-width) solid var(--border-enabled);
+	border-radius: var(--border-radius);
+	background: var(--background-enabled);
+	color: var(--text-enabled);
+	font: inherit;
+	font-size: var(--text-font-size);
+	line-height: var(--text-line-height);
+}
+
+.demo-field::placeholder {
+	color: var(--text-enabled);
+	opacity: var(--opacity-low-emphasis);
+}
+
+.demo-field:focus-visible {
+	outline: 2px solid var(--border-enabled);
+	outline-offset: var(--focus-offset);
+}
+
+.demo-list {
+	inline-size: 100%;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.demo-list > li {
+	display: grid;
+	align-items: center;
+	gap: 1em;
+	padding-block: 0.7em;
+	border-block-end: var(--border-width) solid var(--border-enabled-decorative);
+}
+
+.demo-badge {
+	display: inline-block;
+	padding: 0 0.5em;
+	border-radius: var(--radius-100);
+	background: var(--background-enabled);
+	color: var(--text-enabled);
+	font-weight: var(--font-weight-bold);
+	text-align: center;
+	white-space: nowrap;
+}
+
+.demo-muted {
+	opacity: var(--opacity-low-emphasis);
+}
+
+.demo-time {
+	font-variant-numeric: tabular-nums;
+	font-weight: var(--font-weight-bold);
+}

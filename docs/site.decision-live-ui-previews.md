@@ -1,0 +1,26 @@
+# Live UI previews for the projects
+
+Status: accepted
+
+Question: what shows a project on its tile and in the overlay?
+Scope: the preview on the tile and at the top of the project overlay.
+Conclusion: a real, working piece of UI, cut off by its frame. Text can be selected, buttons and fields work. Direction from Tobias (19 Dec 2026), after the SVG visuals of [site.decision-coded-visuals.md](site.decision-coded-visuals.md) (superseded).
+
+## How it works
+
+- `src/components/UiPreview.astro`: a quiet frame and a panel with a window bar. The panel starts inside the frame and runs past its right and bottom edge.
+- `src/demos/*.astro`: one demo per idea, registered in `src/demos/index.ts`. A project picks one with `demo: <key>`.
+- Size comes from the Foundation: the tile renders the demo with `data-size="sm"`, the overlay with `md`. Units inside the panel are `em`, so the whole panel follows the size. No CSS scaling: text stays sharp and targets keep the size the Foundation guarantees (R-03).
+- `src/demos/demo.ts`: one small script for all demos (option groups that set an attribute, steps through a list). It works per demo root, because every demo exists twice on the page.
+
+## Consequences
+
+- The tile is no longer one big link: the UI inside must stay usable. The project opens from its title. Observation: the target size and attaching checks pass with the previews.
+- Controls belong in the top left part of the panel; that part is visible at every width. The frame uses `overflow: clip`, so focusing a cut-off element does not scroll the crop.
+- The demos double as proof of the Foundation (sizes, attaching, color modes) and follow light and dark mode with the page.
+- Hypothesis: real UI reads as hands-on work more than a picture of it, which supports the positioning in the briefing (craft, systems, technical understanding).
+
+## Open questions
+
+- Unknown: which real UI each project shows. The current demos are placeholders with sample data (stations, times, lines) and must not be read as project results.
+- Unknown: whether the overlay should show more than one demo or larger parts of a UI.

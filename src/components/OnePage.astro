@@ -5,6 +5,7 @@
  * Why each element exists: docs/site.decision-minimal-elements.md
  */
 import BaseLayout from '../layouts/BaseLayout.astro';
+import '../demos/demo.css';
 import ProjectCard from './ProjectCard.astro';
 import ProjectDialog from './ProjectDialog.astro';
 import { site } from '../config/site';
@@ -33,7 +34,6 @@ const route = open ? `work/${openSlug}/` : '';
 	alternateRoute={open && !translated.has(openSlug!) ? '' : route}
 	title={open?.data.title}
 	description={open?.data.summary}
-	image={open?.data.cover.src}
 >
 	<div data-home={localePath(lang)} data-home-title={site.name} data-alternate-home={localePath(otherLang(lang))}>
 		<section class="container intro" aria-labelledby="intro-title">
@@ -87,6 +87,7 @@ const route = open ? `work/${openSlug}/` : '';
 
 <script>
 	import '../scripts/project-overlay';
+	import '../demos/demo';
 </script>
 
 <style>

@@ -1,6 +1,8 @@
 # Coded visuals for the projects
 
-Status: exploring
+Status: superseded
+
+Successor: [site.decision-live-ui-previews.md](site.decision-live-ui-previews.md). Direction from Tobias (19 Dec 2026): no SVG visualizations, but real UI with selectable text and working controls. The code described here was removed from the site; it is in the history up to commit `5aa9b2f` (`src/visuals/`, `src/pages/visuals/[name].svg.ts`). The findings on Forma Studio and the mini tool still apply if 3D visuals come back.
 
 Question: how do project visuals get made without PNG or JPEG, as gradient backgrounds and simple 3D objects, and can a small tool come out of Forma Studio (`Tobias-Oberpaul/3d-editor`)?
 Scope: the cover visuals on the tiles and in the project overlay.

@@ -16,6 +16,8 @@ interface Props extends Omit<HTMLAttributes<'a'>, 'type'> {
 	icon?: IconName;
 	/** accessible name for icon-only buttons */
 	label?: string;
+	/** only for buttons, a link cannot be disabled */
+	disabled?: boolean;
 }
 
 const { href, type = 'button', material, size, icon, label, class: className, ...rest } = Astro.props;
@@ -86,5 +88,19 @@ const Tag = href ? 'a' : 'button';
 	.button:focus-visible {
 		outline: 2px solid var(--border-enabled);
 		outline-offset: var(--focus-offset);
+	}
+
+	.button:disabled {
+		background: var(--background-disabled);
+		color: var(--text-disabled);
+		border-color: var(--border-disabled);
+		cursor: default;
+	}
+
+	/* selected state of toggle buttons and segmented controls */
+	.button[aria-pressed='true'] {
+		background: var(--alt-background-enabled);
+		color: var(--alt-text-enabled);
+		border-color: var(--alt-border-enabled-decorative);
 	}
 </style>

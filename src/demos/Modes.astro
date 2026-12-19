@@ -1,0 +1,70 @@
+---
+/** Placeholder demo: color modes of the Foundation, set once on a container and inherited */
+import Button from '../components/Button.astro';
+import type { Lang } from '../i18n/utils';
+
+interface Props {
+	lang: Lang;
+	size: 'sm' | 'md';
+}
+const { lang } = Astro.props;
+const text = {
+	en: {
+		eyebrow: 'Modes',
+		color: 'Color',
+		material: 'Material',
+		card: 'Free cancellation until 24 h before departure',
+	},
+	de: {
+		eyebrow: 'Modi',
+		color: 'Farbe',
+		material: 'Material',
+		card: 'Kostenlos stornierbar bis 24 h vor Abfahrt',
+	},
+}[lang];
+const colors = ['neutral', 'informational', 'successful', 'critical'];
+const materials = ['filled-2', 'vibrant', 'inverted'];
+---
+
+<div class="demo modes" data-demo>
+	<p class="demo__eyebrow">{text.eyebrow}</p>
+	<div data-attached="horizontal" data-demo-set="data-color" role="group" aria-label={text.color}>
+		{
+			colors.map((value, i) => (
+				<Button material="filled-2" data-value={value} aria-pressed={i === 1 ? 'true' : 'false'}>
+					{value}
+				</Button>
+			))
+		}
+	</div>
+	<div data-attached="horizontal" data-demo-set="data-material" role="group" aria-label={text.material}>
+		{
+			materials.map((value, i) => (
+				<Button material="filled-2" data-value={value} aria-pressed={i === 0 ? 'true' : 'false'}>
+					{value}
+				</Button>
+			))
+		}
+	</div>
+	<div class="modes__card" data-demo-target data-color="informational" data-material="filled-2">
+		<p>{text.card}</p>
+	</div>
+</div>
+
+<style>
+	.modes__card {
+		display: grid;
+		gap: 1em;
+		justify-items: start;
+		inline-size: 24em;
+		padding: 1.25em;
+		/* a surface, not a control: fixed radius instead of the rounded shape of controls */
+		border-radius: var(--radius-300);
+		background: var(--background-enabled);
+		color: var(--text-enabled);
+	}
+
+	.modes__card p {
+		margin: 0;
+	}
+</style>

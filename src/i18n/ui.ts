@@ -11,6 +11,7 @@ const en = {
 	'work.type.professional': 'Professional project',
 	'work.type.collaborative': 'Collaborative work',
 	'work.type.independent': 'Independent exploration',
+	'work.preview': 'interactive preview',
 
 	'case.type': 'Type',
 	'case.organization': 'Organization',
@@ -39,6 +40,7 @@ const de: Record<keyof typeof en, string> = {
 	'work.type.professional': 'Berufliches Projekt',
 	'work.type.collaborative': 'Gemeinsame Arbeit',
 	'work.type.independent': 'Eigenes Projekt',
+	'work.preview': 'interaktive Vorschau',
 
 	'case.type': 'Art',
 	'case.organization': 'Organisation',

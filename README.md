@@ -27,7 +27,7 @@ npm run check:product   # Foundation checks (target size, attaching) on every bu
 | Texts of the one-pager: intro, about, experience | `src/data/profile.ts` |
 | Project overlay: layout / behavior | `src/components/ProjectDialog.astro` / `src/scripts/project-overlay.ts` |
 | Projects, one MDX file per language | `src/content/projects/<en\|de>/<slug>.mdx` |
-| Project visuals (coded, no raster images) | `src/visuals/<name>.json` and an optional flat `<name>.svg`, built to `/visuals/<name>.svg` |
+| Project previews: working UI demos | `src/demos/*.astro`, registered in `src/demos/index.ts` |
 | Imprint, privacy policy | `src/pages/[lang]/imprint.astro`, `privacy.astro` |
 | Design tokens (copy) | `src/styles/foundation.css`, update with `npm run sync:foundation` |
 
@@ -39,25 +39,16 @@ The site has as few elements as possible. Why each one exists, what was removed 
 
 Projects open as an overlay (modal dialog) on the one-pager. Every project has its own URL, `/<lang>/work/<slug>/`: opening a project changes the URL without a page load, Back closes it, and the URL can be shared. Loaded directly, the route renders the one-pager with the project open. Escape, the close button and a click beside the panel close it, focus returns to the card. Without JavaScript the links still work and load the project route.
 
-## Visuals
+## Previews
 
-Project visuals are generated at build time as plain SVG, no raster images. Use one in a project as `cover.src: visuals/<name>.svg`.
+Every project shows a real, working piece of UI instead of a picture: text can be selected, buttons and fields work. It sits in a frame and is cut off at the right and bottom edge (`src/components/UiPreview.astro`). The tile renders it with Foundation size `sm`, the overlay with `md`; units inside are `em`, so the whole panel follows the size without scaling.
 
-**Crop (current):** a clean UI panel that starts inside the frame and runs past its right and bottom edge, with a window bar. The content is a flat SVG (`viewBox` 1400 × 760) that colors only with the palette variables, so light and dark mode follow the system:
+- A demo is an Astro component in `src/demos/`, registered in `src/demos/index.ts`. A project picks it with `demo: <key>`.
+- Behavior without own script: a group with `data-demo-set="data-size"` and buttons with `data-value` sets that attribute on the `[data-demo-target]` of the demo; buttons with `data-demo-step="1"` or `"-1"` move `aria-current` through `[data-demo-item]` (`src/demos/demo.ts`).
+- Put controls in the top left part of the panel; that part is visible at every width.
+- The tile opens the project from its title, because the preview itself stays usable.
 
-`var(--surface)` `var(--raised)` `var(--line)` `var(--skeleton)` `var(--muted)` `var(--text)` `var(--accent)` `var(--accent-soft)`
-
-```json
-{
-	"mode": "crop",
-	"source": "hack4rail.svg",
-	"accent": { "light": "#2f9e6e", "dark": "#63d6a4" },
-	"offset": [0.14, 0.2],
-	"bar": true
-}
-```
-
-**Extrude (kept for later):** a gradient background with the shapes of a flat SVG extruded into 3D. Fields: `source`, `background.colors`, `background.seed`, `camera.azimuth`, `camera.elevation`, `depth`, `gap`, `size`; the source may contain rect, circle, ellipse and polygon with hex fills. Set `"mode": "extrude"`. Status and direction: [docs/site.decision-coded-visuals.md](docs/site.decision-coded-visuals.md) `exploring`.
+The current demos are placeholders with sample data. Why previews are live UI: [docs/site.decision-live-ui-previews.md](docs/site.decision-live-ui-previews.md) `accepted`; the SVG visuals before it: [docs/site.decision-coded-visuals.md](docs/site.decision-coded-visuals.md) `superseded`.
 
 ## Languages
 
@@ -70,7 +61,7 @@ Frontmatter fields are defined in `src/content.config.ts`. `type` is `profession
 The body is free MDX, so every project can tell its story in its own structure. Use `###` for headings (the project title is the `h2`). Two components are available without import:
 
 ```mdx
-<Figure src="visuals/hack4rail-flow.svg" alt="User flow of the prototype" caption="…" ratio="16/9" wide />
+<Figure src="work/hack4rail/flow.svg" alt="User flow of the prototype" caption="…" ratio="16/9" wide />
 
 <Gallery>
   <Figure src="…" alt="…" ratio="9/16" />

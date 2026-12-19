@@ -1,0 +1,35 @@
+---
+/** Placeholder demo: components follow the size of their context */
+import Button from '../components/Button.astro';
+import type { Lang } from '../i18n/utils';
+
+interface Props {
+	lang: Lang;
+	size: 'sm' | 'md';
+}
+const { lang, size } = Astro.props;
+const text = {
+	en: { eyebrow: 'Components', title: 'One size, set once', size: 'Size', book: 'Book', details: 'Details', search: 'Search' },
+	de: { eyebrow: 'Komponenten', title: 'Eine Größe, einmal gesetzt', size: 'Größe', book: 'Buchen', details: 'Details', search: 'Suchen' },
+}[lang];
+const sizes = ['sm', 'md', 'lg'];
+---
+
+<div class="demo" data-demo>
+	<p class="demo__eyebrow">{text.eyebrow}</p>
+	<p class="demo__title">{text.title}</p>
+	<div data-attached="horizontal" data-demo-set="data-size" role="group" aria-label={text.size}>
+		{
+			sizes.map((value) => (
+				<Button material="filled-2" data-value={value} aria-pressed={value === size ? 'true' : 'false'}>
+					{value.toUpperCase()}
+				</Button>
+			))
+		}
+	</div>
+	<div class="demo__row" data-demo-target data-size={size}>
+		<Button material="inverted">{text.book}</Button>
+		<Button material="filled-2">{text.details}</Button>
+		<input class="demo-field" type="search" placeholder={text.search} aria-label={text.search} />
+	</div>
+</div>

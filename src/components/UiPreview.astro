@@ -1,0 +1,83 @@
+---
+/**
+ * A real, working piece of UI, cut off by its frame: the panel starts inside the frame and runs
+ * past its right and bottom edge. Text can be selected, controls work.
+ * The size comes from the Foundation (data-size), not from scaling, so text stays sharp and
+ * targets keep their minimum size (R-03). Put controls in the top left part of the panel:
+ * that part is visible at every width.
+ */
+interface Props {
+	/** accessible name of the preview, for example the project title */
+	label: string;
+	/** Foundation size of the UI inside */
+	size?: 'sm' | 'md';
+	/** aspect ratio of the frame */
+	ratio?: string;
+	/** wider than the text column (in the project overlay) */
+	wide?: boolean;
+}
+const { label, size = 'sm', ratio = '4/3', wide = false } = Astro.props;
+---
+
+<div
+	class:list={['ui-preview', { 'ui-preview--wide': wide }]}
+	role="group"
+	aria-label={label}
+	data-material="filled-2"
+	style={`aspect-ratio: ${ratio}`}
+>
+	<div class="ui-preview__panel" data-material="filled-1" data-size={size}>
+		<div class="ui-preview__bar" aria-hidden="true"><span></span><span></span><span></span></div>
+		<div class="ui-preview__content">
+			<slot />
+		</div>
+	</div>
+</div>
+
+<style>
+	.ui-preview {
+		position: relative;
+		overflow: clip;
+		border-radius: var(--radius-300);
+		background: var(--background-enabled);
+	}
+
+	.ui-preview--wide {
+		inline-size: min(var(--page-width) - 2 * var(--page-padding), 100cqi - 2 * var(--page-padding));
+		margin: var(--grouped-content-collections) 50%;
+		translate: -50%;
+	}
+
+	/* the panel has its own width and is cut by the frame, it never squeezes its content */
+	.ui-preview__panel {
+		position: absolute;
+		inset-block-start: 16%;
+		inset-inline-start: 7%;
+		inline-size: max(44em, 110%);
+		min-block-size: 100%;
+		border: var(--border-width) solid var(--border-enabled-decorative);
+		border-radius: var(--radius-300);
+		background: var(--background-enabled);
+		color: var(--text-enabled);
+		font-size: var(--text-font-size);
+		line-height: var(--text-line-height);
+	}
+
+	.ui-preview__bar {
+		display: flex;
+		gap: 0.4em;
+		padding: 0.9em 1em;
+		border-block-end: var(--border-width) solid var(--border-enabled-decorative);
+	}
+
+	.ui-preview__bar span {
+		inline-size: 0.6em;
+		block-size: 0.6em;
+		border-radius: var(--radius-full);
+		background: var(--border-enabled-decorative);
+	}
+
+	.ui-preview__content {
+		padding: 1.5em;
+	}
+</style>

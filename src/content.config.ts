@@ -1,6 +1,7 @@
 import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
+import { demos } from './demos';
 
 /**
  * Projects, one file per language: src/content/projects/<lang>/<slug>.mdx
@@ -19,8 +20,8 @@ const projects = defineCollection({
 		period: z.string(),
 		/** sort order, ascending */
 		order: z.number(),
-		/** path in public/, without the base path. Without src a placeholder is shown */
-		cover: z.object({ src: z.string().optional(), alt: z.string() }),
+		/** working UI preview from src/demos/index.ts, shown on the tile and in the overlay */
+		demo: z.enum(Object.keys(demos) as [keyof typeof demos, ...(keyof typeof demos)[]]),
 		/** hidden in production builds */
 		draft: z.boolean().default(false),
 	}),
