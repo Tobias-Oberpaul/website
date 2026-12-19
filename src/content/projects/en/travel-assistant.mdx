@@ -1,0 +1,55 @@
+---
+title: Travel Assistant
+summary: Train trip planning in one sentence.
+type: independent
+role: Product design, interaction design, front-end
+period: 2026, in development
+order: 2
+demo: travel-assistant
+tldr: Booking a train trip usually means filling in a row of separate fields. In Travel Assistant you describe the trip in one sentence. Recognized parts become editable tags inside the sentence, anything missing is asked one question at a time, and the app shows real connections and hands the chosen one over to bahn.de, SBB or ÖBB. It feels like an AI assistant but runs on deterministic rules in the browser, without calling a language model.
+highlights:
+  - value: AI-like. LLM-free.
+    label: The conversation comes from rules in the browser, so understanding a trip needs no language model and costs nothing per request.
+  - value: One sentence
+    label: Describe the trip as you would say it, instead of filling in origin, destination, date, time, travellers and discounts one by one.
+  - value: Transparent by design
+    label: Every recognized value stays visible in the sentence and can be changed directly.
+---
+
+### The question
+
+Booking a train trip normally means separate fields for origin, destination, date, time, travellers, discount cards and class. What if you could describe the trip in one sentence, and the result stayed understandable, editable and predictable?
+
+Free text is usually handled with large language models. That adds compute, running costs and answers that can differ each time. Can rules feel as fluid and context-aware as an AI assistant, without any language model inference?
+
+### From a sentence to structured information
+
+You type or dictate something like "tomorrow at 9 from Munich to Berlin with my daughter". Day, time, stations and travellers turn into tags right inside the sentence, colored by their kind. Nothing is interpreted behind your back: each tag opens a searchable picker, and when you correct an earlier value, everything that depends on it updates.
+
+<Figure src="work/travel-assistant/sentence.jpg" alt="Input field with the sentence: Sunday 20 December at 09:00 from München Hbf to Berlin Hbf with my daughter; date, time and stations are colored tags" caption="The recognized parts become tags in the sentence: day, time, start and destination." ratio="1600/221" wide eager />
+
+### One question at a time
+
+When something is missing, the assistant asks for it, one question at a time, with likely answers to pick directly. The most probable answer is preselected and confirmed with Enter.
+
+<Figure src="work/travel-assistant/question.jpg" alt="The assistant confirms Friday 25 December to Wien Hbf and asks whether the trip starts at München Hbf, with three answer buttons" caption="Missing start: one question, three answers, the likely one first." ratio="1600/461" wide />
+
+### Real connections, booked where they are sold
+
+Timetables come from [Transitous](https://transitous.org) on open GTFS data, stations from the Trainline station database (about 6,700 searchable). The open data has no fares, so the app shows none and hands the chosen connection over to bahn.de, SBB or ÖBB with the trip details filled in where the operator supports it.
+
+<Figure src="work/travel-assistant/connections.jpg" alt="A list of connections from München Hbf to Berlin Hbf with times, duration, changes and a book button each; the recommended one is highlighted" caption="Connections from the open timetable, the recommended one highlighted, with follow-up options below." ratio="1500/1000" />
+
+### Speaking instead of typing
+
+Dictation is optional. Speech is transcribed in the browser with a local Whisper model, downloaded once when needed, and then handled by the same rules as typed text. "LLM-free" refers to understanding the trip and running the conversation, not to every kind of machine learning.
+
+### How I built it
+
+I conceived and designed the product and directed its technical realization: the interaction model, the information structure, the interface, the requirements, the architecture decisions and the quality checks. I use AI coding agents as development tools and review what they produce; the product decisions are mine. The app itself runs on rules, not on AI.
+
+In a local build, Lighthouse reports 100 for performance, best practices and SEO and 95 for accessibility on desktop, with axe checks across nine interface states. There is no tracking, no cookies and no account. The project is a private exploration and still in development.
+
+### What I learned
+
+Intelligent interaction is more than understanding language. Asking the right question at the right moment, offering relevant choices and making corrections easy can feel fluid with simple, transparent logic. Small details in states, loading behavior and hierarchy decide how good it feels.

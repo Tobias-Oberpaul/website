@@ -1,0 +1,204 @@
+---
+/**
+ * AI Companion: the round display of the device shows what the coding agent does. Pick a state,
+ * the face changes. Drawn with CSS: the shapes are seen through a grid of round points, like the
+ * light points of the display. A sketch of the visual language, not the device's face engine.
+ */
+import Button from '../components/Button.astro';
+import type { Lang } from '../i18n/utils';
+
+interface Props {
+	lang: Lang;
+	size: 'sm' | 'md';
+}
+const { lang } = Astro.props;
+const text = {
+	en: {
+		eyebrow: 'Agent state',
+		states: [
+			{ value: 'ready', label: 'Ready' },
+			{ value: 'working', label: 'Working' },
+			{ value: 'done', label: 'Done' },
+			{ value: 'approval', label: 'Approval' },
+		],
+		display: 'Display of the companion',
+		request: 'git push?',
+		no: 'No',
+		yes: 'Yes',
+		hint: { ready: 'Waiting for the agent', working: 'The agent is working', done: 'Finished: back to the chat', approval: 'Swipe to decide, a tap does nothing' },
+	},
+	de: {
+		eyebrow: 'Status des Agenten',
+		states: [
+			{ value: 'ready', label: 'Bereit' },
+			{ value: 'working', label: 'Arbeitet' },
+			{ value: 'done', label: 'Fertig' },
+			{ value: 'approval', label: 'Freigabe' },
+		],
+		display: 'Display des Companions',
+		request: 'git push?',
+		no: 'Nein',
+		yes: 'Ja',
+		hint: { ready: 'Wartet auf den Agenten', working: 'Der Agent arbeitet', done: 'Fertig: zurück zum Chat', approval: 'Wischen zum Entscheiden, Tippen reicht nicht' },
+	},
+}[lang];
+---
+
+<div class="demo companion" data-demo>
+	<p class="demo__eyebrow">{text.eyebrow}</p>
+	<div data-attached="horizontal" data-demo-set="data-state" role="group" aria-label={text.eyebrow}>
+		{
+			text.states.map((state, i) => (
+				<Button material="filled-2" data-value={state.value} aria-pressed={i === 0 ? 'true' : 'false'}>
+					{state.label}
+				</Button>
+			))
+		}
+	</div>
+	<div class="companion__device" data-demo-target data-state="ready">
+		<div class="companion__screen" data-scheme="dark" data-material="filled-1" role="img" aria-label={text.display}>
+			<div class="companion__face" data-color="yellow" data-material="vibrant" aria-hidden="true">
+				<span class="companion__eye"></span>
+				<span class="companion__eye companion__eye--right"></span>
+				<span class="companion__mouth"></span>
+				<span class="companion__request">{text.request}<br />‹ {text.no} &nbsp; {text.yes} ›</span>
+			</div>
+		</div>
+		<p class="companion__hint">
+			{Object.entries(text.hint).map(([state, hint]) => <span data-for={state}>{hint}</span>)}
+		</p>
+	</div>
+</div>
+
+<style>
+	/* display and its explanation side by side, so the whole face fits into the tile */
+	.companion__device {
+		display: flex;
+		align-items: center;
+		gap: 1.25em;
+	}
+
+	/* the round AMOLED display: always dark, as on the device */
+	.companion__screen {
+		position: relative;
+		flex: none;
+		inline-size: 10em;
+		aspect-ratio: 1;
+		border: 0.5em solid var(--border-enabled-decorative);
+		border-radius: var(--radius-full);
+		background: var(--background-enabled);
+		overflow: hidden;
+	}
+
+	/* everything on the face is seen through a grid of light points */
+	.companion__face {
+		position: absolute;
+		inset: 0;
+		background: none;
+		color: var(--background-enabled);
+		mask: radial-gradient(circle, #000 0.1em, transparent 0.12em) 0 0 / 0.3em 0.3em;
+	}
+
+	.companion__eye {
+		position: absolute;
+		inset-block-start: 30%;
+		inset-inline-start: 22%;
+		inline-size: 2.1em;
+		block-size: 2.5em;
+		border: 0.55em solid currentColor;
+		border-radius: var(--radius-full);
+		transition: translate 0.3s;
+	}
+
+	.companion__eye--right {
+		inset-inline-start: auto;
+		inset-inline-end: 22%;
+	}
+
+	.companion__mouth {
+		position: absolute;
+		inset-block-start: 64%;
+		inset-inline-start: 50%;
+		translate: -50% 0;
+		inline-size: 1.8em;
+		block-size: 0.8em;
+		border-block-end: 0.35em solid currentColor;
+		border-radius: 0 0 1em 1em;
+	}
+
+	.companion__request {
+		position: absolute;
+		inset: 0;
+		display: none;
+		place-content: center;
+		font-family: ui-monospace, Menlo, monospace;
+		font-size: 1em;
+		font-weight: var(--font-weight-bold);
+		line-height: 1.6;
+		text-align: center;
+		text-transform: uppercase;
+	}
+
+	/* working: looking up, the mouth a row of points */
+	[data-state='working'] .companion__eye {
+		translate: 0 -0.5em;
+	}
+
+	[data-state='working'] .companion__mouth {
+		inline-size: 3.2em;
+		block-size: 0.35em;
+		border: 0;
+		border-radius: 0;
+		background: repeating-linear-gradient(90deg, currentColor 0 0.3em, transparent 0.3em 0.6em);
+		animation: companion-work 1.2s steps(4) infinite;
+	}
+
+	/* done: a check mark */
+	[data-state='done'] .companion__mouth {
+		inset-block-start: 60%;
+		inline-size: 1em;
+		block-size: 1.8em;
+		border: 0;
+		border-inline-end: 0.45em solid currentColor;
+		border-block-end: 0.45em solid currentColor;
+		border-radius: 0;
+		rotate: 40deg;
+	}
+
+	/* approval: the request instead of the face */
+	[data-state='approval'] :is(.companion__eye, .companion__mouth) {
+		display: none;
+	}
+
+	[data-state='approval'] .companion__request {
+		display: grid;
+	}
+
+	.companion__hint {
+		margin: 0;
+		opacity: var(--opacity-low-emphasis);
+	}
+
+	.companion__hint span {
+		display: none;
+	}
+
+	[data-state='ready'] [data-for='ready'],
+	[data-state='working'] [data-for='working'],
+	[data-state='done'] [data-for='done'],
+	[data-state='approval'] [data-for='approval'] {
+		display: inline;
+	}
+
+	@keyframes companion-work {
+		to {
+			background-position: 0.6em 0;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		[data-state='working'] .companion__mouth {
+			animation: none;
+		}
+	}
+</style>

@@ -18,6 +18,7 @@ Observation (screenshots of the three references, 19 Dec 2026): one large statem
 | Language switch | The site is bilingual (requirement). |
 | Color mode switch: light, dark, passenger information | Added 19 Dec 2026 on request: the third mode, a minimal allusion to station displays (Foundation color `navy`, origin `#192176`, material `origin`, dark scheme), has no system setting, so it needs a control. Light and dark follow the system until a choice is made. Three attached icon buttons with labels. |
 | Intro: one sentence and one paragraph | The positioning; the first thing a hiring manager reads. |
+| Logo row under the intro | Added 19 Dec 2026 on request: the organizations of the experience list (Deutsche Bahn, SOVYY, Techpilot, Fidor Bank), recognized at a glance before anything is read. One color, the text color, so they stay quiet and work in all three modes. |
 | Section label ("Work", "About") | Names the section for scanning and as heading for screen readers. One quiet style for all. |
 | Decorative border around cards (tiles, cloud cards and photos) | Gives every card a clear edge on the page and in all three color modes. Token `--border-enabled-decorative` (16 % opacity), no contrast requirement (direction from Tobias, 19 Dec 2026). |
 | Project tile: image, title, kind of work | The image carries the work. The kind (professional, collaborative, independent) must be clear at first sight (briefing). |
@@ -25,6 +26,8 @@ Observation (screenshots of the three references, 19 Dec 2026): one large statem
 | Project overlay | Detail without leaving the page; own URL so a project can be shared and opened directly. |
 | Overlay: close button | Required way out besides Escape and Back. |
 | Overlay: title, summary, facts (kind, organization, role, period) | The frame a reader needs before the story: what, where, which role, when. |
+| Overlay: TL;DR | Added 19 Dec 2026 on request: the whole project in a few sentences, for readers who stop after the first screen. |
+| Overlay: up to three highlights in large type | Added 19 Dec 2026 on request: the result of a project at a glance. A number only where it was measured or calculated, with its qualification as note (DB UX Design System); otherwise a short statement (Travel Assistant, AI Companion). No cards, a quiet line above each. |
 | Overlay: free MDX body | Every project tells its story in its own structure (briefing). |
 | About: one paragraph | Who, beyond the projects. |
 | Experience list: role, organization, years | Years and context of experience; recruiters look for it. Details stay in the CV. |

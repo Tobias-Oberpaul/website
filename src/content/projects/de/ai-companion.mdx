@@ -1,0 +1,68 @@
+---
+title: AI Companion
+summary: Die Interaktion mit KI-Agenten aus dem Bildschirm holen.
+type: independent
+role: Konzept, Design, Hardware, Firmware, App und Web
+period: 2026, Prototyp
+order: 3
+demo: ai-companion
+tldr: Coding-Agenten wie Codex arbeiten minutenlang selbstständig, und man verpasst leicht, wann sie fertig sind oder eine Entscheidung brauchen. Der AI Companion ist ein kleines Gerät für den Schreibtisch mit rundem Display. Ein animiertes Gesicht zeigt, ob der Agent bereit ist, zuhört, arbeitet, fertig ist oder eine Freigabe braucht. Eine bewusste Wischgeste beantwortet eine Anfrage, und wer die Taste hält, diktiert die nächste Anweisung, transkribiert lokal auf dem Computer. Ich habe es komplett gestaltet und gebaut, vom Konzept über Gehäuse und Firmware bis zur Desktop-App und Website.
+highlights:
+  - value: Raus aus dem Bildschirm
+    label: Der Zustand des Agenten steht auf dem Tisch. Man bemerkt ihn, ohne den Chat zu beobachten.
+  - value: Eine gemeinsame Engine
+    label: Dieselbe Gesichts-Engine läuft auf dem Gerät und per WebAssembly im Browser.
+  - value: Sprache bleibt lokal
+    label: Diktate werden auf dem Computer mit whisper.cpp transkribiert. Audio geht an keinen Cloud-Dienst.
+---
+
+### Die Frage
+
+Coding-Agenten wie Codex, Kiro und Claude Code arbeiten minutenlang selbstständig. Ist die Aufmerksamkeit in einem anderen Fenster, verpasst man leicht den Moment, in dem ein Agent fertig ist oder eine Entscheidung braucht. Wie bleibt man im Bild und kann reagieren, ohne den Chat zu beobachten oder die eigene Arbeit zu unterbrechen?
+
+### Ein Gesicht statt einer Oberfläche
+
+Ein kleiner Begleiter zeigt den Zustand des Agenten mit einem animierten Gesicht, raus aus dem Bildschirm und hinein in den Raum. Das runde Display setzt Augen, Ausdrücke, Menüs, Zahlen und Icons aus runden Lichtpunkten zusammen. Eine Akzentfarbe und Unterschiede in der Helligkeit trennen die Zustände. Drei Charaktere (DOT, MONS und BIT) haben eigene Augen, Ausdrücke und Stimmen.
+
+<Gallery>
+	<Figure src="work/ai-companion/idle.jpg" alt="Der Companion mit ruhigem Gesicht: zwei runde Augen und ein kleines Lächeln" caption="Bereit" ratio="1000/897" eager />
+	<Figure src="work/ai-companion/working.jpg" alt="Der Companion blickt nach oben, der Mund konzentriert" caption="Arbeitet" ratio="1000/897" />
+	<Figure src="work/ai-companion/done.jpg" alt="Der Companion mit einem Haken als Mund" caption="Fertig" ratio="1000/897" />
+	<Figure src="work/ai-companion/approval.jpg" alt="Das Display zeigt die Anfrage CODEX git push origin main mit Nein und Ja" caption="Freigabe: die Anfrage selbst, beantwortet mit einer Wischgeste" ratio="1000/897" />
+</Gallery>
+
+### Gestalten für 39 Millimeter
+
+Das runde AMOLED-Display misst etwa 38,8 mm bei 480 × 480 Pixeln. Größe, Lesbarkeit und Bedienung führten zu festen Regeln:
+
+- Zielflächen sind mindestens 88 px groß, etwa 7 mm.
+- Eine Seite mit nur einer Einstellung nutzt den ganzen Bildschirm als Eingabe.
+- Doppeltippen führt immer zurück.
+- Eine folgenreiche Entscheidung braucht eine bewusste Wischgeste von mindestens 110 px, nie ein Tippen.
+- Riskante Befehle fragen auch im automatischen Modus nach.
+
+Die Freigaberegeln sind Gestaltungsabsicht und umgesetztes Verhalten in der getesteten Integration, keine Sicherheitsgarantie.
+
+### Interaktionsregeln als eigene Ebene
+
+Gesten sind in einer zentralen Zuordnung von Eingabe und Kontext zu Aktion festgelegt. Jeder Zustand erlaubt nur die Gesten, die dort sinnvoll sind. So konkurrieren nie zwei Verhalten um dieselbe Geste, und Sonderfälle bleiben selten.
+
+### Gehäuse und Identität aus einer Form
+
+Das Gehäuse entsteht in einem eigenen parametrischen Editor aus weichen geometrischen Formen und wird in transparentem TPU gedruckt. Eine Prüfung schätzt Stabilität und Belastbarkeit beim Tippen; das ist eine Berechnung, kein physischer Test. Aus derselben Form entstehen Logo, Favicon und App-Icons. Der Editor zeigt Gehäuse und animiertes Gesicht live.
+
+### Ein Produkt, keine Einzelteile
+
+Ein ESP32-S3 mit rundem Display, Touch, Mikrofon, Lautsprecher, Bewegungssensor und Akku führt die Firmware aus. Eine portable Gesichts-Engine in C läuft auf dem Gerät und per WebAssembly im Browser, damit die Web-Vorschau dieselben Zustände zeigt wie das Gerät und keine Nachbildung. Eine Desktop-App für Windows und macOS verbindet sich per Bluetooth oder USB und erhält die Ereignisse des Agenten über Hooks. Auf der [Produkt-Website](https://tobias-oberpaul.github.io/aic/de/) kann man das 3D-Modell drehen, Gesten und Zustände ausprobieren und eine Live-Demo der [Desktop-App](https://github.com/Tobias-Oberpaul/aic-app) nutzen.
+
+### Stand
+
+Ein funktionierender Prototyp, den ich täglich nutze. Firmware 0.1.4, eine Desktop-App für Windows und macOS und eine öffentliche Website mit Dokumentation und Einrichtung. Getestet vor allem mit Codex Desktop unter Windows und mit Bluetooth-Verbindungen zu mehreren Computern; die Integrationen für Kiro und Claude Code sind experimentell. Es ist kein kommerzielles Produkt.
+
+### Wie ich es gebaut habe
+
+Ich habe das Projekt von Grund auf konzipiert, gestaltet und entwickelt: Produktkonzept, Interaktionsdesign, Gehäuse, Firmware, Desktop-App und Website. Für die Umsetzung nutze ich KI-Coding-Agenten, steuere ihre Arbeit und prüfe die Ergebnisse; Produkt-, Design- und Technikentscheidungen treffe ich.
+
+### Was ich gelernt habe
+
+Eine gute physische Interaktion ist keine verkleinerte Desktop-Oberfläche. Die Größe des Geräts, die Aufmerksamkeit der Nutzenden und die Folgen einer Aktion bestimmen, wie Informationen und Gesten funktionieren. Diese Grenzen als Teil des Systems zu behandeln, hat das Erlebnis über Hardware und Software hinweg stimmig gemacht.

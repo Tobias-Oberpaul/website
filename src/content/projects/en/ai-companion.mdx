@@ -1,0 +1,68 @@
+---
+title: AI Companion
+summary: Bringing AI agent interaction beyond the screen.
+type: independent
+role: Concept, design, hardware, firmware, app and web
+period: 2026, prototype
+order: 3
+demo: ai-companion
+tldr: Coding agents like Codex work on their own for minutes, and it is easy to miss when they finish or need a decision. AI Companion is a small desk device with a round display. An animated face shows whether the agent is ready, listening, working, done or asking for approval. A deliberate swipe answers a request, and holding the button dictates the next instruction, transcribed locally on the computer. I designed and built it end to end, from the concept to the enclosure, firmware, desktop app and website.
+highlights:
+  - value: Beyond the screen
+    label: The agent's state sits on the desk, so you notice it without watching the chat.
+  - value: One shared engine
+    label: The same face engine runs on the device and, through WebAssembly, in the browser.
+  - value: Local speech
+    label: Dictation is transcribed on the computer with whisper.cpp. Audio does not go to a cloud service.
+---
+
+### The question
+
+Coding agents such as Codex, Kiro and Claude Code work independently for minutes. Once your attention is in another window, it is easy to miss the moment an agent finishes or needs a decision. How can you stay aware of what the agent does and respond to it, without watching the chat or breaking off your current task?
+
+### A face instead of an interface
+
+A small physical companion shows the agent's state with an animated face, out of the screen and into the room. The round display composes eyes, expressions, menus, numbers and icons from round points of light. One accent color and differences in brightness separate the states. Three characters (DOT, MONS and BIT) have their own eyes, expressions and voices.
+
+<Gallery>
+	<Figure src="work/ai-companion/idle.jpg" alt="The companion with a calm face: two round eyes and a small smile" caption="Ready" ratio="1000/897" eager />
+	<Figure src="work/ai-companion/working.jpg" alt="The companion looking up with a focused mouth" caption="Working" ratio="1000/897" />
+	<Figure src="work/ai-companion/done.jpg" alt="The companion with a check mark as mouth" caption="Done" ratio="1000/897" />
+	<Figure src="work/ai-companion/approval.jpg" alt="The display shows the request CODEX git push origin main with No and Yes" caption="Approval: the request itself, answered with a swipe" ratio="1000/897" />
+</Gallery>
+
+### Designing for 39 millimeters
+
+The round AMOLED display is about 38.8 mm across with 480 × 480 pixels. Size, legibility and touch led to fixed rules:
+
+- Targets are at least 88 px, about 7 mm.
+- A page with a single setting uses the whole screen as input.
+- A double tap always goes back.
+- A consequential decision needs a deliberate swipe of at least 110 px, never a tap.
+- Risky commands ask for confirmation even in automatic mode.
+
+The approval rules are design intent and implemented behavior in the tested integration, not a security guarantee.
+
+### Interaction rules as their own layer
+
+Gestures are defined in one central mapping from input and context to action. Each state allows only the gestures that make sense there, so two behaviors never compete for the same gesture and special cases stay rare.
+
+### Enclosure and identity from one form
+
+The enclosure is generated in a custom parametric editor from soft geometric forms and printed in transparent TPU. A design check estimates stability and resistance to tapping; that is a calculation, not a physical test. The same form generates the logo, the favicon and the app icons. The editor previews the enclosure and the animated face live.
+
+### One product, not parts
+
+An ESP32-S3 with round display, touch, microphone, speaker, motion sensor and battery runs the firmware. A portable face engine written in C runs on the device and, through WebAssembly, in the browser, so the web preview shows the same states as the device instead of a copy. A desktop app for Windows and macOS connects over Bluetooth or USB and receives the agent's events through hooks. The [product website](https://tobias-oberpaul.github.io/aic/) lets you turn the 3D model, try the gestures and states, and use a live demo of the [desktop app](https://github.com/Tobias-Oberpaul/aic-app).
+
+### Status
+
+A working prototype that I use every day. Firmware 0.1.4, a desktop app for Windows and macOS and a public website with documentation and setup. Tested mainly with Codex Desktop on Windows and with Bluetooth connections to several computers; the Kiro and Claude Code integrations are experimental. It is not a commercial product.
+
+### How I built it
+
+I conceived, designed and developed the project from the ground up: product concept, interaction design, enclosure, firmware, desktop app and website. I use AI coding agents to implement, direct their work and review the results; the product, design and technical decisions are mine.
+
+### What I learned
+
+A good physical interaction is not a small copy of a desktop UI. The size of the device, the user's attention and the consequence of an action decide how information and gestures work. Treating these limits as part of the system made the experience coherent across hardware and software.

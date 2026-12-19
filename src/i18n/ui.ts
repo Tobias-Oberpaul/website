@@ -23,6 +23,9 @@ const en = {
 	'case.role': 'Role',
 	'case.period': 'Period',
 	'case.close': 'Close project',
+	'case.tldr': 'TL;DR',
+	'case.highlights': 'Highlights',
+	'about.logos': 'Where I have worked',
 
 	'about.title': 'About',
 	'about.present': 'today',
@@ -75,6 +78,9 @@ const de: Record<keyof typeof en, string> = {
 	'case.role': 'Rolle',
 	'case.period': 'Zeitraum',
 	'case.close': 'Projekt schließen',
+	'case.tldr': 'TL;DR',
+	'case.highlights': 'Highlights',
+	'about.logos': 'Wo ich gearbeitet habe',
 
 	'about.title': 'Über mich',
 	'about.present': 'heute',

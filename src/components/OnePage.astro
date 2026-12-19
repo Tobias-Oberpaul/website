@@ -12,8 +12,8 @@ import Button from './Button.astro';
 import CloudDialog from './CloudDialog.astro';
 import ProjectDialog from './ProjectDialog.astro';
 import { site } from '../config/site';
-import { profile } from '../data/profile';
-import { localePath, otherLang, useTranslations, type Lang } from '../i18n/utils';
+import { logos, profile } from '../data/profile';
+import { localePath, otherLang, useTranslations, withBase, type Lang } from '../i18n/utils';
 import { getProjects, slugOf } from '../lib/projects';
 
 interface Props {
@@ -43,6 +43,18 @@ const route = open ? `work/${openSlug}/` : cloudOpen ? 'explore/' : '';
 		<section class="container intro" aria-labelledby="intro-title">
 			<h1 class="intro__title" id="intro-title">{intro.title}</h1>
 			<p class="intro__text" data-emphasis="low">{intro.text}</p>
+			<ul class="logos" role="list" aria-label={t('about.logos')}>
+				{
+					logos.map((logo) => (
+						<li
+							class="logos__item"
+							role="img"
+							aria-label={logo.name}
+							style={`--logo: url('${withBase(logo.src)}'); --ratio: ${logo.ratio}; --scale: ${logo.scale}`}
+						/>
+					))
+				}
+			</ul>
 		</section>
 
 		<section class="container section" id="work" aria-labelledby="work-title">
@@ -127,6 +139,29 @@ const route = open ? `work/${openSlug}/` : cloudOpen ? 'explore/' : '';
 		color: var(--text-enabled);
 		font-size: var(--font-size-h5);
 		line-height: var(--line-height-h5);
+	}
+
+	/*
+	 * Logos of the organizations from the experience list, in one row under the intro: recognized
+	 * at a glance before reading. Drawn in the text color through a mask, so they work in all three
+	 * color modes without colored originals. Their heights are balanced by eye (--scale).
+	 */
+	.logos {
+		--logo-height: var(--base-size-700);
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--grouped-content-elements) var(--base-size-1200);
+		margin: var(--grouped-content-collections) 0 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.logos__item {
+		block-size: calc(var(--logo-height) * var(--scale));
+		inline-size: calc(var(--logo-height) * var(--scale) * var(--ratio));
+		background: var(--text-enabled);
+		mask: var(--logo) center / contain no-repeat;
 	}
 
 	.work {

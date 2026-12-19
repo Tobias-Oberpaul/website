@@ -1,0 +1,109 @@
+---
+/**
+ * Travel Assistant: a journey in one sentence. The recognized parts are tags inside the sentence;
+ * what is missing is asked one question at a time, and the answer becomes a tag as well.
+ * Sample data, no timetable query.
+ */
+import Button from '../components/Button.astro';
+import type { Lang } from '../i18n/utils';
+
+interface Props {
+	lang: Lang;
+	size: 'sm' | 'md';
+}
+const { lang } = Astro.props;
+const text = {
+	en: {
+		eyebrow: 'Plan a train trip',
+		day: 'tomorrow',
+		at: 'at',
+		from: 'from',
+		to: 'to',
+		question: 'Who is travelling?',
+		answers: [
+			{ value: 'solo', label: 'Just me', tag: 'alone' },
+			{ value: 'two', label: 'Two of us', tag: '2 adults' },
+			{ value: 'child', label: 'With a child', tag: '1 adult, 1 child' },
+		],
+		with: 'with',
+	},
+	de: {
+		eyebrow: 'Bahnreise planen',
+		day: 'morgen',
+		at: 'um',
+		from: 'von',
+		to: 'nach',
+		question: 'Wer reist mit?',
+		answers: [
+			{ value: 'solo', label: 'Nur ich', tag: 'allein' },
+			{ value: 'two', label: 'Zu zweit', tag: '2 Erwachsene' },
+			{ value: 'child', label: 'Mit Kind', tag: '1 Erwachsener, 1 Kind' },
+		],
+		with: 'mit',
+	},
+}[lang];
+---
+
+<div class="demo travel" data-demo>
+	<p class="demo__eyebrow">{text.eyebrow}</p>
+	<p class="travel__sentence" data-demo-target data-answer="">
+		<span class="travel__tag" data-color="red" data-material="filled-2">{text.day}</span>
+		{text.at}
+		<span class="travel__tag" data-color="green" data-material="filled-2">9:00</span>
+		{text.from}
+		<span class="travel__tag" data-color="blue" data-material="filled-2">München Hbf</span>
+		{text.to}
+		<span class="travel__tag" data-color="blue" data-material="filled-2">Berlin Hbf</span>
+		{
+			text.answers.map((answer) => (
+				<span class="travel__answer" data-for={answer.value}>
+					· <span class="travel__tag" data-color="violet" data-material="filled-2">{answer.tag}</span>
+				</span>
+			))
+		}
+	</p>
+	<p class="travel__question">{text.question}</p>
+	<div class="demo__row" data-demo-set="data-answer" role="group" aria-label={text.question}>
+		{
+			text.answers.map((answer) => (
+				<Button material="filled-2" data-value={answer.value} aria-pressed="false">
+					{answer.label}
+				</Button>
+			))
+		}
+	</div>
+</div>
+
+<style>
+	.travel__sentence {
+		max-inline-size: 30em;
+		margin: 0;
+		font-size: 1.25em;
+		line-height: 2;
+	}
+
+	/* a recognized value: colored by its kind (day, time, station, travellers) like in the product */
+	.travel__tag {
+		padding: 0.15em 0.5em;
+		border-radius: var(--radius-full);
+		background: var(--background-enabled);
+		color: var(--text-enabled);
+		white-space: nowrap;
+	}
+
+	/* the answer appears in the sentence as a tag of its own */
+	.travel__answer {
+		display: none;
+	}
+
+	.travel__sentence[data-answer='solo'] [data-for='solo'],
+	.travel__sentence[data-answer='two'] [data-for='two'],
+	.travel__sentence[data-answer='child'] [data-for='child'] {
+		display: inline;
+	}
+
+	.travel__question {
+		margin: 0;
+		font-weight: var(--font-weight-bold);
+	}
+</style>

@@ -18,6 +18,16 @@ const projects = defineCollection({
 		organization: z.string().optional(),
 		role: z.string(),
 		period: z.string(),
+		/** the whole project in a few sentences, shown first in the overlay */
+		tldr: z.string().optional(),
+		/**
+		 * At most three results in large type. A number only where it was measured or calculated,
+		 * with the qualification as note; otherwise a short statement. Never invented values.
+		 */
+		highlights: z
+			.array(z.object({ value: z.string(), label: z.string(), note: z.string().optional() }))
+			.max(3)
+			.optional(),
 		/** sort order, ascending */
 		order: z.number(),
 		/** working UI preview from src/demos/index.ts, shown on the tile and in the overlay */

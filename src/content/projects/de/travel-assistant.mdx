@@ -1,0 +1,55 @@
+---
+title: Travel Assistant
+summary: Eine Bahnreise in einem Satz planen.
+type: independent
+role: Produktdesign, Interaktionsdesign, Frontend
+period: 2026, in Entwicklung
+order: 2
+demo: travel-assistant
+tldr: Wer eine Bahnreise bucht, füllt meist eine Reihe einzelner Felder aus. Im Travel Assistant beschreibt man die Reise in einem Satz. Erkannte Angaben werden zu bearbeitbaren Tags im Satz, Fehlendes wird mit je einer Frage geklärt, und die App zeigt echte Verbindungen und übergibt die gewählte an bahn.de, SBB oder ÖBB. Es fühlt sich an wie ein KI-Assistent, läuft aber mit festen Regeln im Browser, ohne ein Sprachmodell aufzurufen.
+highlights:
+  - value: Wie KI. Ohne LLM.
+    label: Das Gespräch entsteht aus Regeln im Browser. Eine Reise zu verstehen braucht kein Sprachmodell und kostet nichts pro Anfrage.
+  - value: Ein Satz
+    label: Die Reise so beschreiben, wie man sie sagen würde, statt Start, Ziel, Tag, Zeit, Reisende und Ermäßigung einzeln einzutragen.
+  - value: Nachvollziehbar
+    label: Jede erkannte Angabe bleibt im Satz sichtbar und lässt sich direkt ändern.
+---
+
+### Die Frage
+
+Eine Bahnreise zu buchen heißt meist: einzelne Felder für Start, Ziel, Tag, Zeit, Reisende, Ermäßigung und Klasse. Was wäre, wenn man die Reise in einem Satz beschreiben könnte und das Ergebnis verständlich, bearbeitbar und vorhersehbar bliebe?
+
+Freitext wird meist mit großen Sprachmodellen verarbeitet. Das kostet Rechenleistung, laufende Gebühren und liefert nicht jedes Mal dieselbe Antwort. Können Regeln sich so flüssig und kontextbewusst anfühlen wie ein KI-Assistent, ganz ohne Sprachmodell?
+
+### Vom Satz zur strukturierten Angabe
+
+Man tippt oder diktiert etwa „morgen um 9 von München nach Berlin mit meiner Tochter“. Tag, Uhrzeit, Bahnhöfe und Reisende werden direkt im Satz zu Tags, farbig nach ihrer Art. Nichts wird im Verborgenen interpretiert: Jeder Tag öffnet eine durchsuchbare Auswahl, und wer eine frühere Angabe korrigiert, sieht alles davon Abhängige aktualisiert.
+
+<Figure src="work/travel-assistant/sentence.jpg" alt="Eingabefeld mit dem Satz: So, 20.12. um 09:00 von München Hbf nach Berlin Hbf mit meiner Tochter; Tag, Zeit und Bahnhöfe sind farbige Tags" caption="Die erkannten Angaben werden zu Tags im Satz: Tag, Uhrzeit, Start und Ziel." ratio="1600/221" wide eager />
+
+### Eine Frage nach der anderen
+
+Fehlt etwas, fragt der Assistent danach, eine Frage nach der anderen, mit passenden Antworten zum direkten Auswählen. Die wahrscheinlichste Antwort ist vorausgewählt und wird mit Enter bestätigt.
+
+<Figure src="work/travel-assistant/question.jpg" alt="Der Assistent bestätigt Fr, 25.12. nach Wien Hbf und fragt, ob die Reise in München Hbf beginnt, mit drei Antwort-Buttons" caption="Start fehlt: eine Frage, drei Antworten, die wahrscheinliche zuerst." ratio="1600/461" wide />
+
+### Echte Verbindungen, gebucht beim Anbieter
+
+Die Fahrpläne kommen von [Transitous](https://transitous.org) auf offenen GTFS-Daten, die Bahnhöfe aus der Trainline-Bahnhofsdatenbank (rund 6.700 durchsuchbar). Offene Daten enthalten keine Preise, deshalb zeigt die App keine und übergibt die gewählte Verbindung an bahn.de, SBB oder ÖBB, mit vorausgefüllten Reisedaten, wo der Anbieter das unterstützt.
+
+<Figure src="work/travel-assistant/connections.jpg" alt="Eine Liste von Verbindungen von München Hbf nach Berlin Hbf mit Zeiten, Dauer, Umstiegen und je einem Buchen-Button; die empfohlene ist hervorgehoben" caption="Verbindungen aus dem offenen Fahrplan, die empfohlene hervorgehoben, darunter passende nächste Schritte." ratio="1500/1000" />
+
+### Sprechen statt tippen
+
+Diktieren ist optional. Die Sprache wird im Browser mit einem lokalen Whisper-Modell transkribiert, das nur bei Bedarf einmal geladen wird, und dann von denselben Regeln verarbeitet wie getippter Text. „Ohne LLM“ bezieht sich auf das Verstehen der Reise und die Gesprächsführung, nicht auf jede Art von maschinellem Lernen.
+
+### Wie ich es gebaut habe
+
+Ich habe das Produkt konzipiert und gestaltet und die technische Umsetzung gesteuert: Interaktionsmodell, Informationsstruktur, Oberfläche, Anforderungen, Architekturentscheidungen und Qualitätsprüfung. KI-Coding-Agenten nutze ich als Entwicklungswerkzeug und prüfe, was sie liefern; die Produktentscheidungen treffe ich. Die App selbst arbeitet mit Regeln, nicht mit KI.
+
+In einem lokalen Build misst Lighthouse auf dem Desktop 100 für Performance, Best Practices und SEO und 95 für Barrierefreiheit, dazu axe-Prüfungen über neun Zustände der Oberfläche. Es gibt kein Tracking, keine Cookies und kein Konto. Das Projekt ist eine private Exploration und noch in Entwicklung.
+
+### Was ich gelernt habe
+
+Intelligente Interaktion ist mehr als Sprachverständnis. Die richtige Frage im richtigen Moment, passende Auswahlmöglichkeiten und einfache Korrekturen fühlen sich auch mit einfacher, nachvollziehbarer Logik flüssig an. Kleine Details bei Zuständen, Ladeverhalten und Hierarchie entscheiden, wie gut es sich anfühlt.

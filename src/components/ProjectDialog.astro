@@ -27,7 +27,7 @@ interface Props {
 const { project, lang, open = false, hasTranslation } = Astro.props;
 const t = useTranslations(lang);
 const slug = slugOf(project);
-const { title, summary, type, organization, role, period, demo } = project.data;
+const { title, summary, type, organization, role, period, demo, tldr, highlights = [] } = project.data;
 const Demo = demos[demo];
 const { Content } = await render(project);
 const facts = [
@@ -67,6 +67,34 @@ const id = `project-${slug}`;
 					))
 				}
 			</dl>
+
+			{
+				tldr && (
+					<p class="project-dialog__tldr">
+						<span class="project-dialog__tldr-label">{t('case.tldr')}</span> {tldr}
+					</p>
+				)
+			}
+
+			{
+				highlights.length > 0 && (
+					<dl class="highlights" aria-label={t('case.highlights')}>
+						{highlights.map((item) => (
+							<div class="highlights__item">
+								<dt class="highlights__value" data-number={/^[\d€$£]/.test(item.value) ? '' : undefined}>
+									{item.value}
+								</dt>
+								<dd class="highlights__label">{item.label}</dd>
+								{item.note && (
+									<dd class="highlights__note" data-emphasis="low">
+										{item.note}
+									</dd>
+								)}
+							</div>
+						))}
+					</dl>
+				)
+			}
 
 			<UiPreview label={`${title}: ${t('work.preview')}`} size="md" ratio="16/9" wide>
 				<Demo lang={lang} size="md" />
@@ -183,6 +211,72 @@ const id = `project-${slug}`;
 
 	.project-dialog__facts dd {
 		margin: 0;
+	}
+
+	/* the whole project in a few sentences, before anything else is read */
+	.project-dialog__tldr {
+		margin-block: var(--grouped-content-collections);
+		font-size: var(--font-size-h6);
+		line-height: var(--line-height-h6);
+	}
+
+	.project-dialog__tldr-label {
+		font-weight: var(--font-weight-bold);
+	}
+
+	/*
+	 * Results in large type, no cards: a quiet line above each, like the facts. A number is set
+	 * larger than a statement; the note says what the number means (estimate, indicator, date).
+	 */
+	/* as wide as the preview below it, so large numbers fit on one line */
+	.highlights {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+		gap: var(--grouped-content-collections) var(--grouped-content-elements);
+		inline-size: min(var(--page-width) - 2 * var(--page-padding), 100cqi - 2 * var(--page-padding));
+		margin: var(--grouped-content-collections) 50%;
+		translate: -50%;
+	}
+
+	.highlights__item {
+		display: grid;
+		align-content: start;
+		gap: var(--base-size-200);
+		padding-block-start: var(--grouped-content-elements);
+		border-block-start: var(--border-width) solid var(--border-enabled-decorative);
+	}
+
+	.highlights__value {
+		font-size: var(--font-size-h4);
+		line-height: var(--line-height-h4);
+		font-weight: var(--font-weight-bold);
+		letter-spacing: -0.01em;
+		text-wrap: balance;
+	}
+
+	.highlights__value[data-number] {
+		font-size: var(--font-size-h2);
+		line-height: var(--line-height-h2);
+		font-weight: var(--font-weight-regular);
+		letter-spacing: -0.02em;
+		font-variant-numeric: tabular-nums;
+		white-space: nowrap;
+	}
+
+	/* section headings of the story stay below the project title */
+	.project-dialog__content :global(.prose h3) {
+		font-size: var(--font-size-h5);
+		line-height: var(--line-height-h5);
+	}
+
+	.highlights dd {
+		margin: 0;
+	}
+
+	.highlights__note {
+		color: var(--text-enabled);
+		font-size: var(--font-size-small);
+		line-height: var(--line-height-small);
 	}
 
 	@media (width < 48em) {
