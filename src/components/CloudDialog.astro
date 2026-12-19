@@ -341,7 +341,8 @@ const placeData = (slot: number) => points[order[slot]];
 				// cards cannot be hit; beside an active card the others recede far out of focus
 				const depth = Math.max(0, Math.min(1, (-z - 0.2) / 0.3));
 				const aside = active && active !== item;
-				const blur = aside ? 16 : Math.round(Math.max(0, Math.min(1, (0.9 + z) / 0.6)) * 8);
+				// in the overview only beyond the ring of neighbours (about 50° out), and gently
+				const blur = aside ? 16 : Math.round(Math.max(0, Math.min(1, (0.65 + z) / 0.45)) * 4);
 				item.element.style.opacity = (depth * (aside ? 0.4 : 1)).toFixed(2);
 				item.element.style.setProperty('--blur', blur && depth > 0.05 ? `blur(${blur}px)` : 'none');
 				item.element.toggleAttribute('data-away', depth < 0.05);
@@ -505,10 +506,10 @@ const placeData = (slot: number) => points[order[slot]];
 			if (!item || target.closest('a')) return null;
 			const life = item.classList.contains('cloud__item--life');
 			// the life card plays at once, it is not brought to the middle first
-			// every tip names what it is about: the event, or the motif of the photo
+			// an event names itself in its caption below, which slides out on hover; a photo tip names the motif
 			const name = (template: string | undefined, value: string | null | undefined) => template?.replace('{name}', value?.trim() ?? '');
 			if (life) return tip.dataset.tipLife;
-			if (!item.hasAttribute('data-active')) return name(tip.dataset.tipEvent, item.querySelector('h3')?.textContent);
+			if (!item.hasAttribute('data-active')) return tip.dataset.tipEvent;
 			const photo = target.closest<HTMLElement>('.photo-card');
 			if (photo) return name(tip.dataset.tipPhoto, photo.dataset.motif);
 			return null;
@@ -750,12 +751,14 @@ const placeData = (slot: number) => points[order[slot]];
 	/*
 	 * Chromium clips the content of a 3D-transformed element that overflows to its left (or top).
 	 * The fanned photos would be cut there, so every item gets room on both sides as padding;
-	 * the padding is not hit, only the content.
+	 * the padding is not hit, only the content. A turned item whose caption slides out below its
+	 * box disappears completely, so there is room above and below as well.
 	 */
 	.cloud__item {
 		position: absolute;
 		box-sizing: content-box;
 		padding-inline: calc(1.6 * min(21rem, 70vw));
+		padding-block: 12rem;
 		pointer-events: none;
 		inline-size: min(21rem, 70vw);
 		transform: translate(-50%, -50%) rotateY(var(--a)) rotateX(var(--b)) translateZ(calc(-1 * var(--r)));
@@ -779,9 +782,9 @@ const placeData = (slot: number) => points[order[slot]];
 		z-index: 1;
 	}
 
-	/* the core piece: about twice the size of the other cards; the spread keeps room around it */
+	/* the core piece: twice the width of the other cards; the spread keeps room around it */
 	.cloud__item--life {
-		inline-size: min(38rem, 84vw);
+		inline-size: min(42rem, 84vw);
 	}
 
 
@@ -918,12 +921,12 @@ const placeData = (slot: number) => points[order[slot]];
 		opacity: 0.4;
 	}
 
-	/* the other photos of the stack go out of focus, like the cards around an active one */
-	.photo-card img {
+	/* the other photos of the stack go out of focus, with their shape, like the cards around an active one */
+	.photo-card {
 		transition: filter 0.2s;
 	}
 
-	.cloud__item[data-active] .stack[data-lifted] .stack__photo:not([data-on-top]) .photo-card img {
+	.cloud__item[data-active] .stack[data-lifted] .stack__photo:not([data-on-top]) .photo-card {
 		filter: blur(6px);
 	}
 
@@ -1011,7 +1014,9 @@ const placeData = (slot: number) => points[order[slot]];
 		justify-self: center;
 	}
 
-	.cloud__item:is([data-active], :has(:focus-visible)) .stack .stack__info {
+	/* on hover already, before the click: the tooltip then only says what the click does */
+	.cloud__item:is([data-active], :has(:focus-visible)) .stack .stack__info,
+	.cloud__sphere:not([data-has-active], [data-dragging]) .cloud__item:not([data-away]) .stack:hover .stack__info {
 		opacity: 1;
 		translate: 0 0;
 		pointer-events: auto;
