@@ -46,6 +46,8 @@ const { events } = JSON.parse(readFileSync(join(references, 'events.json'), 'utf
 const outEvents = [];
 let skipped = 0;
 for (const event of events) {
+	// published: false keeps an event in the reference data without showing it
+	if (event.published === false) continue;
 	const photos = [];
 	for (const photo of event.photos) {
 		// photos with other people only when Tobias released them (released: true)

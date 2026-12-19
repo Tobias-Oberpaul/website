@@ -28,6 +28,7 @@ const places: Record<string, Record<Lang, string>> = {
 	Wien: { en: 'Vienna', de: 'Wien' },
 	'Wien (ÖBB Open Innovation Factory)': { en: 'Vienna, ÖBB Open Innovation Factory', de: 'Wien, ÖBB Open Innovation Factory' },
 	'Bern (SBB)': { en: 'Bern, SBB', de: 'Bern, SBB' },
+	'Frankfurt (Silberturm)': { en: 'Frankfurt, Silberturm', de: 'Frankfurt, Silberturm' },
 	print: { en: 'Print', de: 'Print' },
 };
 
@@ -95,6 +96,10 @@ const motifsDe: Record<string, string> = {
 	'Workshop with cards on the floor': 'Workshop mit Karten auf dem Boden',
 	'Working at the long table': 'Arbeiten am langen Tisch',
 	'Castle ruin': 'Burgruine',
+	'Open Source Workshop on the screen': 'Open Source Workshop auf dem Bildschirm',
+	'Hall at the top of the Silberturm': 'Saal oben im Silberturm',
+	'View over Frankfurt from the Silberturm': 'Blick über Frankfurt vom Silberturm',
+	'Frankfurt skyline at night': 'Frankfurter Skyline bei Nacht',
 	'Teams at work in the factory': 'Teams bei der Arbeit in der Factory',
 	'Pitch with the journey display': 'Pitch mit der Reiseanzeige',
 	'Team Choo Choo with the Audience Choice Award': 'Team Choo Choo mit dem Publikumspreis',

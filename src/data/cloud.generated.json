@@ -1,15 +1,6 @@
 {
 	"events": [
 		{
-			"id": "2023_open-source-day-db_frankfurt",
-			"title": "Open Source Day @ DB",
-			"date": "2023",
-			"place": "Frankfurt",
-			"role": "speaker",
-			"links": [],
-			"photos": []
-		},
-		{
 			"id": "2023_the-design-system-guide_interview",
 			"title": "The Design System Guide, interview (Romina Kavcic)",
 			"date": "2023",
@@ -46,17 +37,6 @@
 					"motif": "Team outside in the courtyard"
 				}
 			]
-		},
-		{
-			"id": "2023-06-29_hack4rail_wien",
-			"title": "Hack4Rail (DreiLänderHack)",
-			"date": "2023-06-29/2023-06-30",
-			"place": "Wien",
-			"role": "participant",
-			"links": [
-				"https://osrd.fr/fr/blog/2023/07/19/osrd-au-dreil%C3%A4nder-hack-%C3%A0-vienne/"
-			],
-			"photos": []
 		},
 		{
 			"id": "2023-10-10_adobe-max_los-angeles",
@@ -124,6 +104,32 @@
 				{
 					"src": "events/2023-11-09_world-usability-day_frankfurt/img-5699.jpg",
 					"motif": "At the banner"
+				}
+			]
+		},
+		{
+			"id": "2023_open-source-day-db_frankfurt",
+			"title": "Open Source Day @ DB",
+			"date": "2023-11-16",
+			"place": "Frankfurt (Silberturm)",
+			"role": "speaker",
+			"links": [],
+			"photos": [
+				{
+					"src": "events/2023_open-source-day-db_frankfurt/whatsapp-image-2026-12-19-at-20-30-33-2.jpg",
+					"motif": "Open Source Workshop on the screen"
+				},
+				{
+					"src": "events/2023_open-source-day-db_frankfurt/whatsapp-image-2026-12-19-at-20-30-33-1.jpg",
+					"motif": "Hall at the top of the Silberturm"
+				},
+				{
+					"src": "events/2023_open-source-day-db_frankfurt/whatsapp-image-2026-12-19-at-20-30-33.jpg",
+					"motif": "View over Frankfurt from the Silberturm"
+				},
+				{
+					"src": "events/2023_open-source-day-db_frankfurt/whatsapp-image-2026-12-19-at-20-30-33-3.jpg",
+					"motif": "Frankfurt skyline at night"
 				}
 			]
 		},
