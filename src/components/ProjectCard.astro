@@ -3,7 +3,8 @@
  * The whole tile opens the project: the title link is stretched over the card. Only the UI panel
  * inside the preview lies above it and stays usable on its own. A link cannot contain the
  * preview's buttons, so the card is not one big <a>.
- * With a mouse, a tooltip follows the pointer wherever a click opens the project.
+ * With a mouse, a tooltip follows the pointer wherever a click opens the project; it names the
+ * project. Its look is the shared .tooltip of global.css.
  */
 import UiPreview from './UiPreview.astro';
 import { demos } from '../demos';
@@ -35,7 +36,7 @@ const Demo = demos[demo];
 		>
 	</h3>
 	<p class="project-card__type" data-emphasis="low">{t(`work.type.${type}` as const)}</p>
-	<span class="project-card__tip" data-material="inverted" data-size="sm" aria-hidden="true">{t('work.open')}</span>
+	<span class="project-card__tip tooltip" data-material="inverted" data-size="sm" aria-hidden="true">{t('work.open').replace('{name}', title)}</span>
 </article>
 
 <script>
@@ -115,27 +116,8 @@ const Demo = demos[demo];
 		position: absolute;
 		z-index: 3;
 		inset: 0 auto auto 0;
-		padding: var(--base-size-100) var(--base-size-300);
-		border-radius: var(--radius-full);
-		background: var(--background-enabled);
-		color: var(--text-enabled);
-		font-size: var(--text-font-size);
-		line-height: var(--text-line-height);
-		white-space: nowrap;
-		pointer-events: none;
 		/* above and right of the pointer, so it never covers what is clicked */
 		margin: calc(-1 * var(--base-size-1000)) 0 0 var(--base-size-300);
-		opacity: 0;
-		transition: opacity 0.15s;
 	}
 
-	.project-card__tip[data-visible] {
-		opacity: 1;
-	}
-
-	@media (prefers-reduced-motion: reduce) {
-		.project-card__tip {
-			transition: none;
-		}
-	}
 </style>

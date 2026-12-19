@@ -78,6 +78,9 @@ const alternateHref = localePath(otherLang(lang), alternateRoute);
 		<Footer lang={lang} />
 		<slot name="overlays" />
 		<script>
+			import '../scripts/tooltip';
+		</script>
+		<script>
 			// remember the language when the visitor switches, the root page uses it
 			document.querySelectorAll<HTMLAnchorElement>('a[hreflang]').forEach((link) =>
 				link.addEventListener('click', () => {

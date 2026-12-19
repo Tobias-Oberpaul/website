@@ -34,7 +34,7 @@ const cards = await Promise.all(
 			event.photos.map(async (photo) => {
 				const thumb = await getImage({ src: photo.image, widths: [400, 800], format: 'webp' });
 				const full = await getImage({ src: photo.image, width: Math.min(1800, photo.image.width), format: 'webp' });
-				return { alt: photo.alt, thumb: thumb.src, thumbSet: thumb.srcSet.attribute, full: full.src };
+				return { alt: photo.alt, motif: photo.motif, thumb: thumb.src, thumbSet: thumb.srcSet.attribute, full: full.src };
 			})
 		),
 	}))
@@ -98,7 +98,7 @@ const placeData = (slot: number) => points[order[slot]];
 		<header class="cloud__bar">
 			<h2 class="cloud__title" id="cloud-title">{t('cloud.title')}</h2>
 			<p class="cloud__hint" id="cloud-hint" data-emphasis="low">{t('cloud.hint')}</p>
-			<div class="cloud__close" data-size="xl">
+			<div class="cloud__close" data-size="lg">
 				<Button href={localePath(lang)} material="filled-2" icon="close" label={t('cloud.close')} data-close />
 			</div>
 		</header>
@@ -144,7 +144,7 @@ const placeData = (slot: number) => points[order[slot]];
 									<ul class="stack__photos" role="list">
 										{photos.map((photo, k) => (
 											<li class="stack__photo" style={`--k: ${k}; --o: ${(k - (photos.length - 1) / 2).toFixed(2)}`}>
-												<button class="photo-card" type="button" data-full={photo.full} data-caption={photo.alt} aria-label={`${photo.alt}, ${t('cloud.enlarge')}`}>
+												<button class="photo-card" type="button" data-full={photo.full} data-caption={photo.alt} data-motif={photo.motif} aria-label={`${photo.alt}, ${t('cloud.enlarge')}`}>
 													<img src={photo.thumb} srcset={photo.thumbSet} sizes="20rem" alt="" loading="lazy" decoding="async" draggable="false" />
 												</button>
 											</li>
@@ -160,7 +160,7 @@ const placeData = (slot: number) => points[order[slot]];
 		</div>
 		<!-- tooltip at the pointer: what a click does here (like "View project" on the tiles) -->
 		<span
-			class="cloud__tip"
+			class="cloud__tip tooltip"
 			data-material="inverted"
 			data-size="sm"
 			aria-hidden="true"
@@ -454,9 +454,12 @@ const placeData = (slot: number) => points[order[slot]];
 			if (!item || target.closest('a')) return null;
 			const life = item.classList.contains('cloud__item--life');
 			// the life card plays at once, it is not brought to the middle first
+			// every tip names what it is about: the event, or the motif of the photo
+			const name = (template: string | undefined, value: string | null | undefined) => template?.replace('{name}', value?.trim() ?? '');
 			if (life) return tip.dataset.tipLife;
-			if (!item.hasAttribute('data-active')) return tip.dataset.tipEvent;
-			if (target.closest('.photo-card')) return tip.dataset.tipPhoto;
+			if (!item.hasAttribute('data-active')) return name(tip.dataset.tipEvent, item.querySelector('h3')?.textContent);
+			const photo = target.closest<HTMLElement>('.photo-card');
+			if (photo) return name(tip.dataset.tipPhoto, photo.dataset.motif);
 			return null;
 		};
 		sphere.addEventListener('pointermove', (event) => {
@@ -645,28 +648,8 @@ const placeData = (slot: number) => points[order[slot]];
 		position: absolute;
 		z-index: 30;
 		inset: 0 auto auto 0;
-		padding: var(--base-size-100) var(--base-size-300);
-		border-radius: var(--radius-full);
-		background: var(--background-enabled);
-		color: var(--text-enabled);
-		font-size: var(--text-font-size);
-		line-height: var(--text-line-height);
-		white-space: nowrap;
-		pointer-events: none;
 		/* above and right of the pointer, so it never covers what is clicked (as on the tiles) */
 		margin: calc(-1 * var(--base-size-1000)) 0 0 var(--base-size-300);
-		opacity: 0;
-		transition: opacity 0.15s;
-	}
-
-	.cloud__tip[data-visible] {
-		opacity: 1;
-	}
-
-	@media (prefers-reduced-motion: reduce) {
-		.cloud__tip {
-			transition: none;
-		}
 	}
 
 	.cloud__stage {
@@ -754,31 +737,41 @@ const placeData = (slot: number) => points[order[slot]];
 	}
 
 
-	/* title and close button float above the sphere */
+	/*
+	 * Title and close button float above the sphere, laid out like the site header: the same
+	 * padding at the window edges, the title like the name there, the close button in the size of
+	 * the header buttons. Below it the cards fade out with the site fade (--fade) over the same
+	 * 96 px as at the page edges, instead of a band of their own.
+	 */
 	.cloud__bar {
 		position: absolute;
 		inset: 0 0 auto;
+		z-index: 1;
 		display: flex;
 		align-items: center;
 		gap: var(--grouped-content-elements);
-		padding: var(--base-size-500) var(--base-size-500) var(--base-size-500) var(--page-padding);
-		z-index: 1;
-		/* cards turning past fade under the title */
-		background: linear-gradient(var(--background-enabled) 55%, transparent);
+		padding: var(--base-size-500) var(--base-size-500) calc(var(--base-size-500) + var(--base-size-2400));
+		background: var(--background-enabled);
+		mask-image: linear-gradient(#000, #000), linear-gradient(to bottom, var(--fade));
+		mask-size:
+			100% calc(100% - var(--base-size-2400) + 1px),
+			100% var(--base-size-2400);
+		mask-position: top, bottom;
+		mask-repeat: no-repeat;
 		pointer-events: none;
 	}
 
 	.cloud__title {
 		margin: 0;
-		font-size: var(--font-size-h5);
-		line-height: var(--line-height-h5);
+		font-size: var(--font-size-body);
+		line-height: var(--line-height-body);
+		font-weight: var(--font-weight-bold);
 	}
 
 	.cloud__hint {
 		flex: 1;
 		margin: 0;
 		color: var(--text-enabled);
-		font-size: var(--font-size-small);
 	}
 
 	.cloud__close {
@@ -1079,7 +1072,7 @@ const placeData = (slot: number) => points[order[slot]];
 
 	/*
 	 * Old film: black and white, a little contrast, grain from SVG noise and a soft vignette.
-	 * The grain moves only while the sequence plays and never with reduced motion.
+	 * The grain moves in the viewer, playing or paused, never with reduced motion; the flicker only plays.
 	 */
 	.old-film,
 	.cloud-viewer__media[data-old] {
@@ -1118,7 +1111,8 @@ const placeData = (slot: number) => points[order[slot]];
 		pointer-events: none;
 	}
 
-	.cloud-viewer__media[data-old][data-playing]::after {
+	/* the grain always moves, also on a single photo while paused; the flicker only plays */
+	.cloud-viewer__media[data-old]::after {
 		animation: grain 0.6s steps(6) infinite;
 	}
 
@@ -1140,7 +1134,7 @@ const placeData = (slot: number) => points[order[slot]];
 	}
 
 	@media (prefers-reduced-motion: reduce) {
-		.cloud-viewer__media[data-old][data-playing]::after,
+		.cloud-viewer__media[data-old]::after,
 		.cloud-viewer__media[data-old][data-playing] img {
 			animation: none;
 		}

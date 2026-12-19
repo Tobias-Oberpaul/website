@@ -29,7 +29,7 @@ const modes = [
 		<div class="header__tools" data-size="lg">
 			<!-- the pressed state is set by src/scripts/mode.ts, the system setting decides until a choice -->
 			<div data-attached="horizontal" role="group" aria-label={t('mode.label')}>
-				{modes.map(({ mode, icon, label }) => <Button material="outlined" icon={icon} label={label} title={label} data-mode={mode} aria-pressed="false" />)}
+				{modes.map(({ mode, icon, label }) => <Button material="outlined" icon={icon} label={label} data-mode={mode} aria-pressed="false" />)}
 			</div>
 			<Button class="lang-switch" href={alternateHref} material="outlined" hreflang={other} lang={other} aria-label={t('lang.switchLabel')}>
 				{other.toUpperCase()}

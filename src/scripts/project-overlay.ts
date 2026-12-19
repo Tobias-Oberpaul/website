@@ -18,12 +18,23 @@ if (dialogs.length > 0 && main) {
 	let opener: HTMLElement | null = null;
 
 	const current = () => dialogs.find((dialog) => dialog.open);
+	// opened with the pointer or by a direct load, the first button (close) gets the focus without
+	// the focus ring; only a keyboard user sees where the focus is
+	let keyboard = false;
+	document.addEventListener('keydown', () => (keyboard = true), true);
+	document.addEventListener('pointerdown', () => (keyboard = false), true);
 
 	const show = (dialog: HTMLDialogElement) => {
 		const open = current();
 		if (open === dialog && dialog.matches(':modal')) return;
 		open?.close();
 		dialog.showModal();
+		const focused = dialog.querySelector<HTMLElement>(':focus');
+		if (focused && !keyboard) {
+			// focusing the focused element again changes nothing: blur first
+			focused.blur();
+			focused.focus({ preventScroll: true, focusVisible: false } as FocusOptions);
+		}
 		dialog.scrollTop = 0;
 		document.title = dialog.dataset.title ?? homeTitle;
 		langLink?.setAttribute('href', dialog.dataset.alternate ?? langHome);

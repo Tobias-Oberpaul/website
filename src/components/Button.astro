@@ -2,7 +2,8 @@
 /**
  * Link or button bound to the Foundation tokens. Material, color and size come from the
  * surrounding element unless set here. Icon-only buttons are square, need a label and size sm
- * or larger (R-03). Used for the language switch and for closing a project.
+ * or larger (R-03). Icon-only buttons show their label as a custom tooltip (data-tip,
+ * src/scripts/tooltip.ts). Used for the language switch and for closing a project.
  */
 import type { HTMLAttributes } from 'astro/types';
 import Icon from './Icon.astro';
@@ -31,6 +32,7 @@ const Tag = href ? 'a' : 'button';
 	data-material={material}
 	data-size={size}
 	aria-label={label ?? rest['aria-label']}
+	data-tip={iconOnly ? '' : undefined}
 	href={href}
 	type={href ? undefined : type}
 >

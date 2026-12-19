@@ -278,3 +278,41 @@ body::after {
 	font-size: var(--font-size-h4);
 	line-height: var(--line-height-h4);
 }
+
+/*
+ * Tooltip: one look for every tooltip of the site, inverted (dark on light modes, light on dark).
+ * Pointer tooltips (tiles, content cloud) position themselves; buttons with data-tip get theirs
+ * from src/scripts/tooltip.ts, below the button. No native title tooltips.
+ */
+.tooltip {
+	box-sizing: border-box;
+	max-inline-size: min(28rem, calc(100vw - 2 * var(--base-size-400)));
+	overflow: hidden;
+	padding: var(--base-size-100) var(--base-size-300);
+	border-radius: var(--border-radius);
+	background: var(--background-enabled);
+	color: var(--text-enabled);
+	font-size: var(--text-font-size);
+	line-height: var(--text-line-height);
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	pointer-events: none;
+	opacity: 0;
+	transition: opacity 0.15s;
+}
+
+.tooltip[data-visible] {
+	opacity: 1;
+}
+
+.tooltip--button {
+	position: fixed;
+	z-index: 1000;
+	inset: 0 auto auto 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.tooltip {
+		transition: none;
+	}
+}

@@ -119,6 +119,8 @@ const when = (date: string, lang: Lang) => {
 export interface CloudPhoto {
 	image: ImageMetadata;
 	alt: string;
+	/** the motif alone, without the event (for the tooltip, where the event is known) */
+	motif: string;
 }
 export interface CloudEvent {
 	id: string;
@@ -142,6 +144,7 @@ export const cloudEvents = (lang: Lang): CloudEvent[] =>
 		links: event.links ?? [],
 		photos: event.photos.map((photo) => ({
 			image: image(photo.src),
+			motif: lang === 'de' ? (motifsDe[photo.motif] ?? photo.motif) : photo.motif,
 			alt: `${event.title}: ${lang === 'de' ? (motifsDe[photo.motif] ?? photo.motif) : photo.motif}`,
 		})),
 	}));
