@@ -337,10 +337,14 @@ const placeData = (slot: number) => points[order[slot]];
 				// no roll: turned left or right, then up or down, so the card stays upright
 				item.element.style.setProperty('--a', `${(Math.atan2(-x, -z) * 180) / Math.PI}deg`);
 				item.element.style.setProperty('--b', `${(-Math.asin(Math.max(-1, Math.min(1, y))) * 180) / Math.PI}deg`);
-				// cards far from the view direction fade out and cannot be hit; an active card is shown alone
-				const opacity = Math.max(0, Math.min(1, (-z - 0.2) / 0.3)) * (active && active !== item ? 0 : 1);
-				item.element.style.opacity = opacity.toFixed(2);
-				item.element.toggleAttribute('data-away', opacity < 0.05);
+				// depth of field: sharp in the view direction, blurred and faded towards the edge, where
+				// cards cannot be hit; beside an active card the others recede far out of focus
+				const depth = Math.max(0, Math.min(1, (-z - 0.2) / 0.3));
+				const aside = active && active !== item;
+				const blur = aside ? 16 : Math.round(Math.max(0, Math.min(1, (0.9 + z) / 0.6)) * 8);
+				item.element.style.opacity = (depth * (aside ? 0.4 : 1)).toFixed(2);
+				item.element.style.setProperty('--blur', blur && depth > 0.05 ? `blur(${blur}px)` : 'none');
+				item.element.toggleAttribute('data-away', depth < 0.05);
 			}
 			if (again) request();
 		};
@@ -759,8 +763,11 @@ const placeData = (slot: number) => points[order[slot]];
 		transition: opacity 0.3s;
 	}
 
+	/* on the content, not the item: the item's wide padding would enlarge the blurred area */
 	.cloud__item > * {
 		pointer-events: auto;
+		filter: var(--blur, none);
+		transition: filter 0.3s;
 	}
 
 	.cloud__item[data-away] > *,
@@ -908,7 +915,16 @@ const placeData = (slot: number) => points[order[slot]];
 	}
 
 	.cloud__item[data-active] .stack[data-lifted] .stack__photo:not([data-on-top]) .photo-card::after {
-		opacity: 0.6;
+		opacity: 0.4;
+	}
+
+	/* the other photos of the stack go out of focus, like the cards around an active one */
+	.photo-card img {
+		transition: filter 0.2s;
+	}
+
+	.cloud__item[data-active] .stack[data-lifted] .stack__photo:not([data-on-top]) .photo-card img {
+		filter: blur(6px);
 	}
 
 	.photo-card:focus-visible {
