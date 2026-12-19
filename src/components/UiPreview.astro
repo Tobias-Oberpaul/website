@@ -95,7 +95,8 @@ const hasHeader = Astro.slots.has('header');
 		inset-block-start: 16%;
 		inset-inline-start: 7%;
 		inline-size: max(44em, 110%);
-		min-block-size: 100%;
+		/* runs past the bottom edge too: cut straight, no rounded corner visible at the bottom */
+		min-block-size: calc(100% + var(--radius-300) + 1em);
 		border: var(--border-width) solid var(--border-enabled-decorative);
 		border-radius: var(--radius-300);
 		background: var(--background-enabled);

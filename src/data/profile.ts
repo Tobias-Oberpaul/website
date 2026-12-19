@@ -1,6 +1,6 @@
 /**
  * Content of the one-pager in both languages.
- * Prose is placeholder text (lorem ipsum). Roles, organizations and years are from the CV.
+ * Intro and about texts by Tobias (19 Dec 2026). Roles, organizations and years are from the CV.
  */
 import type { Lang } from '../i18n/utils';
 
@@ -45,18 +45,25 @@ const experience: Experience[] = [
 	{ role: 'Art Director', organization: 'Fidor Bank', from: 2017, to: 2019 },
 ];
 
-const placeholder: Profile = {
-	intro: {
-		title: 'Lorem ipsum dolor sit amet, consectetur adipiscing.',
-		text: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.',
-	},
-	about: [
-		'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.',
-	],
-	experience,
-};
-
 export const profile: Record<Lang, Profile> = {
-	en: placeholder,
-	de: placeholder,
+	en: {
+		intro: {
+			title: 'Understanding complexity. Designing simplicity.',
+			text: 'From individual interactions to complex product ecosystems, I connect design, technology and systemic thinking.',
+		},
+		about: [
+			"I'm a Designer with experience in digital product design and complex design systems. Since 2022, I've been responsible for overarching UX initiatives at Deutsche Bahn. Beyond my professional role, I independently develop digital and physical products — from the initial idea to design and functional implementation.",
+		],
+		experience,
+	},
+	de: {
+		intro: {
+			title: 'Komplexes verstehen. Einfache Lösungen gestalten.',
+			text: 'Von einzelnen Interaktionen bis hin zu komplexen Produktökosystemen verbinde ich Design, Technologie und systemisches Denken.',
+		},
+		about: [
+			'Ich bin Designer mit Erfahrung in der Entwicklung digitaler Produkte und komplexer Designsysteme. Seit 2022 verantworte ich übergreifende UX-Themen bei der Deutschen Bahn. Darüber hinaus entwickle ich eigenständig digitale und physische Produkte – von der ersten Idee über das Design bis zur funktionalen Umsetzung.',
+		],
+		experience,
+	},
 };

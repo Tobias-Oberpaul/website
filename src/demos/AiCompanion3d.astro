@@ -1,0 +1,48 @@
+---
+/**
+ * AI Companion: the real 3D preview of https://tobias-oberpaul.github.io/aic/ (enclosure and
+ * firmware face), as the main visual. Not interactive: the eyes run their own idle animation.
+ * It runs in an iframe (public/aic/embed.html), because the preview script expects its own page
+ * and exists only once per page; the tile and the overlay each get one. Loaded only when it
+ * comes into view (loading="lazy"; the overlay's frame loads when the overlay opens).
+ * Shown without the window frame of the other previews (bare, see keys.ts).
+ */
+import { withBase, type Lang } from '../i18n/utils';
+
+interface Props {
+	lang: Lang;
+	size: 'sm' | 'md';
+}
+const { lang } = Astro.props;
+const label = {
+	en: 'AI Companion in 3D: a yellow enclosure with ears and feet around a round display, on which two eyes look around',
+	de: 'AI Companion in 3D: ein gelbes Gehäuse mit Ohren und Füßen um ein rundes Display, auf dem zwei Augen umherschauen',
+}[lang];
+---
+
+<div class="companion-3d" role="img" aria-label={label}>
+	<iframe
+		class="companion-3d__frame"
+		src={withBase(`aic/embed.html?lang=${lang}`)}
+		title={label}
+		loading="lazy"
+		tabindex="-1"
+		aria-hidden="true"></iframe>
+</div>
+
+<style>
+	.companion-3d {
+		position: absolute;
+		inset: 0;
+	}
+
+	/* not interactive: clicks pass to the tile, which opens the project */
+	.companion-3d__frame {
+		display: block;
+		inline-size: 100%;
+		block-size: 100%;
+		border: 0;
+		background: transparent;
+		pointer-events: none;
+	}
+</style>

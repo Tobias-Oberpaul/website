@@ -28,6 +28,12 @@ Conclusion: a real, working piece of UI, cut off by its frame. Text can be selec
 - In the tile a click without dragging opens the project, a drag only turns the laptop. Observation (19 Dec 2026, headless Chromium): drag does not open the overlay, a click does.
 - Trade-off: a raster screenshot goes stale with the platform and does not follow the site's dark mode. Accepted, because it is the real product and the user asked for it; renew it with the platform.
 
+## The other projects (Tobias, 19 Dec 2026)
+
+- AI Companion: the real 3D preview of https://tobias-oberpaul.github.io/aic/ as the main visual, with the firmware face and its idle eye animation, not interactive. `public/aic/` holds the preview of that site unchanged (`preview.js`, `dotface.wasm`, `case-pose.json`, firmware 0.1.4) and `embed.html`, which provides the elements the script expects. It runs in an iframe, because the script uses fixed ids and can exist once per page; tile and overlay each get one, loaded lazily. Its render loop runs while the frame is loaded (one more WebGL context).
+- Travel Assistant: the start screen of the real app rebuilt in its measures (question, chat bar with dictation and send, the example cards with the app's photos). The field takes text and the example cards type into it, nothing is sent.
+- Every window panel runs past the bottom edge as well: no rounded corner at the bottom, the frame cuts it straight.
+
 ## Open questions
 
 - Unknown: whether the laptop is fast enough on older phones; it is one more WebGL context next to the avatar (and a second one when the overlay is open).

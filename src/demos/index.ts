@@ -4,6 +4,7 @@
  * project overlay (size md).
  */
 import AiCompanion from './AiCompanion.astro';
+import AiCompanion3d from './AiCompanion3d.astro';
 import DesignSystem from './DesignSystem.astro';
 import DesignSystemSite from './DesignSystemSite.astro';
 import Journey from './Journey.astro';
@@ -19,6 +20,7 @@ export const demos: Record<DemoKey, typeof DesignSystem> = {
 	'design-system-site': DesignSystemSite,
 	'travel-assistant': TravelAssistant,
 	'ai-companion': AiCompanion,
+	'ai-companion-3d': AiCompanion3d,
 	'passenger-information': PassengerInformation,
 	journey: Journey,
 	modes: Modes,

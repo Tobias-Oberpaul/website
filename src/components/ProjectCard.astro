@@ -76,6 +76,15 @@ const Demo = demos[demo];
 		pointer-events: none;
 	}
 
+	/* a device: only a draggable one (the laptop) takes the pointer, a still one opens the project */
+	.project-card :global(.ui-preview__device) {
+		pointer-events: none;
+	}
+
+	.project-card :global(.ui-preview__device .laptop) {
+		pointer-events: auto;
+	}
+
 	.project-card :global(.ui-preview__panel :is(button, input, select, textarea, a, label, p, h1, h2, h3, h4, li, time, .modes__card)) {
 		pointer-events: auto;
 	}

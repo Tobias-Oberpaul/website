@@ -1,11 +1,11 @@
 ---
 /**
- * Travel Assistant: a journey in one sentence. The recognized parts are tags inside the sentence;
- * what is missing is asked one question at a time, and the answer becomes a tag as well.
- * Sample data, no timetable query.
+ * Travel Assistant: the start screen of the real app (https://tobias-oberpaul.github.io/travel-assistant/),
+ * rebuilt in its measures: the question, the chat bar with dictation and send, the example cards
+ * stacked below it. The field takes text and focus, but nothing is sent: no function here, the
+ * app itself is linked in the case study. The example photos come from the app.
  */
-import Button from '../components/Button.astro';
-import type { Lang } from '../i18n/utils';
+import { withBase, type Lang } from '../i18n/utils';
 
 interface Props {
 	lang: Lang;
@@ -14,96 +14,243 @@ interface Props {
 const { lang } = Astro.props;
 const text = {
 	en: {
-		eyebrow: 'Plan a train trip',
-		day: 'tomorrow',
-		at: 'at',
-		from: 'from',
-		to: 'to',
-		question: 'Who is travelling?',
-		answers: [
-			{ value: 'solo', label: 'Just me', tag: 'alone' },
-			{ value: 'two', label: 'Two of us', tag: '2 adults' },
-			{ value: 'child', label: 'With a child', tag: '1 adult, 1 child' },
+		title: 'Where would you like to go?',
+		placeholder: 'e.g. tomorrow at 9 from Munich to Berlin',
+		field: 'Message to the travel assistant',
+		dictate: 'Dictate',
+		send: 'Send message',
+		examples: 'Examples to try',
+		cards: [
+			{ label: 'Route and time', text: 'Tomorrow at 9 from Berlin to Munich', image: 'muenchen' },
+			{ label: 'With arrival time', text: 'On Friday from Hamburg to Vienna, arriving by 6 pm', image: 'wien' },
+			{ label: 'With travellers and a wish', text: 'Two of us with my daughter (8) to Cologne, no changes', image: 'koeln' },
 		],
-		with: 'with',
 	},
 	de: {
-		eyebrow: 'Bahnreise planen',
-		day: 'morgen',
-		at: 'um',
-		from: 'von',
-		to: 'nach',
-		question: 'Wer reist mit?',
-		answers: [
-			{ value: 'solo', label: 'Nur ich', tag: 'allein' },
-			{ value: 'two', label: 'Zu zweit', tag: '2 Erwachsene' },
-			{ value: 'child', label: 'Mit Kind', tag: '1 Erwachsener, 1 Kind' },
+		title: 'Wohin möchtest du reisen?',
+		placeholder: 'z. B. morgen um 9 von München nach Berlin',
+		field: 'Nachricht an den Reiseassistenten',
+		dictate: 'Diktieren',
+		send: 'Nachricht senden',
+		examples: 'Beispiele zum Ausprobieren',
+		cards: [
+			{ label: 'Strecke und Zeit', text: 'Morgen um 9 von Berlin nach München', image: 'muenchen' },
+			{ label: 'Mit Ankunftszeit', text: 'Am Freitag von Hamburg nach Wien, ankommen bis 18 Uhr', image: 'wien' },
+			{ label: 'Mit Reisenden und Wunsch', text: 'Zu zweit mit meiner Tochter (8) nach Köln, ohne Umstieg', image: 'koeln' },
 		],
-		with: 'mit',
 	},
 }[lang];
+// stroke icons of the app (24 x 24, stroke 2)
+const icons = {
+	mic: ['M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z', 'M19 10v2a7 7 0 0 1-14 0v-2', 'M12 19v3'],
+	send: ['M12 19V5', 'm5 12 7-7 7 7'],
+	play: ['M7 4v16l13-8Z'],
+};
 ---
 
-<div class="demo travel" data-demo>
-	<p class="demo__eyebrow">{text.eyebrow}</p>
-	<p class="travel__sentence" data-demo-target data-answer="">
-		<span class="travel__tag" data-color="red" data-material="filled-2">{text.day}</span>
-		{text.at}
-		<span class="travel__tag" data-color="green" data-material="filled-2">9:00</span>
-		{text.from}
-		<span class="travel__tag" data-color="blue" data-material="filled-2">München Hbf</span>
-		{text.to}
-		<span class="travel__tag" data-color="blue" data-material="filled-2">Berlin Hbf</span>
+<div class="travel">
+	<p class="travel__title">{text.title}</p>
+	<form class="travel__field" data-travel-field>
+		<input class="travel__input" type="text" placeholder={text.placeholder} aria-label={text.field} autocomplete="off" />
+		<button type="button" class="travel__mic" aria-label={text.dictate}>
+			<svg viewBox="0 0 24 24" aria-hidden="true">{icons.mic.map((d) => <path d={d} />)}</svg>
+		</button>
+		<button type="submit" class="travel__send" aria-label={text.send}>
+			<svg viewBox="0 0 24 24" aria-hidden="true">{icons.send.map((d) => <path d={d} />)}</svg>
+		</button>
+	</form>
+	<div class="travel__stack" role="group" aria-label={text.examples} style={`--n: ${text.cards.length}`}>
 		{
-			text.answers.map((answer) => (
-				<span class="travel__answer" data-for={answer.value}>
-					· <span class="travel__tag" data-color="violet" data-material="filled-2">{answer.tag}</span>
-				</span>
-			))
-		}
-	</p>
-	<p class="travel__question">{text.question}</p>
-	<div class="demo__row" data-demo-set="data-answer" role="group" aria-label={text.question}>
-		{
-			text.answers.map((answer) => (
-				<Button material="filled-2" data-value={answer.value} aria-pressed="false">
-					{answer.label}
-				</Button>
+			text.cards.map((card, i) => (
+				<button type="button" class="travel__card" style={`--i: ${i}`} data-example={card.text}>
+					<img class="travel__image" src={withBase(`work/travel-assistant/examples/${card.image}.jpg`)} alt="" width="38" height="38" loading="lazy" decoding="async" />
+					<span class="travel__label">
+						<svg viewBox="0 0 24 24" aria-hidden="true">{icons.play.map((d) => <path d={d} />)}</svg>
+						{card.label}
+					</span>
+					<span class="travel__text">{card.text}</span>
+				</button>
 			))
 		}
 	</div>
 </div>
 
+<script>
+	// no function: sending does nothing; an example card types its sentence into the field, as in the app
+	document.addEventListener('submit', (event) => {
+		if ((event.target as Element).matches('[data-travel-field]')) event.preventDefault();
+	});
+	document.addEventListener('click', (event) => {
+		const card = (event.target as Element).closest<HTMLElement>('.travel__card');
+		const input = card?.closest('.travel')?.querySelector<HTMLInputElement>('.travel__input');
+		if (!card || !input) return;
+		input.value = card.dataset.example ?? '';
+		input.focus();
+	});
+</script>
+
 <style>
-	.travel__sentence {
-		max-inline-size: 30em;
-		margin: 0;
-		font-size: 1.25em;
-		line-height: 2;
+	/* measures of the app in px at 16 px, here in em so the preview follows its size */
+	.travel {
+		inline-size: 30em;
 	}
 
-	/* a recognized value: colored by its kind (day, time, station, travellers) like in the product */
-	.travel__tag {
-		padding: 0.15em 0.5em;
+	.travel__title {
+		margin: 0 0 0.875em;
+		text-align: center;
+		font-size: 1.75em;
+		line-height: 1.25;
+		font-weight: var(--font-weight-medium, 500);
+		letter-spacing: -0.01em;
+	}
+
+	.travel__field {
+		display: flex;
+		align-items: flex-end;
+		margin: 0;
+		border: var(--border-width) solid var(--border-enabled-decorative);
+		border-radius: 1.625em;
+		background: var(--background-enabled);
+		color: var(--text-enabled);
+	}
+
+	.travel__field:has(.travel__input:focus-visible) {
+		outline: 2px solid var(--border-enabled);
+		outline-offset: 2px;
+	}
+
+	.travel__input {
+		flex: 1;
+		min-inline-size: 0;
+		block-size: 3.25em;
+		padding: 0 0.5em 0 1.25em;
+		border: 0;
+		background: none;
+		color: inherit;
+		font: inherit;
+		font-size: 1em;
+		outline: none;
+	}
+
+	.travel__input::placeholder {
+		color: var(--text-enabled);
+		opacity: var(--opacity-low-emphasis);
+	}
+
+	.travel__mic,
+	.travel__send {
+		display: grid;
+		place-items: center;
+		flex: none;
+		inline-size: 2.25em;
+		block-size: 2.25em;
+		margin: 0 0.375em 0.5em 0;
+		padding: 0;
+		border: 0;
+		border-radius: var(--radius-full);
+		cursor: pointer;
+	}
+
+	.travel__mic {
+		background: rgb(from var(--text-enabled) r g b / 0.06);
+		color: var(--text-enabled);
+	}
+
+	.travel__send {
+		margin-inline-end: 0.5em;
+		background: var(--text-enabled);
+		color: var(--background-enabled);
+	}
+
+	.travel__mic:focus-visible,
+	.travel__send:focus-visible,
+	.travel__card:focus-visible {
+		outline: 2px solid var(--border-enabled);
+		outline-offset: 2px;
+	}
+
+	.travel svg {
+		inline-size: 1.125em;
+		block-size: 1.125em;
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 2;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+	}
+
+	/* example cards: stacked, fanned out downwards on hover or focus */
+	.travel__stack {
+		--card-h: 3.375em;
+		--gap: 0.5em;
+		--peek: 0.5625em;
+		position: relative;
+		inline-size: calc(100% - 3.25em);
+		block-size: calc(var(--card-h) + (var(--n) - 1) * var(--peek));
+		margin: 0.375em auto 0;
+	}
+
+	.travel__card {
+		position: absolute;
+		inset: 0 0 auto;
+		z-index: calc(var(--n) - var(--i));
+		display: grid;
+		grid-template-columns: 2.375em minmax(0, 1fr);
+		grid-template-rows: auto auto;
+		align-content: center;
+		column-gap: 0.75em;
+		row-gap: 1px;
+		block-size: var(--card-h);
+		padding: 0 1em 0 0.5em;
+		border: var(--border-width) solid var(--border-enabled-decorative);
 		border-radius: var(--radius-full);
 		background: var(--background-enabled);
 		color: var(--text-enabled);
+		font: inherit;
+		text-align: start;
+		cursor: pointer;
+		transform-origin: top center;
+		transform: translateY(calc(var(--i) * var(--peek))) scale(calc(1 - var(--i) * 0.04));
+		transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+	}
+
+	.travel__stack:hover .travel__card,
+	.travel__stack:focus-within .travel__card {
+		transform: translateY(calc(var(--i) * (var(--card-h) + var(--gap))));
+	}
+
+	.travel__image {
+		grid-row: 1 / span 2;
+		align-self: center;
+		inline-size: 2.375em;
+		block-size: 2.375em;
+		border-radius: var(--radius-full);
+		object-fit: cover;
+	}
+
+	.travel__label {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.3em;
+		font-size: 0.75em;
+		opacity: var(--opacity-low-emphasis);
+	}
+
+	.travel__label svg {
+		inline-size: 0.9em;
+		block-size: 0.9em;
+	}
+
+	.travel__text {
+		overflow: hidden;
+		font-size: 0.9375em;
 		white-space: nowrap;
+		text-overflow: ellipsis;
 	}
 
-	/* the answer appears in the sentence as a tag of its own */
-	.travel__answer {
-		display: none;
-	}
-
-	.travel__sentence[data-answer='solo'] [data-for='solo'],
-	.travel__sentence[data-answer='two'] [data-for='two'],
-	.travel__sentence[data-answer='child'] [data-for='child'] {
-		display: inline;
-	}
-
-	.travel__question {
-		margin: 0;
-		font-weight: var(--font-weight-bold);
+	@media (prefers-reduced-motion: reduce) {
+		.travel__card {
+			transition: none;
+		}
 	}
 </style>
