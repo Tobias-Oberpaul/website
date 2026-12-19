@@ -20,7 +20,7 @@ const { label } = Astro.props;
 </figure>
 
 <script>
-	import type { Bone } from 'three';
+	import type { Bone, Vector3 } from 'three';
 
 	const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -60,27 +60,55 @@ const { label } = Astro.props;
 		// idle clip from Avaturn; the head offset towards the pointer is added on top each frame
 		const mixer = new THREE.AnimationMixer(model);
 		const clip = gltf.animations[0];
-		if (clip) mixer.clipAction(clip).play();
-		mixer.update(0);
+		const action = clip ? mixer.clipAction(clip).play() : null;
 		const head = model.getObjectByName('Head') as Bone | undefined;
-
-		// portrait framing for any box shape: the width always shows the shoulders, the top edge
-		// sits just above the head; a taller box shows more of the body, the CSS mask fades it out
-		const distance = size.y * 0.8;
-		const frameWidth = size.y * 0.32;
-		const frameTop = size.y * 1.03;
-		// the idle pose stands off the bind-pose center, so the frame centers on the head
 		model.updateMatrixWorld(true);
-		const frameX = head ? head.getWorldPosition(new THREE.Vector3()).x : 0;
+		const headTop = box.max.y - box.min.y - (head ? head.getWorldPosition(new THREE.Vector3()).y : 0);
+
+		// The avatar must never be cut, except at the bottom where the mask fades it out. So the
+		// frame is fitted to the whole clip: sample the upper body bones over the clip and take
+		// the farthest one from the turning axis (drag turns the avatar all the way round) and the
+		// highest head position. Legs do not count, they are below the fade.
+		const upper: Bone[] = [];
+		model.traverse((node) => {
+			if ((node as Bone).isBone && !/Leg|Foot|Toe/.test(node.name)) upper.push(node as Bone);
+		});
+		const point = new THREE.Vector3();
+		const samples: Vector3[] = [];
+		let top = 0;
+		for (let i = 0; i < 24; i++) {
+			if (action && clip) action.time = (clip.duration * i) / 24;
+			mixer.update(0);
+			model.updateMatrixWorld(true);
+			for (const bone of upper) samples.push(bone.getWorldPosition(point).clone());
+			if (head) top = Math.max(top, head.getWorldPosition(point).y + headTop);
+		}
+		if (action) action.time = 0;
+		mixer.update(0);
+		// the turning axis goes through the head (on average), not through the bind-pose center
+		const axis = samples.reduce((sum, p) => sum.add(p), new THREE.Vector3()).divideScalar(samples.length);
+		model.position.x -= axis.x;
+		model.position.z -= axis.z;
+		const flesh = size.y * 0.06; // bones are inside the body: arms, hands and shoulders reach further
+		const radius = Math.max(...samples.map((p) => Math.hypot(p.x - axis.x, p.z - axis.z))) + flesh;
+		top = (top || size.y) + size.y * 0.03;
+
+		// a far camera with a narrow angle: little perspective, so the fit stays close to the body.
+		// A point nearer to the camera looks larger: at depth z it grows by distance / (distance - z)
+		const distance = size.y * 2.5;
+		const halfWidth = (radius * distance) / (distance - radius);
 		const resize = () => {
 			const { width, height } = figure.getBoundingClientRect();
 			if (!width || !height) return;
 			renderer.setSize(width, height, false);
 			camera.aspect = width / height;
-			const frameHeight = frameWidth / camera.aspect;
+			const frameHeight = (2 * halfWidth) / camera.aspect;
+			const y = top - frameHeight / 2;
 			camera.fov = THREE.MathUtils.radToDeg(2 * Math.atan(frameHeight / 2 / distance));
-			camera.position.set(frameX, frameTop - frameHeight / 2, distance);
-			camera.lookAt(frameX, frameTop - frameHeight / 2, 0);
+			camera.position.set(0, y, distance);
+			camera.lookAt(0, y, 0);
+			camera.near = distance - size.y;
+			camera.far = distance + size.y;
 			camera.updateProjectionMatrix();
 		};
 		new ResizeObserver(resize).observe(figure);
