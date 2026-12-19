@@ -27,18 +27,19 @@ const { lang, open = false } = Astro.props;
 const t = useTranslations(lang);
 const events = cloudEvents(lang);
 
-type Card =
-	| { kind: 'event'; event: (typeof events)[number] }
-	| { kind: 'photo'; alt: string; thumb: string; thumbSet: string; full: string; portrait: boolean };
-const cards: Card[] = [];
-for (const event of events) {
-	cards.push({ kind: 'event', event });
-	for (const photo of event.photos) {
-		const thumb = await getImage({ src: photo.image, widths: [400, 800], format: 'webp' });
-		const full = await getImage({ src: photo.image, width: Math.min(1800, photo.image.width), format: 'webp' });
-		cards.push({ kind: 'photo', alt: photo.alt, thumb: thumb.src, thumbSet: thumb.srcSet.attribute, full: full.src, portrait: photo.image.height > photo.image.width });
-	}
-}
+/** one card per event: its photos as a stack, or only its facts when it has no photos */
+const cards = await Promise.all(
+	events.map(async (event) => ({
+		event,
+		photos: await Promise.all(
+			event.photos.map(async (photo) => {
+				const thumb = await getImage({ src: photo.image, widths: [400, 800], format: 'webp' });
+				const full = await getImage({ src: photo.image, width: Math.min(1800, photo.image.width), format: 'webp' });
+				return { alt: photo.alt, thumb: thumb.src, thumbSet: thumb.srcSet.attribute, full: full.src };
+			})
+		),
+	}))
+);
 const life = await Promise.all(lifePhotos.map((photo) => getImage({ src: photo, width: 960, format: 'webp' })));
 const lifeUrls = life.map((photo) => photo.src);
 
@@ -100,32 +101,46 @@ const placeData = (slot: number) => points[order[slot]];
 					</button>
 				</li>
 				{
-					cards.map((card, i) =>
-						card.kind === 'event' ? (
-							<li class="cloud__item cloud__item--event" style={place(i + 1)} data-x={placeData(i + 1).x} data-y={placeData(i + 1).y} data-z={placeData(i + 1).z}>
-								<article class="event-card" data-material="filled-2">
-									<p class="event-card__when" data-emphasis="low">
-										{card.event.when} · {card.event.place}
-									</p>
-									<h3 class="event-card__title">{card.event.title}</h3>
-									<p class="event-card__role">{card.event.role}</p>
-									{card.event.detail && <p class="event-card__detail">{card.event.detail}</p>}
-									{card.event.links.map((link) => (
-										<a class="event-card__link" href={link} target="_blank" rel="noopener noreferrer">
-											{new URL(link).hostname.replace(/^www\./, '')}
-											<span class="visually-hidden"> ({t('external')})</span>
-										</a>
-									))}
-								</article>
+					cards.map(({ event, photos }, i) => {
+						const facts = (
+							<>
+								<p class="event-card__when" data-emphasis="low">
+									{event.when} · {event.place}
+								</p>
+								<h3 class="event-card__title">{event.title}</h3>
+								<p class="event-card__role">{event.role}</p>
+								{event.detail && <p class="event-card__detail">{event.detail}</p>}
+								{event.links.map((link) => (
+									<a class="event-card__link" href={link} target="_blank" rel="noopener noreferrer">
+										{new URL(link).hostname.replace(/^www\./, '')}
+										<span class="visually-hidden"> ({t('external')})</span>
+									</a>
+								))}
+							</>
+						);
+						const at = place(i + 1);
+						const data = placeData(i + 1);
+						return photos.length === 0 ? (
+							<li class="cloud__item cloud__item--event" style={at} data-x={data.x} data-y={data.y} data-z={data.z}>
+								<article class="event-card" data-material="filled-2">{facts}</article>
 							</li>
 						) : (
-							<li class:list={['cloud__item cloud__item--photo', { 'cloud__item--portrait': card.portrait }]} style={place(i + 1)} data-x={placeData(i + 1).x} data-y={placeData(i + 1).y} data-z={placeData(i + 1).z}>
-								<button class="photo-card" type="button" data-full={card.full} data-caption={card.alt} aria-label={`${card.alt}, ${t('cloud.enlarge')}`}>
-									<img src={card.thumb} srcset={card.thumbSet} sizes="20rem" alt="" loading="lazy" decoding="async" draggable="false" />
-								</button>
+							<li class="cloud__item cloud__item--stack" style={at} data-x={data.x} data-y={data.y} data-z={data.z}>
+								<article class="stack" style={`--n: ${photos.length}`}>
+									<ul class="stack__photos" role="list">
+										{photos.map((photo, k) => (
+											<li class="stack__photo" style={`--k: ${k}; --o: ${(k - (photos.length - 1) / 2).toFixed(2)}`}>
+												<button class="photo-card" type="button" data-full={photo.full} data-caption={photo.alt} aria-label={`${photo.alt}, ${t('cloud.enlarge')}`}>
+													<img src={photo.thumb} srcset={photo.thumbSet} sizes="20rem" alt="" loading="lazy" decoding="async" draggable="false" />
+												</button>
+											</li>
+										))}
+									</ul>
+									<div class="stack__info event-card" data-material="filled-2">{facts}</div>
+								</article>
 							</li>
-						)
-					)
+						);
+					})
 				}
 			</ol>
 		</div>
@@ -217,12 +232,12 @@ const placeData = (slot: number) => points[order[slot]];
 			frame = 0;
 			let again = false;
 			if (focus) {
-				// turn the focused place to the front along the shortest way
+				// turn the focused place to the front along the shortest way (axis = v × front)
 				const v = apply(R, focus);
 				const angle = Math.acos(Math.max(-1, Math.min(1, -v[2])));
 				if (angle < 0.002) focus = null;
 				else {
-					const axis: Vec = [v[1], -v[0], 0];
+					const axis: Vec = [-v[1], v[0], 0];
 					const length = Math.hypot(...axis) || 1;
 					turn([axis[0] / length, axis[1] / length, 0], reduceMotion.matches ? angle : angle * 0.18);
 					again = true;
@@ -256,13 +271,15 @@ const placeData = (slot: number) => points[order[slot]];
 		};
 
 		const start = () => {
+			// lazy loading does not see positions in 3D: once the layer is open, load every photo
+			for (const img of cloud.querySelectorAll<HTMLImageElement>('.cloud__world img[loading="lazy"]')) img.loading = 'eager';
 			resize();
 			R = identity();
 			velocity.x = velocity.y = 0;
 			// the life card exactly in front, at once
 			const v = items[0].p;
 			const angle = Math.acos(Math.max(-1, Math.min(1, -v[2])));
-			const axis: Vec = [v[1], -v[0], 0];
+			const axis: Vec = [-v[1], v[0], 0];
 			const length = Math.hypot(...axis);
 			if (length > 1e-6) turn([axis[0] / length, axis[1] / length, 0], angle);
 			focus = null;
@@ -493,9 +510,6 @@ const placeData = (slot: number) => points[order[slot]];
 		inline-size: min(30rem, 84vw);
 	}
 
-	.cloud__item--portrait {
-		inline-size: min(13.5rem, 56vw);
-	}
 
 	/* title and close button float above the sphere */
 	.cloud__bar {
@@ -598,13 +612,82 @@ const placeData = (slot: number) => points[order[slot]];
 		-webkit-user-drag: none;
 	}
 
-	.cloud__item--portrait .photo-card img {
-		aspect-ratio: 3 / 4;
-	}
 
 	.photo-card:focus-visible {
 		outline: 2px solid var(--border-enabled);
 		outline-offset: var(--base-size-100);
+	}
+
+	/*
+	 * Photos of one event: stacked, slightly turned, the first on top. Hovering or focusing the
+	 * stack fans the photos out and shows the facts of the event below them.
+	 */
+	.stack {
+		position: relative;
+	}
+
+	.stack__photos {
+		display: grid;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.stack__photo {
+		grid-area: 1 / 1;
+		z-index: calc(var(--n) - var(--k));
+		rotate: calc(var(--k) * 4deg - 2deg);
+		translate: calc(var(--k) * 6px) calc(var(--k) * -4px);
+		transition:
+			translate 0.35s cubic-bezier(0.2, 0.8, 0.2, 1),
+			rotate 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+	}
+
+	.stack:is(:hover, :focus-within) .stack__photo {
+		rotate: calc(var(--o) * 5deg);
+		translate: calc(var(--o) * min(42%, 2.2 / var(--n) * 100%)) calc(max(var(--o), -1 * var(--o)) * 6%);
+	}
+
+	/* the photo under the pointer comes to the front */
+	.stack .stack__photo:is(:hover, :focus-within) {
+		z-index: 20;
+	}
+
+	.stack__info {
+		position: absolute;
+		inset-block-start: calc(100% + var(--base-size-400));
+		inset-inline: 0;
+		z-index: 30;
+		opacity: 0;
+		translate: 0 -0.5rem;
+		pointer-events: none;
+		transition:
+			opacity 0.2s,
+			translate 0.2s;
+	}
+
+	.stack:is(:hover, :focus-within) .stack__info {
+		opacity: 1;
+		translate: 0 0;
+		pointer-events: auto;
+	}
+
+	/* without hover (touch) the facts are always shown */
+	@media (hover: none) {
+		.stack__info {
+			position: static;
+			margin-block-start: var(--base-size-400);
+			opacity: 1;
+			translate: 0;
+			pointer-events: auto;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.stack__photo,
+		.stack__info {
+			transition: none;
+		}
 	}
 
 	/* growing older: a card like the photos, the first frame in black and white */

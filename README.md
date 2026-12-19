@@ -52,7 +52,7 @@ The current demos are placeholders with sample data. Why previews are live UI: [
 
 ## Cloud
 
-"Explore more about me" under About opens a separate layer (`src/components/CloudDialog.astro`, route `/<lang>/explore/`): events, talks and media with their photos, and a sequence of photos of Tobias growing older to scrub through. The layer is full screen: the visitor stands in the middle of a sphere, the cards sit on its inside. Dragging, the wheel or the arrow keys turn it freely in every direction, the cards are spread over the whole sphere and always stay upright (turned to face the visitor without roll); focusing a card with the keyboard turns the sphere to it. Built with CSS 3D transforms (perspective = radius), no WebGL. The DOM order is chronological.
+"Explore more about me" under About opens a separate layer (`src/components/CloudDialog.astro`, route `/<lang>/explore/`): events, talks and media (the photos of an event stacked, fanned out with the facts on hover or focus), and a sequence of photos of Tobias growing older to scrub through. The layer is full screen: the visitor stands in the middle of a sphere, the cards sit on its inside. Dragging, the wheel or the arrow keys turn it freely in every direction, the cards are spread over the whole sphere and always stay upright (turned to face the visitor without roll); focusing a card with the keyboard turns the sphere to it. Built with CSS 3D transforms (perspective = radius), no WebGL. The DOM order is chronological.
 
 Content: `src/data/cloud.generated.json` and `src/assets/cloud/`, created by `npm run import:cloud` from `.references/events/events.json` and `.references/events/Private-Images/life.json` (private, not in git). The import leaves out photos with other recognizable people (`otherPeopleRecognizable`), press photos (`credit`) and photos with a note, converts HEIC, scales to 2000 px and removes all metadata. Texts in both languages: `src/data/cloud.ts`.
 
@@ -85,7 +85,7 @@ Without `src`, `Figure` shows a placeholder in the given ratio.
 
 ## Design tokens
 
-The site binds only to public Foundation tokens and sets modes as attributes: `data-material="filled-1"` and `data-shape="rounded"` on `<html>`, `filled-2` on the buttons, `filled-3` on image placeholders, `data-size` on the container of a button. Dark mode follows the system setting. The design system itself is not part of this repository (see `.gitignore`), the site keeps a copy of `dist/foundation.css`.
+The site binds only to public Foundation tokens and sets modes as attributes: `data-material="filled-1"` and `data-shape="rounded"` on `<html>`, `outlined` (the default material: no fill, decorative border) on the buttons of the one-pager, `filled-2` on the buttons in overlays, `filled-3` on image placeholders, `data-size` on the container of a button. Dark mode follows the system setting. The design system itself is not part of this repository (see `.gitignore`), the site keeps a copy of `dist/foundation.css`.
 
 ## Custom domain
 

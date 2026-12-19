@@ -30,6 +30,7 @@ Observation (screenshots of the three references, 19 Dec 2026): one large statem
 | Experience list: role, organization, years | Years and context of experience; recruiters look for it. Details stay in the CV. |
 | Button "Explore more about me" under About | The only entry to the cloud: the person behind the work is an offer, not part of the page (direction from Tobias, 19 Dec 2026). |
 | Cloud layer | Events, talks and media as evidence, photos of Tobias growing older for the human side. A separate full-screen layer that is opened on purpose and closed right away, so the one-pager stays calm. The visitor stands inside a sphere and turns it to bring other content into view (direction from Tobias, 19 Dec 2026; replaced a flat canvas to drag). Contents: events with date, place and role, their photos, and a sequence of 28 photos to scrub through. Photos with other recognizable people and press photos are left out until consent and rights are clear. |
+| Cloud: photos of one event as a stack | One card per event instead of separate photo and fact cards. Hover or focus fans the photos out and shows date, place and role; on touch the facts are always shown (direction from Tobias, 19 Dec 2026). |
 | Footer: email, LinkedIn | The two ways to get in touch. |
 | Footer: imprint, privacy | Legally required in Germany. |
 
