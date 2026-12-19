@@ -22,9 +22,9 @@ npm run check:product   # Foundation checks (target size, attaching) on every bu
 | What | Where |
 | --- | --- |
 | Name, email, links, CV file, draft flag | `src/config/site.ts` |
-| Interface texts (navigation, buttons, labels), EN and DE | `src/i18n/ui.ts` |
+| Interface texts (labels, buttons), EN and DE | `src/i18n/ui.ts` |
 | One-pager: sections and their order | `src/components/OnePage.astro` |
-| Texts of the one-pager: intro, about, experience, skills, values, talks | `src/data/profile.ts` |
+| Texts of the one-pager: intro, about, experience | `src/data/profile.ts` |
 | Project overlay: layout / behavior | `src/components/ProjectDialog.astro` / `src/scripts/project-overlay.ts` |
 | Projects, one MDX file per language | `src/content/projects/<en\|de>/<slug>.mdx` |
 | Images | `public/`, referenced without the base path, for example `work/hack4rail/cover.jpg` |
@@ -33,7 +33,9 @@ npm run check:product   # Foundation checks (target size, attaching) on every bu
 
 ## Structure
 
-A one-pager per language (`/en/`, `/de/`): intro, work, about, talks & media, contact. Imprint and privacy policy are separate pages.
+A one-pager per language (`/en/`, `/de/`): intro, work, about, and a footer with contact and legal links. Imprint and privacy policy are separate pages.
+
+The site has as few elements as possible. Why each one exists, what was removed and what is open: [docs/site.decision-minimal-elements.md](docs/site.decision-minimal-elements.md) `proposed`. A new element needs a reason there.
 
 Projects open as an overlay (modal dialog) on the one-pager. Every project has its own URL, `/<lang>/work/<slug>/`: opening a project changes the URL without a page load, Back closes it, and the URL can be shared. Loaded directly, the route renders the one-pager with the project open. Escape, the close button and a click beside the panel close it, focus returns to the card. Without JavaScript the links still work and load the project route.
 
@@ -43,7 +45,7 @@ Every page exists at `/en/…` and `/de/…` under the same path. The root page 
 
 ## Projects
 
-Frontmatter fields are defined in `src/content.config.ts`. `type` is `professional`, `collaborative` or `independent` and is shown on every card and in the overlay. `order` sorts, `draft: true` hides a project in production. "Next project" in the overlay follows the order and starts again at the first.
+Frontmatter fields are defined in `src/content.config.ts`. `type` is `professional`, `collaborative` or `independent` and is shown on every tile and in the overlay. `order` sorts, `draft: true` hides a project in production. Links belong in the text.
 
 The body is free MDX, so every project can tell its story in its own structure. Use `###` for headings (the project title is the `h2`). Two components are available without import:
 
@@ -60,7 +62,7 @@ Without `src`, `Figure` shows a placeholder in the given ratio.
 
 ## Design tokens
 
-The site binds only to public Foundation tokens and sets modes as attributes: `data-material="filled-1"` and `data-shape="rounded"` on `<html>`, `filled-2` on alternating sections, `data-size` on groups of buttons. The design system itself is not part of this repository (see `.gitignore`), the site keeps a copy of `dist/foundation.css`.
+The site binds only to public Foundation tokens and sets modes as attributes: `data-material="filled-1"` and `data-shape="rounded"` on `<html>`, `filled-2` on the buttons, `filled-3` on image placeholders, `data-size` on the container of a button. Dark mode follows the system setting. The design system itself is not part of this repository (see `.gitignore`), the site keeps a copy of `dist/foundation.css`.
 
 ## Custom domain
 

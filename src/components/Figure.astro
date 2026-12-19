@@ -39,9 +39,7 @@ const { src, alt, caption, ratio = '16/9', wide = false, eager = false } = Astro
 				aria-hidden={alt ? undefined : 'true'}
 				style={`aspect-ratio: ${ratio}`}
 				data-material="filled-3"
-			>
-				<span aria-hidden="true">{ratio.replace('/', ' : ')}</span>
-			</div>
+			></div>
 		)
 	}
 	{caption && <figcaption class="figure__caption" data-emphasis="low">{caption}</figcaption>}
@@ -70,11 +68,7 @@ const { src, alt, caption, ratio = '16/9', wide = false, eager = false } = Astro
 	}
 
 	.figure__placeholder {
-		display: grid;
-		place-items: center;
 		background: var(--background-enabled);
-		color: var(--text-enabled);
-		font-size: var(--font-size-small);
 	}
 
 	.figure__caption {

@@ -14,12 +14,6 @@ import { localePath } from '../i18n/utils';
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<meta name="robots" content="noindex" />
 		<title>404 · {site.name}</title>
-		<script is:inline>
-			try {
-				const scheme = localStorage.getItem('scheme');
-				if (scheme === 'light' || scheme === 'dark') document.documentElement.dataset.scheme = scheme;
-			} catch {}
-		</script>
 	</head>
 	<body>
 		<main class="section">

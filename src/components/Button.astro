@@ -1,8 +1,8 @@
 ---
 /**
  * Link or button bound to the Foundation tokens. Material, color and size come from the
- * surrounding element unless set here (data-material, data-color, data-size).
- * Icon-only buttons need a label and size sm or larger (R-03).
+ * surrounding element unless set here. Icon-only buttons are square, need a label and size sm
+ * or larger (R-03). Used for the language switch and for closing a project.
  */
 import type { HTMLAttributes } from 'astro/types';
 import Icon from './Icon.astro';
@@ -12,55 +12,41 @@ interface Props extends Omit<HTMLAttributes<'a'>, 'type'> {
 	href?: string;
 	type?: 'button' | 'submit';
 	material?: string;
-	color?: string;
 	size?: string;
 	icon?: IconName;
-	iconEnd?: IconName;
 	/** accessible name for icon-only buttons */
 	label?: string;
-	external?: boolean;
-	externalLabel?: string;
 }
 
-const { href, type = 'button', material, color, size, icon, iconEnd, label, external, externalLabel, class: className, ...rest } =
-	Astro.props;
+const { href, type = 'button', material, size, icon, label, class: className, ...rest } = Astro.props;
 const iconOnly = !Astro.slots.has('default');
-const attributes = {
-	class: ['button', iconOnly && 'button--icon', className].filter(Boolean).join(' '),
-	'data-material': material,
-	'data-color': color,
-	'data-size': size,
-	'aria-label': label,
-	...rest,
-};
 const Tag = href ? 'a' : 'button';
 ---
 
 <Tag
-	{...attributes}
+	{...rest}
+	class:list={['button', { 'button--icon': iconOnly }, className]}
+	data-material={material}
+	data-size={size}
+	aria-label={label ?? rest['aria-label']}
 	href={href}
 	type={href ? undefined : type}
-	target={external ? '_blank' : undefined}
-	rel={external ? 'noopener noreferrer' : undefined}
 >
 	{icon && <Icon name={icon} />}
 	{!iconOnly && <span class="button__text"><slot /></span>}
-	{external && externalLabel && <span class="visually-hidden">({externalLabel})</span>}
-	{iconEnd && <Icon name={iconEnd} />}
 </Tag>
 
 <style>
 	.button {
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		gap: var(--content-gap);
-		/* single-line height of the Foundation (README, "Size") */
+		/* single-line height of the Foundation (README, "Size"), the border is drawn inside */
 		--button-height: calc(
 			max(var(--content-height), var(--text-line-height) + 2 * var(--content-padding-block)) + 2 *
 				var(--component-padding-block)
 		);
-		/* single line: the height is the formula, the border is drawn inside and adds nothing */
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		gap: var(--content-gap);
 		box-sizing: border-box;
 		block-size: var(--button-height);
 		padding: 0 calc(var(--component-padding-inline) + var(--content-padding-inline));
@@ -75,7 +61,6 @@ const Tag = href ? 'a' : 'button';
 		font: inherit;
 		font-size: var(--text-font-size);
 		line-height: var(--text-line-height);
-		font-weight: var(--font-weight-regular);
 		text-decoration: none;
 		cursor: pointer;
 		white-space: nowrap;
@@ -85,7 +70,7 @@ const Tag = href ? 'a' : 'button';
 		padding-inline: var(--text-padding-inline);
 	}
 
-	/* icon-only: always square, as wide as the single-line height, icon centered */
+	/* icon-only: square, as wide as high */
 	.button--icon {
 		flex: none;
 		inline-size: var(--button-height);
@@ -101,11 +86,5 @@ const Tag = href ? 'a' : 'button';
 	.button:focus-visible {
 		outline: 2px solid var(--border-enabled);
 		outline-offset: var(--focus-offset);
-	}
-
-	.button[aria-current='page'],
-	.button[aria-pressed='true'] {
-		background: var(--alt-background-enabled);
-		color: var(--alt-text-enabled);
 	}
 </style>

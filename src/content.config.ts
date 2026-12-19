@@ -17,13 +17,10 @@ const projects = defineCollection({
 		organization: z.string().optional(),
 		role: z.string(),
 		period: z.string(),
-		team: z.string().optional(),
-		tags: z.array(z.string()).default([]),
 		/** sort order, ascending */
 		order: z.number(),
 		/** path in public/, without the base path. Without src a placeholder is shown */
 		cover: z.object({ src: z.string().optional(), alt: z.string() }),
-		links: z.array(z.object({ label: z.string(), url: z.url() })).default([]),
 		/** hidden in production builds */
 		draft: z.boolean().default(false),
 	}),

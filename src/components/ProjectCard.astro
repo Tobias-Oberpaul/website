@@ -1,63 +1,40 @@
 ---
+/** Image, title and kind of work. Everything else is in the overlay */
 import Figure from './Figure.astro';
 import { localePath, useTranslations, type Lang } from '../i18n/utils';
-import { slugOf, typeColor, type Project } from '../lib/projects';
+import { slugOf, type Project } from '../lib/projects';
 
 interface Props {
 	project: Project;
 	lang: Lang;
-	headingLevel?: 2 | 3;
 }
-const { project, lang, headingLevel = 3 } = Astro.props;
+const { project, lang } = Astro.props;
 const t = useTranslations(lang);
-const { title, summary, type, organization, period, cover, tags } = project.data;
-const Heading = `h${headingLevel}` as 'h2' | 'h3';
-const color = typeColor[type];
+const { title, type, cover } = project.data;
 const slug = slugOf(project);
 ---
 
-<article class="project-card" data-type={type}>
+<article class="project-card">
 	<Figure src={cover.src} alt={cover.alt} ratio="4/3" />
-	<div class="project-card__body">
-		<p class="project-card__type">
-			<span class="project-card__mark" data-material="vibrant" data-color={color} aria-hidden="true"></span>
-			{t(`work.type.${type}` as const)}
-		</p>
-		<Heading class="project-card__title h4">
-			<a
-				class="project-card__link"
-				href={localePath(lang, `work/${slug}/`)}
-				data-project={slug}
-				aria-haspopup="dialog"
-				aria-controls={`project-${slug}`}>{title}</a
-			>
-		</Heading>
-		<p class="project-card__summary">{summary}</p>
-		<p class="project-card__meta" data-emphasis="low">
-			{[organization, period].filter(Boolean).join(' · ')}
-		</p>
-		{
-			tags.length > 0 && (
-				<ul class="project-card__tags" role="list" data-emphasis="low">
-					{tags.map((tag) => (
-						<li>{tag}</li>
-					))}
-				</ul>
-			)
-		}
-	</div>
+	<h3 class="project-card__title">
+		<a
+			class="project-card__link"
+			href={localePath(lang, `work/${slug}/`)}
+			data-project={slug}
+			aria-haspopup="dialog"
+			aria-controls={`project-${slug}`}>{title}</a
+		>
+	</h3>
+	<p class="project-card__type" data-emphasis="low">{t(`work.type.${type}` as const)}</p>
 </article>
 
 <style>
 	.project-card {
 		position: relative;
-		display: grid;
-		align-content: start;
-		gap: var(--base-size-400);
 	}
 
 	.project-card :global(.figure) {
-		margin: 0;
+		margin: 0 0 var(--base-size-400);
 		transition: opacity 0.2s;
 	}
 
@@ -65,33 +42,13 @@ const slug = slugOf(project);
 		opacity: 0.85;
 	}
 
-	.project-card__body {
-		display: grid;
-		gap: var(--base-size-200);
-	}
-
-	.project-card__type {
-		display: flex;
-		align-items: center;
-		gap: var(--base-size-150);
-		margin: 0;
-		font-size: var(--font-size-small);
-		line-height: var(--line-height-small);
-	}
-
-	.project-card__mark {
-		inline-size: var(--base-size-200);
-		block-size: var(--base-size-200);
-		border-radius: var(--radius-full);
-		background: var(--background-enabled);
-	}
-
 	.project-card__title {
 		margin: 0;
+		font-size: var(--font-size-body);
+		line-height: var(--line-height-body);
 	}
 
 	.project-card__link {
-		color: inherit;
 		text-decoration: none;
 	}
 
@@ -112,32 +69,8 @@ const slug = slugOf(project);
 		outline-offset: var(--base-size-200);
 	}
 
-	.project-card__summary,
-	.project-card__meta {
+	.project-card__type {
 		margin: 0;
-	}
-
-	.project-card__meta {
 		color: var(--text-enabled);
-		font-size: var(--font-size-small);
-		line-height: var(--line-height-small);
-	}
-
-	.project-card__tags {
-		display: flex;
-		flex-wrap: wrap;
-		gap: var(--base-size-100);
-		margin: 0;
-		padding: 0;
-		list-style: none;
-		color: var(--text-enabled);
-		font-size: var(--font-size-small);
-		line-height: var(--line-height-small);
-	}
-
-	.project-card__tags li {
-		padding: 0 var(--base-size-200);
-		border: var(--border-width) solid var(--border-enabled-decorative);
-		border-radius: var(--radius-full);
 	}
 </style>

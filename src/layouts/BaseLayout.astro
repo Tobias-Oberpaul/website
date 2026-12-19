@@ -17,11 +17,9 @@ interface Props {
 	description?: string;
 	/** social preview image in public/ */
 	image?: string;
-	/** the one-pager (home and project routes) */
-	onePage?: boolean;
 }
 
-const { lang, route, alternateRoute = route, title, description, image = 'og-image.png', onePage = false } = Astro.props;
+const { lang, route, alternateRoute = route, title, description, image = 'og-image.png' } = Astro.props;
 const t = useTranslations(lang);
 const pageTitle = title ? `${title} · ${site.name}` : site.name;
 const pageDescription = description ?? t('meta.description');
@@ -31,7 +29,7 @@ const alternateHref = localePath(otherLang(lang), alternateRoute);
 ---
 
 <!doctype html>
-<html lang={lang} data-material="filled-1" data-color="neutral" data-size="md" data-shape="rounded" id="top">
+<html lang={lang} data-material="filled-1" data-color="neutral" data-size="md" data-shape="rounded">
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -53,18 +51,10 @@ const alternateHref = localePath(otherLang(lang), alternateRoute);
 		<meta property="og:image" content={absolute(withBase(image))} />
 		<meta name="twitter:card" content="summary_large_image" />
 
-		<script is:inline>
-			// before the first paint: stored color scheme and the flag for scripts
-			document.documentElement.classList.add('js');
-			try {
-				const scheme = localStorage.getItem('scheme');
-				if (scheme === 'light' || scheme === 'dark') document.documentElement.dataset.scheme = scheme;
-			} catch {}
-		</script>
 	</head>
 	<body>
 		<a class="skip-link" href="#main">{t('skip')}</a>
-		<Header lang={lang} alternateHref={alternateHref} onePage={onePage} />
+		<Header lang={lang} alternateHref={alternateHref} />
 		<main id="main" tabindex="-1">
 			<slot />
 		</main>

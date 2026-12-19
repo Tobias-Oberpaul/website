@@ -11,28 +11,27 @@ import Figure from './Figure.astro';
 import Gallery from './Gallery.astro';
 import { site } from '../config/site';
 import { localePath, otherLang, useTranslations, type Lang } from '../i18n/utils';
-import { slugOf, typeColor, type Project } from '../lib/projects';
+import { slugOf, type Project } from '../lib/projects';
 
 interface Props {
 	project: Project;
 	lang: Lang;
-	next?: Project;
 	/** rendered open: on the route of this project */
 	open?: boolean;
 	/** the project exists in the other language */
 	hasTranslation: boolean;
 }
 
-const { project, lang, next, open = false, hasTranslation } = Astro.props;
+const { project, lang, open = false, hasTranslation } = Astro.props;
 const t = useTranslations(lang);
 const slug = slugOf(project);
-const { title, summary, type, organization, role, period, team, cover, links } = project.data;
+const { title, summary, type, organization, role, period, cover } = project.data;
 const { Content } = await render(project);
 const facts = [
-	{ label: t('case.role'), value: role },
+	{ label: t('case.type'), value: t(`work.type.${type}` as const) },
 	{ label: t('case.organization'), value: organization },
+	{ label: t('case.role'), value: role },
 	{ label: t('case.period'), value: period },
-	{ label: t('case.team'), value: team },
 ].filter((fact) => fact.value);
 const id = `project-${slug}`;
 ---
@@ -49,41 +48,22 @@ const id = `project-${slug}`;
 >
 	<div class="project-dialog__sheet" data-material="filled-1">
 		<div class="project-dialog__bar" data-size="xl">
-			<Button href={localePath(lang)} class="project-dialog__close" material="filled-2" icon="close" label={t('case.close')} data-close />
+			<Button href={localePath(lang)} material="filled-2" icon="close" label={t('case.close')} data-close />
 		</div>
 
 		<article class="project-dialog__content">
-			<header class="project-dialog__header">
-				<p class="project-dialog__type">
-					<span class="project-dialog__mark" data-material="vibrant" data-color={typeColor[type]} aria-hidden="true"></span>
-					{t(`work.type.${type}` as const)}
-				</p>
-				<h2 class="h3 project-dialog__title" id={`${id}-title`}>{title}</h2>
-				<p class="lead">{summary}</p>
-				<dl class="project-dialog__facts">
-					{
-						facts.map((fact) => (
-							<div>
-								<dt data-emphasis="low">{fact.label}</dt>
-								<dd>{fact.value}</dd>
-							</div>
-						))
-					}
-				</dl>
+			<h2 class="project-dialog__title" id={`${id}-title`}>{title}</h2>
+			<p class="project-dialog__summary">{summary}</p>
+			<dl class="project-dialog__facts">
 				{
-					links.length > 0 && (
-						<ul class="project-dialog__links" role="list" data-size="lg" aria-label={t('case.links')}>
-							{links.map((link) => (
-								<li>
-									<Button href={link.url} material="filled-2" external externalLabel={t('external')} iconEnd="external">
-										{link.label}
-									</Button>
-								</li>
-							))}
-						</ul>
-					)
+					facts.map((fact) => (
+						<div>
+							<dt data-emphasis="low">{fact.label}</dt>
+							<dd>{fact.value}</dd>
+						</div>
+					))
 				}
-			</header>
+			</dl>
 
 			<Figure src={cover.src} alt={cover.alt} ratio="16/9" wide eager={open} />
 
@@ -91,15 +71,6 @@ const id = `project-${slug}`;
 				<Content components={{ Figure, Gallery }} />
 			</div>
 		</article>
-
-		{
-			next && (
-				<a class="project-dialog__next" href={localePath(lang, `work/${slugOf(next)}/`)} data-project={slugOf(next)}>
-					<span data-emphasis="low">{t('case.next')}</span>
-					<span class="h4">{next.data.title}</span>
-				</a>
-			)
-		}
 	</div>
 </dialog>
 
@@ -140,15 +111,13 @@ const id = `project-${slug}`;
 	.project-dialog__sheet {
 		--page-padding: var(--base-size-600);
 		container-type: inline-size;
-		position: relative;
 		max-inline-size: 60rem;
 		min-block-size: 100%;
 		margin-inline: auto;
-		padding-block-end: var(--base-size-1600);
+		padding-block-end: var(--base-size-2400);
 		border-start-start-radius: var(--radius-500);
 		border-start-end-radius: var(--radius-500);
 		background: var(--background-enabled);
-		box-shadow: 0 0 2rem rgb(0 0 0 / 0.12);
 		transition:
 			translate 0.4s cubic-bezier(0.2, 0.8, 0.2, 1),
 			opacity 0.3s;
@@ -185,70 +154,29 @@ const id = `project-${slug}`;
 		padding-inline: var(--page-padding);
 	}
 
-	.project-dialog__type {
-		display: flex;
-		align-items: center;
-		gap: var(--base-size-150);
-		font-size: var(--font-size-small);
-		line-height: var(--line-height-small);
-	}
-
-	.project-dialog__mark {
-		inline-size: var(--base-size-200);
-		block-size: var(--base-size-200);
-		border-radius: var(--radius-full);
-		background: var(--background-enabled);
-	}
-
 	.project-dialog__title {
 		margin-block-end: var(--base-size-200);
+		font-size: var(--font-size-h4);
+		line-height: var(--line-height-h4);
 	}
 
 	.project-dialog__facts {
 		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+		grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
 		gap: var(--grouped-content-elements);
 		margin-block: var(--grouped-content-collections);
-		padding-block: var(--grouped-content-elements);
-		border-block: var(--border-width) solid var(--border-enabled-decorative);
-	}
-
-	.project-dialog__facts dt {
-		color: var(--text-enabled);
+		padding-block-start: var(--grouped-content-elements);
+		border-block-start: var(--border-width) solid var(--border-enabled-decorative);
 		font-size: var(--font-size-small);
 		line-height: var(--line-height-small);
 	}
 
+	.project-dialog__facts dt {
+		color: var(--text-enabled);
+	}
+
 	.project-dialog__facts dd {
 		margin: 0;
-	}
-
-	.project-dialog__links {
-		display: flex;
-		flex-wrap: wrap;
-		gap: var(--same-content-elements);
-		padding: 0;
-		list-style: none;
-	}
-
-	.project-dialog__next {
-		display: grid;
-		gap: var(--base-size-100);
-		max-inline-size: calc(36rem);
-		margin: calc(2 * var(--grouped-content-collections)) auto 0;
-		padding: var(--base-size-600);
-		border: var(--border-width) solid var(--border-enabled-decorative);
-		border-radius: var(--radius-300);
-		text-decoration: none;
-	}
-
-	.project-dialog__next:hover {
-		border-color: var(--border-enabled);
-	}
-
-	.project-dialog__next span[data-emphasis] {
-		color: var(--text-enabled);
-		font-size: var(--font-size-small);
 	}
 
 	@media (width < 48em) {
@@ -258,10 +186,6 @@ const id = `project-${slug}`;
 
 		.project-dialog__sheet {
 			--page-padding: var(--base-size-500);
-		}
-
-		.project-dialog__next {
-			margin-inline: var(--page-padding);
 		}
 	}
 </style>

@@ -1,17 +1,15 @@
 ---
 /**
- * The one-pager: intro, work, about, talks. Contact is in the footer of every page.
+ * The one-pager: intro, work, about. Contact is the footer.
  * Rendered on /<lang>/ and on every project route /<lang>/work/<slug>/ with that project open.
+ * Why each element exists: docs/site.decision-minimal-elements.md
  */
 import BaseLayout from '../layouts/BaseLayout.astro';
-import Button from './Button.astro';
-import Figure from './Figure.astro';
 import ProjectCard from './ProjectCard.astro';
 import ProjectDialog from './ProjectDialog.astro';
-import SectionHeading from './SectionHeading.astro';
 import { site } from '../config/site';
 import { profile } from '../data/profile';
-import { localePath, otherLang, useTranslations, withBase, type Lang } from '../i18n/utils';
+import { localePath, otherLang, useTranslations, type Lang } from '../i18n/utils';
 import { getProjects, slugOf } from '../lib/projects';
 
 interface Props {
@@ -22,7 +20,7 @@ interface Props {
 
 const { lang, openSlug } = Astro.props;
 const t = useTranslations(lang);
-const { hero, about, experience, skills, values, media } = profile[lang];
+const { intro, about, experience } = profile[lang];
 const projects = await getProjects(lang);
 const translated = new Set((await getProjects(otherLang(lang))).map(slugOf));
 const open = projects.find((project) => slugOf(project) === openSlug);
@@ -36,137 +34,52 @@ const route = open ? `work/${openSlug}/` : '';
 	title={open?.data.title}
 	description={open?.data.summary}
 	image={open?.data.cover.src}
-	onePage
 >
 	<div data-home={localePath(lang)} data-home-title={site.name} data-alternate-home={localePath(otherLang(lang))}>
-		<section class="hero" aria-labelledby="hero-title">
-			<div class="container container--text">
-				<h1 class="hero__title" id="hero-title">{hero.title}</h1>
-				<p class="lead hero__intro">{hero.intro}</p>
-				<div class="hero__actions" data-size="xl">
-					<Button href="#work" material="inverted" iconEnd="arrowRight">{t('home.cta.work')}</Button>
-					<Button href="#contact" material="filled-2">{t('home.cta.contact')}</Button>
-				</div>
-			</div>
+		<section class="container intro" aria-labelledby="intro-title">
+			<h1 class="intro__title" id="intro-title">{intro.title}</h1>
+			<p class="intro__text" data-emphasis="low">{intro.text}</p>
 		</section>
 
-		<section class="section" id="work" aria-labelledby="work-title" data-material="filled-2">
-			<div class="container">
-				<SectionHeading eyebrow={t('work.eyebrow')} title="Lorem ipsum dolor sit amet" id="work-title" color="blue" />
-				<ul class="grid work__list" role="list">
+		<section class="container section" id="work" aria-labelledby="work-title">
+			<h2 class="label" id="work-title">{t('work.title')}</h2>
+			<ul class="work" role="list">
+				{
+					projects.map((project) => (
+						<li>
+							<ProjectCard project={project} lang={lang} />
+						</li>
+					))
+				}
+			</ul>
+		</section>
+
+		<section class="container section" id="about" aria-labelledby="about-title">
+			<h2 class="label" id="about-title">{t('about.title')}</h2>
+			<div class="about__body">
+				{about.map((paragraph) => <p>{paragraph}</p>)}
+				<ol class="experience" role="list">
 					{
-						projects.map((project) => (
+						experience.map((item) => (
 							<li>
-								<ProjectCard project={project} lang={lang} />
+								<span>
+									{item.role}, {item.organization}
+								</span>
+								<span class="experience__years" data-emphasis="low">
+									{item.from}–{item.to ?? t('about.present')}
+								</span>
 							</li>
 						))
 					}
-				</ul>
-			</div>
-		</section>
-
-		<section class="section" id="about" aria-labelledby="about-title">
-			<div class="container about">
-				<Figure alt={about.portraitAlt} ratio="4/5" />
-				<div>
-					<SectionHeading eyebrow={t('about.eyebrow')} title={about.title} id="about-title" color="green" />
-					{about.paragraphs.map((paragraph, index) => <p class:list={{ lead: index === 0 }}>{paragraph}</p>)}
-					{
-						site.cv && (
-							<p data-size="lg">
-								<Button href={withBase(site.cv)} material="inverted" icon="download" download>
-									{t('about.cv')}
-								</Button>
-							</p>
-						)
-					}
-				</div>
-			</div>
-
-			<div class="container about__details">
-				<div>
-					<h3 class="h5">{t('about.experience')}</h3>
-					<ol class="timeline" role="list">
-						{
-							experience.map((item) => (
-								<li class="timeline__item">
-									<h4 class="h6 timeline__role">
-										{item.role} <span class="timeline__org">· {item.organization}</span>
-									</h4>
-									<p class="timeline__period" data-emphasis="low">
-										<time datetime={String(item.from)}>{item.from}</time> –{' '}
-										{item.to ? <time datetime={String(item.to)}>{item.to}</time> : t('about.present')}
-									</p>
-									<p>{item.text}</p>
-								</li>
-							))
-						}
-					</ol>
-				</div>
-
-				<div>
-					<h3 class="h5">{t('about.skills')}</h3>
-					<div class="skills">
-						{
-							skills.map((group) => (
-								<div>
-									<h4 class="h6">{group.title}</h4>
-									<ul>
-										{group.items.map((item) => (
-											<li>{item}</li>
-										))}
-									</ul>
-								</div>
-							))
-						}
-					</div>
-
-					<h3 class="h5 values__title">{t('about.values')}</h3>
-					<ol class="values" role="list">
-						{
-							values.map((value, index) => (
-								<li class="values__item">
-									<span class="values__number" data-emphasis="low">{index + 1}</span>
-									<strong>{value.title}</strong>
-									<span>{value.text}</span>
-								</li>
-							))
-						}
-					</ol>
-				</div>
-			</div>
-		</section>
-
-		<section class="section" id="media" aria-labelledby="media-title" data-material="filled-2">
-			<div class="container">
-				<SectionHeading eyebrow={t('about.media.eyebrow')} title="Lorem ipsum dolor sit amet" id="media-title" color="orange" />
-				<ul class="grid media" role="list">
-					{
-						media.map((item) => (
-							<li class="media__item">
-								<Figure alt="" ratio="16/9" />
-								<h3 class="h6 media__title">{item.url ? <a href={item.url}>{item.title}</a> : item.title}</h3>
-								<p class="media__meta" data-emphasis="low">
-									{item.place} ({item.year}) · {item.kind}
-								</p>
-							</li>
-						))
-					}
-				</ul>
+				</ol>
 			</div>
 		</section>
 	</div>
 
 	<Fragment slot="overlays">
 		{
-			projects.map((project, index) => (
-				<ProjectDialog
-					project={project}
-					lang={lang}
-					next={projects[(index + 1) % projects.length]}
-					open={project === open}
-					hasTranslation={translated.has(slugOf(project))}
-				/>
+			projects.map((project) => (
+				<ProjectDialog project={project} lang={lang} open={project === open} hasTranslation={translated.has(slugOf(project))} />
 			))
 		}
 	</Fragment>
@@ -177,131 +90,55 @@ const route = open ? `work/${openSlug}/` : '';
 </script>
 
 <style>
-	.hero {
-		display: grid;
-		align-items: center;
-		min-block-size: min(70vh, 48rem);
-		padding-block: calc(3 * var(--section-gap));
+	.intro {
+		padding-block: calc(3 * var(--section-gap)) calc(2 * var(--section-gap));
 	}
 
-	.hero__title {
+	.intro__title {
+		max-inline-size: 18ch;
+		margin-block-end: var(--grouped-content-collections);
 		font-weight: var(--font-weight-regular);
 		letter-spacing: -0.02em;
 	}
 
-	.hero__intro {
-		margin-block-end: var(--grouped-content-collections);
+	.intro__text {
+		max-inline-size: var(--text-width);
+		margin: 0;
+		color: var(--text-enabled);
+		font-size: var(--font-size-h5);
+		line-height: var(--line-height-h5);
 	}
 
-	.hero__actions {
-		display: flex;
-		flex-wrap: wrap;
-		gap: var(--same-content-elements);
-	}
-
-	.work__list,
-	.timeline,
-	.values,
-	.media {
+	.work {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(min(100%, 26rem), 1fr));
+		gap: calc(2 * var(--content-collection)) var(--content-collection);
 		margin: 0;
 		padding: 0;
 		list-style: none;
 	}
 
-	.about {
-		display: grid;
-		gap: calc(2 * var(--content-collection));
-		align-items: start;
+	.about__body {
+		max-inline-size: var(--text-width);
 	}
 
-	.about :global(.figure) {
-		margin: 0;
-		max-inline-size: 24rem;
+	.experience {
+		margin: var(--grouped-content-collections) 0 0;
+		padding: 0;
+		list-style: none;
 	}
 
-	.about__details {
-		display: grid;
-		gap: calc(2 * var(--grouped-content-collections));
-		margin-block-start: calc(2 * var(--grouped-content-collections));
-	}
-
-	@media (width >= 48em) {
-		.about,
-		.about__details {
-			grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
-		}
-
-		.about__details {
-			grid-template-columns: repeat(2, minmax(0, 1fr));
-		}
-	}
-
-	.timeline__item {
-		padding-block: var(--grouped-content-elements);
+	.experience li {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		gap: 0 var(--grouped-content-elements);
+		padding-block: var(--base-size-300);
 		border-block-start: var(--border-width) solid var(--border-enabled-decorative);
 	}
 
-	.timeline__role {
-		margin: 0;
-	}
-
-	.timeline__org {
-		font-weight: var(--font-weight-regular);
-	}
-
-	.timeline__period {
-		margin-block-end: var(--base-size-200);
+	.experience__years {
 		color: var(--text-enabled);
-		font-size: var(--font-size-small);
-	}
-
-	.timeline__item > p:last-child {
-		margin: 0;
-	}
-
-	.skills {
-		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
-		gap: var(--grouped-content-collections);
-	}
-
-	.skills ul {
-		padding-inline-start: 1.25em;
-	}
-
-	.values__title {
-		margin-block-start: var(--grouped-content-collections);
-	}
-
-	.values__item {
-		display: grid;
-		grid-template-columns: 2rem minmax(0, 1fr);
-		gap: var(--base-size-100) var(--base-size-400);
-		padding-block: var(--base-size-400);
-		border-block-start: var(--border-width) solid var(--border-enabled-decorative);
-	}
-
-	.values__item > span:last-child {
-		grid-column: 2;
-		font-size: var(--font-size-small);
-		line-height: var(--line-height-small);
-	}
-
-	.values__number {
-		color: var(--text-enabled);
-	}
-
-	.media__item :global(.figure) {
-		margin: 0 0 var(--base-size-400);
-	}
-
-	.media__title {
-		margin: 0;
-	}
-
-	.media__meta {
-		margin: 0;
-		color: var(--text-enabled);
-		font-size: var(--font-size-small);
+		font-variant-numeric: tabular-nums;
 	}
 </style>

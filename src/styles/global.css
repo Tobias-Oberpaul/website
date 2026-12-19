@@ -9,7 +9,6 @@
 	--page-width: 75rem;
 	--text-width: 42rem;
 	--page-padding: var(--section-padding);
-	scroll-padding-block-start: 5rem;
 	scroll-behavior: smooth;
 	text-size-adjust: 100%;
 }
@@ -180,14 +179,14 @@ img {
 	padding-block: calc(2 * var(--section-gap));
 }
 
-.stack > * + * {
-	margin-block-start: var(--content-collection);
-}
-
-.grid {
-	display: grid;
-	grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
-	gap: calc(2 * var(--content-collection));
+/* the one heading style of a section: small, quiet, the content carries the weight */
+.label {
+	margin-block-end: var(--grouped-content-collections);
+	font-size: var(--font-size-body);
+	line-height: var(--line-height-body);
+	font-weight: var(--font-weight-regular);
+	letter-spacing: 0;
+	opacity: var(--opacity-low-emphasis);
 }
 
 /* Long text from MDX */
