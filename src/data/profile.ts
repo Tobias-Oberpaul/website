@@ -85,3 +85,51 @@ export const profile: Record<Lang, Profile> = {
 		experience,
 	},
 };
+
+/**
+ * Additional content for the generated CV (src/pages/[lang]/cv.pdf.ts), one A4 page. Taken from
+ * Tobias' CV (19 Dec 2026). Experience, intro and about come from the profile above, the projects
+ * from the case studies. No address and no phone number: the PDF is public.
+ */
+export interface CvContent {
+	/** what each role was about, in the order of the experience list */
+	details: string[];
+	education: { title: string; years: string }[];
+	skills: { level: string; items: string }[];
+	languages: string;
+}
+
+export const cv: Record<Lang, CvContent> = {
+	en: {
+		details: [
+			'Lead the company-wide UX capability (Design System, Design Ops, Community): standards and governance, release cadence and the central platform.',
+			'Scaled the system from a style guide to an enterprise design system (tokens, components, patterns); established a contribution workflow and predictable releases with designers and engineers.',
+			'Independent studio for brand, websites and campaigns, end to end from strategy to shipped digital experiences.',
+			'Co-created a new design system and rebuilt the web UX and UI; more consistency and a better design-to-development flow across site and platform.',
+			'Led the rebrand and the website redesign; produced multi-channel campaign assets (email, social, landing pages, motion).',
+		],
+		education: [{ title: 'Apprenticeship, Mediadesign University of Applied Sciences, Munich', years: '2013–2016' }],
+		skills: [
+			{ level: 'Expert', items: 'Design systems (tokens, components, patterns) · Design ops (governance, workflows) · UX design in Figma (libraries, variables) · Enablement (docs, training)' },
+			{ level: 'Proficient', items: 'Accessibility and WCAG · HTML · CSS · Git and GitHub · Jira and Confluence · Community building and facilitation' },
+			{ level: 'Working knowledge', items: 'JavaScript · React and Next.js · User research' },
+		],
+		languages: 'German (native), English (professional)',
+	},
+	de: {
+		details: [
+			'Verantworte die unternehmensweite UX-Kompetenz (Design System, Design Ops, Community): Standards und Governance, Release-Rhythmus und die zentrale Plattform.',
+			'Das System vom Styleguide zum unternehmensweiten Design System ausgebaut (Tokens, Komponenten, Muster); einen Beitragsprozess und verlässliche Releases mit Design und Entwicklung etabliert.',
+			'Unabhängiges Studio für Marke, Websites und Kampagnen, durchgehend von der Strategie bis zum fertigen digitalen Produkt.',
+			'Ein neues Design System mitentwickelt und UX und UI der Website neu gebaut; mehr Konsistenz und ein besserer Übergang von Design zu Entwicklung.',
+			'Rebrand und Website-Relaunch geleitet; Kampagnen für viele Kanäle produziert (E-Mail, Social, Landingpages, Motion).',
+		],
+		education: [{ title: 'Ausbildung, Mediadesign Hochschule München', years: '2013–2016' }],
+		skills: [
+			{ level: 'Experte', items: 'Design Systems (Tokens, Komponenten, Muster) · Design Ops (Governance, Workflows) · UX-Design in Figma (Bibliotheken, Variablen) · Enablement (Dokumentation, Schulung)' },
+			{ level: 'Fortgeschritten', items: 'Barrierefreiheit und WCAG · HTML · CSS · Git und GitHub · Jira und Confluence · Community-Aufbau und Moderation' },
+			{ level: 'Grundkenntnisse', items: 'JavaScript · React und Next.js · Nutzerforschung' },
+		],
+		languages: 'Deutsch (Muttersprache), Englisch (verhandlungssicher)',
+	},
+};

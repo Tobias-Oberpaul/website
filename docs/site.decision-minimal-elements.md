@@ -64,7 +64,8 @@ Observation (screenshots of the three references, 19 Dec 2026): one large statem
 - Hero topline: the current role ("Lead DB UX bei der Deutschen Bahn"), quiet, above the claim (Tobias, 19 Dec 2026).
 - Hero: each sentence of the title on its own line (wraps balanced on phones).
 - The DB tile shows its measured numbers (66, 1,4 Mio.+, 16,2 Mio. €) under the summary, the statements stay in the overlay; hidden on phones. Request from a review Tobias forwarded (19 Dec 2026).
-- CV download (PDF) under the experience list, shown only when `public/cv/tobias-oberpaul-cv.pdf` exists. Not published yet: the CV in `.references/` contains the home address and phone number; waiting for Tobias' decision.
+- CV download (PDF) under the experience list: generated at build time from the content of the site (`src/pages/[lang]/cv.pdf.ts`, data in `src/data/profile.ts` and the projects), one A4 page per language; the build fails if it runs past one page. No address or phone number, because the file is public (Tobias, 19 Dec 2026).
+- Split tiles (DB, AI Companion) show the highlights of the project in the left column: numbers large, statements as a bold line.
 - The focus ring is informational blue in every mode (`--focus-color`, global.css).
 - The top fade under the header only appears once the page is scrolled.
 - Project tiles: title and description can be selected; a plain click on them still opens the project. Text and panel share one inset (`--preview-inset`, 32 px).

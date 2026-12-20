@@ -17,6 +17,8 @@ export default defineConfig({
 	site: SITE,
 	base: BASE,
 	trailingSlash: 'always',
+	// pdfkit reads its font metrics from its own folder at run time: keep it out of the bundle
+	vite: { ssr: { external: ['pdfkit'] } },
 	integrations: [
 		mdx(),
 		sitemap({

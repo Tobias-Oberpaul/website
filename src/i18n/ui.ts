@@ -30,6 +30,11 @@ const en = {
 	'about.title': 'About',
 	'about.present': 'today',
 	'about.cv': 'Download CV (PDF)',
+	'cv.experience': 'Experience',
+	'cv.projects': 'Selected projects',
+	'cv.education': 'Education',
+	'cv.skills': 'Skills',
+	'cv.languages': 'Languages',
 	'about.avatar': '3D avatar of Tobias, drag to turn',
 
 	'cloud.open': 'Explore more about me',
@@ -85,6 +90,11 @@ const de: Record<keyof typeof en, string> = {
 	'about.title': 'Über mich',
 	'about.present': 'heute',
 	'about.cv': 'Lebenslauf herunterladen (PDF)',
+	'cv.experience': 'Berufserfahrung',
+	'cv.projects': 'Ausgewählte Projekte',
+	'cv.education': 'Ausbildung',
+	'cv.skills': 'Kenntnisse',
+	'cv.languages': 'Sprachen',
 	'about.avatar': '3D-Avatar von Tobias, ziehen zum Drehen',
 
 	'cloud.open': 'Mehr von mir entdecken',

@@ -7,6 +7,8 @@
  * With a mouse, a tooltip follows the pointer wherever a click opens the project; it names the
  * project. Its look is the shared .tooltip of global.css.
  */
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import UiPreview from './UiPreview.astro';
 import { demos } from '../demos';
 import { bareDemos } from '../demos/keys';
@@ -20,17 +22,26 @@ interface Props {
 const { project, lang } = Astro.props;
 const t = useTranslations(lang);
 const { title, summary, demo, logo, highlights = [] } = project.data;
-// measured results already on the tile (only numbers, the statements stay in the overlay)
-const numbers = highlights.filter((item) => /^[\d€$£]/.test(item.value));
+// the results already on the tile, in the left column of a split tile (device on the right)
+const split = bareDemos.includes(demo);
+const numbers = split ? highlights : [];
+const isNumber = (value: string) => /^[\d€$£]/.test(value);
 const slug = slugOf(project);
 const Demo = demos[demo];
+// the logo stands in the title line at cap height; its width follows the viewBox of the SVG
+const logoRatio = (() => {
+	if (!logo) return 1;
+	const svg = readFileSync(join(process.cwd(), 'public', logo), 'utf8');
+	const [, , width, height] = svg.match(/viewBox="([^"]+)"/)?.[1].trim().split(/[\s,]+/).map(Number) ?? [];
+	return width && height ? width / height : 1;
+})();
 ---
 
 <article class="project-card">
-	<UiPreview label={`${title}: ${t('work.preview')}`} ratio="var(--card-ratio)" bare={bareDemos.includes(demo)} split={bareDemos.includes(demo)}>
+	<UiPreview label={`${title}: ${t('work.preview')}`} ratio="var(--card-ratio)" bare={split} split={split}>
 		<Fragment slot="header">
-			{logo && <span class="project-card__logo" aria-hidden="true" style={`--logo: url('${withBase(logo)}')`} />}
 			<h3 class="project-card__title">
+				{logo && <span class="project-card__logo" aria-hidden="true" style={`--logo: url('${withBase(logo)}'); --ratio: ${logoRatio}`} />}
 				<a
 					class="project-card__link"
 					href={localePath(lang, `work/${slug}/`)}
@@ -47,7 +58,7 @@ const Demo = demos[demo];
 					<dl class="project-card__numbers project-card__text">
 						{numbers.map((item) => (
 							<div>
-								<dt>{item.value}</dt>
+								<dt data-number={isNumber(item.value) ? '' : undefined}>{item.value}</dt>
 								<dd data-emphasis="low">{item.label}</dd>
 							</div>
 						))}
@@ -139,20 +150,24 @@ const Demo = demos[demo];
 		pointer-events: auto;
 	}
 
-	/* the mark of the product, in the text color (mask), above the title */
+	/* the mark of the product, in the text color (mask), in the title line: as high as the capitals,
+	   standing on the baseline */
 	.project-card__logo {
-		display: block;
-		inline-size: var(--base-size-800);
-		block-size: var(--base-size-800);
-		margin-block-end: var(--base-size-400);
+		flex: none;
+		block-size: 1cap;
+		inline-size: calc(1cap * var(--ratio));
 		background: var(--text-enabled);
-		mask: var(--logo) left center / contain no-repeat;
+		mask: var(--logo) center / contain no-repeat;
 	}
 
 	.project-card__title {
+		display: flex;
+		align-items: baseline;
+		/* the gap grows with the title */
+		gap: 0.4em;
 		margin: 0;
-		font-size: var(--font-size-h5);
-		line-height: var(--line-height-h5);
+		font-size: var(--font-size-h3);
+		line-height: var(--line-height-h3);
 	}
 
 	.project-card__link {
@@ -199,9 +214,15 @@ const Demo = demos[demo];
 		max-inline-size: 14rem;
 	}
 
+	/* a number large, a statement as a short bold line */
 	.project-card__numbers dt {
+		font-weight: var(--font-weight-bold);
+	}
+
+	.project-card__numbers dt[data-number] {
 		font-size: var(--font-size-h5);
 		line-height: var(--line-height-h5);
+		font-weight: var(--font-weight-regular);
 		font-variant-numeric: tabular-nums;
 	}
 

@@ -15,8 +15,6 @@ import { site } from '../config/site';
 import { logos, profile } from '../data/profile';
 import { localePath, otherLang, useTranslations, withBase, type Lang } from '../i18n/utils';
 import { getProjects, slugOf } from '../lib/projects';
-import { existsSync } from 'node:fs';
-import { join } from 'node:path';
 
 interface Props {
 	lang: Lang;
@@ -36,9 +34,6 @@ const logoStyle = (organization: string) => {
 	const logo = logos.find((entry) => entry.name === organization);
 	return logo ? `--logo: url('${withBase(logo.src)}'); --ratio: ${logo.ratio}; --scale: ${logo.scale}` : undefined;
 };
-// the CV as PDF beside the experience, only once the file is in public/ (it is not in git by default)
-const cvFile = 'cv/tobias-oberpaul-cv.pdf';
-const hasCv = existsSync(join(process.cwd(), 'public', cvFile));
 const route = open ? `work/${openSlug}/` : cloudOpen ? 'explore/' : '';
 ---
 
@@ -131,15 +126,12 @@ const route = open ? `work/${openSlug}/` : cloudOpen ? 'explore/' : '';
 						))
 					}
 				</ol>
-				{
-					hasCv && (
-						<p class="about__cv" data-size="lg">
-							<Button href={withBase(cvFile)} material="outlined" download="Tobias-Oberpaul-CV.pdf">
-								{t('about.cv')}
-							</Button>
-						</p>
-					)
-				}
+				<!-- generated from the content of the site at build time: src/pages/[lang]/cv.pdf.ts -->
+				<p class="about__cv" data-size="lg">
+					<Button href={localePath(lang, 'cv.pdf')} material="outlined" download={`Tobias-Oberpaul-CV-${lang.toUpperCase()}.pdf`}>
+						{t('about.cv')}
+					</Button>
+				</p>
 			</div>
 		</section>
 	</div>
