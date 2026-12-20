@@ -114,11 +114,16 @@ const icons = {
 		 * smaller on a low stage: question, chat bar and the fanned out cards (about 18.5em) plus
 		 * the 5.5em above have to fit in the visible part, else the stage cuts off the fan
 		 */
-		font-size: clamp(0.75em, (100cqb - var(--panel-start, 0px)) / 24, 1em);
+		font-size: clamp(0.75em, (100cqb - var(--panel-start, 0px)) / 25, 1em);
+		/* the app's column: 8 px between question, chat bar and examples */
+		row-gap: 0.5em;
+		/* the app's line height: label and sentence fit the 54 px card */
+		line-height: 1.5;
 	}
 
+	/* the app's column is 760 px wide */
 	.travel > * {
-		inline-size: min(30em, 100%);
+		inline-size: min(47.5em, 100%);
 	}
 
 	/* only as wide as its text: beside it, the tile opens the project */
@@ -126,16 +131,17 @@ const icons = {
 		inline-size: fit-content;
 	}
 
-	/* narrower than the chat bar, as in the app (.travel > * would set the full width) */
+	/* narrower than the chat bar, as in the app: min(480px, 100% - 52px) */
 	.travel > .travel__stack {
-		inline-size: calc(min(30em, 100%) - 3.25em);
+		inline-size: min(30em, 100% - 3.25em);
 	}
 
 	.travel__title {
-		margin: 0 0 0.875em;
+		/* 14 px at 28 px */
+		margin: 0 0 0.5em;
 		text-align: center;
 		font-size: 1.75em;
-		line-height: 1.25;
+		line-height: 1.5;
 		font-weight: var(--font-weight-medium, 500);
 		letter-spacing: -0.01em;
 	}
@@ -244,7 +250,6 @@ const icons = {
 		--gap: 0.5em;
 		--peek: 0.5625em;
 		position: relative;
-		inline-size: calc(min(30em, 100%) - 3.25em);
 		block-size: calc(var(--card-h) + (var(--n) - 1) * var(--peek));
 		/* room for the fan, so the stage does not cut off the cards when they fan out */
 		margin: 0.375em auto calc((var(--n) - 1) * (var(--card-h) + var(--gap) - var(--peek)));
@@ -317,7 +322,8 @@ const icons = {
 	.travel__label {
 		display: inline-flex;
 		align-items: center;
-		gap: 0.3em;
+		/* 5 px at 12 px */
+		gap: 0.4167em;
 		font-size: 0.75em;
 		opacity: var(--opacity-low-emphasis);
 	}
