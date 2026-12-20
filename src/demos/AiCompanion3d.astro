@@ -33,7 +33,8 @@ const label = {
 		decoding="async"
 	/>
 	<!-- src is set once the companion is in view and the page is idle (script below) -->
-	<iframe class="companion-3d__frame" data-src={withBase(`aic/embed.html?lang=${lang}`)} title={label}></iframe>
+	<!-- no tab stop: inside there is nothing to operate by keyboard (drag and tap only) -->
+	<iframe class="companion-3d__frame" tabindex="-1" data-src={withBase(`aic/embed.html?lang=${lang}`)} title={label}></iframe>
 </div>
 
 <script>
