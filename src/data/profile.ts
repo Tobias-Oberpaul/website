@@ -87,188 +87,125 @@ export const profile: Record<Lang, Profile> = {
 };
 
 /**
- * Content of the generated CV (src/pages/[lang]/cv.pdf.ts). Roles, organizations and years come
- * from the experience list above, title, period and link of each project from its case study;
- * everything here is only in the CV. Direction from Tobias (20 Dec 2026): a hands-on designer with
- * leadership experience, contributions and results instead of responsibilities, own work kept
- * apart from team work, no unverified numbers. No address and no phone number: the PDF is public.
+ * Content of the generated CV (src/pages/[lang]/cv.pdf.ts), exactly one A4 page. Roles,
+ * organizations and years come from the experience list above, title, period and link of each
+ * project from its case study; everything here is only in the CV.
+ *
+ * Direction from Tobias (20 Dec 2026): a quick, self-contained overview beside the site, which is
+ * the detailed portfolio. A hands-on designer with leadership experience; contributions and results
+ * instead of responsibilities, own work kept apart from team work, no unverified numbers, nothing
+ * said twice. It fits on one page by priority, not by smaller type. No address and no phone
+ * number: the PDF is public.
  *
  * Markup in the texts: **bold** marks a key contribution or result.
  */
-export interface CvProject {
-	/** name in the CV when it differs from the title of the case study */
-	title?: string;
-	/** the challenge and what the project does */
-	text: string;
-	/** my contribution, one point each */
-	points: string[];
-	/** measured or calculated values, shown large; the label says what kind of value it is */
-	metrics?: { value: string; label: string }[];
-	/** further links after the case study */
-	links?: { text: string; href: string }[];
-}
-
 export interface CvContent {
 	/** under the name; the roles in the experience list stay the actual job titles */
 	headline: string;
+	/** at most three lines */
 	profile: string;
-	/** contributions per role, in the order of the experience list */
+	/** per role, in the order of the experience list: up to three points, or one short line */
 	details: string[][];
-	/** work that belongs to both Deutsche Bahn roles (2022 until today), shown after the second one */
+	/** figures of the DB UX Design System, shown large under its role */
+	metrics: { value: string; label: string }[];
+	/** work that belongs to both Deutsche Bahn roles, one line after them */
 	across: string;
-	/** by slug of the case study; projects without an entry are not in the CV */
-	projects: Record<string, CvProject>;
+	/** by slug of the case study, two to three lines each; projects without an entry are not in the CV */
+	projects: Record<string, string>;
 	skills: { group: string; items: string }[];
-	engagement: { text: string; points: string[] };
-	education: { title: string; years: string }[];
+	engagement: string;
+	/** with its own bold label, the kind of education */
+	education: string;
 	languages: string;
 }
-
-/** figures of the DB UX Design System, the same as in the case study (src/content/projects) */
-const dbMetrics = {
-	en: [
-		{ value: '40', label: 'products fully integrated' },
-		{ value: '26', label: 'products partially integrated' },
-		{ value: '1.4M+', label: 'component insertions in Figma' },
-		{ value: '€16.2M', label: 'estimated avoided effort over five years' },
-	],
-	de: [
-		{ value: '40', label: 'Produkte vollständig integriert' },
-		{ value: '26', label: 'Produkte teilweise integriert' },
-		{ value: '1,4 Mio.+', label: 'Component Insertions in Figma' },
-		{ value: '16,2 Mio. €', label: 'geschätzter vermiedener Aufwand über fünf Jahre' },
-	],
-};
 
 export const cv: Record<Lang, CvContent> = {
 	en: {
 		headline: 'Senior UX/UI Designer & Design Lead',
 		profile:
-			'I connect UX/UI design, technology and systemic thinking. At Deutsche Bahn I took on leadership responsibility to advance the user experience across the group. At the same time I design and build myself: from complex design systems and digital products down to the smallest interaction detail.',
+			'I connect UX/UI design, technology and systemic thinking. At Deutsche Bahn I lead the advancement of the user experience across the group, and I design and build myself: from design systems and digital products down to the smallest interaction detail.',
 		details: [
 			[
 				'Professional responsibility for developing UX capability across the Deutsche Bahn group.',
 				'Shaped **shared UX standards** together with interdisciplinary product teams.',
-				'Conceived, designed and built the **DB Themebuilder** on my own with AI-assisted development: teams extend the DB theme without knowing every dependency of the system. Code review by developers of the team.',
+				'Conceived, designed and built the **DB Themebuilder** on my own with AI assistance; code review by the team.',
 			],
 			[
 				'Developed a style guide into a scalable, group-wide **open-source design system**.',
 				'Designed cross-system components, patterns and **design token architecture**, implemented by the team.',
-				'Established an **open contribution model** through which design and development extend the system together.',
-				'Connected design and code on one central platform: Figma libraries, code, documentation.',
+				'Established an **open contribution model**: design and development extend the system together.',
 			],
-			['Independent studio for brand, websites and campaigns, from strategy to the finished digital product.'],
-			['Co-created a new design system; redesigned the UX and UI of the website and the platform.'],
-			['Led the rebrand and the website relaunch; campaigns for email, social, landing pages and motion.'],
+			['Independent studio for brand, websites and campaigns'],
+			['Co-created a design system, redesigned website and platform'],
+			['Led the rebrand and website relaunch, campaigns for email and social'],
 		],
-		across:
-			'Close collaboration with the passenger information team on the **RI Extension**, which adds the requirements of passenger information to the DB UX Design System.',
+		metrics: [
+			{ value: '40', label: 'products fully integrated' },
+			{ value: '26', label: 'products partially integrated' },
+			{ value: '1.4M+', label: 'component insertions in Figma' },
+			{ value: '€16.2M', label: 'avoided effort in five years, projected' },
+		],
+		across: '**Across both roles:** close collaboration with the passenger information team on the **RI Extension**.',
 		projects: {
-			'db-ux-design-system': {
-				title: 'DB UX Design System',
-				text: 'One design language for many independent teams and their products for passengers and employees: foundations, semantic tokens, components and patterns, with themes and domain extensions where a product needs its own.',
-				points: ['My part: the conceptual direction, the standards and the connection of design and code. Components, code and guidelines are built by the team.'],
-				metrics: dbMetrics.en,
-			},
-			'travel-assistant': {
-				text: 'A train trip planned in one sentence instead of a row of separate fields: natural-language input, guided dialogue and real connections from open timetable data, booked at bahn.de, SBB or ÖBB.',
-				points: [
-					'Recognized details become **editable tags in the sentence**; anything missing is asked one question at a time, with answers to choose from.',
-					'**AI-like, without an LLM:** deterministic rules in the browser, predictable and without cost per request; dictation transcribed locally, no tracking, Lighthouse performance 100 (desktop).',
-					'Concept, interaction and interface design, requirements, architecture decisions and quality checks are mine; built with AI coding agents whose output I review.',
-				],
-			},
-			'ai-companion': {
-				text: 'A desk device whose animated face shows when a coding agent works, is done or needs approval; answer with a swipe, dictate with the button.',
-				points: [
-					'**From the idea to a working prototype**, on my own: product and interaction design for a round 39 mm display, physical and digital interfaces.',
-					'**Enclosure design** in a parametric editor and hardware integration (ESP32-S3), firmware, desktop app for Windows and macOS, and product website.',
-					'Built with AI assistance: concept, design, requirements, technical decisions and quality assurance are my responsibility.',
-				],
-				links: [{ text: 'Product website', href: 'https://tobias-oberpaul.github.io/aic/' }],
-			},
+			'travel-assistant':
+				'Plan a train trip in one sentence, with editable tags, follow-up questions and real timetables. **AI-like, without an LLM:** rules in the browser. Designed on my own, built with AI.',
+			'ai-companion':
+				'A desk device whose animated face shows what coding agents are doing. **From idea to prototype** on my own: interaction and enclosure design, hardware, firmware, app, web; built with AI.',
 		},
 		skills: [
-			{ group: 'UX/UI and product design', items: 'Interaction design · Interface design · Information architecture · User flows · Prototyping · Responsive design' },
-			{ group: 'Design systems', items: 'Design tokens · Components · Patterns · Theming · Documentation · Figma (libraries, variables)' },
-			{ group: 'Design engineering', items: 'HTML · CSS · JavaScript · Git and GitHub · AI-assisted development with coding agents' },
+			{ group: 'UX/UI design', items: 'Interaction design · Information architecture · User flows · Prototyping · Responsive design' },
+			{ group: 'Design systems', items: 'Design tokens · Components · Patterns · Theming · Figma (libraries, variables)' },
+			{ group: 'Design engineering', items: 'HTML · CSS · JavaScript · Git and GitHub · AI-assisted development' },
 			{ group: 'Accessibility', items: 'WCAG · Accessible interactions · Automated checks (axe, Lighthouse)' },
-			{ group: 'Collaboration and leadership', items: 'Design leadership · Interdisciplinary collaboration · Open source · Community building and facilitation · Jira and Confluence' },
+			{ group: 'Leadership and collaboration', items: 'Interdisciplinary teams · Open source · Community building · Facilitation' },
 		],
-		engagement: {
-			text: 'Collaboration across companies creates value that no single company reaches alone.',
-			points: [
-				'**Hack4Rail:** took part in 2025 in Bern and in 2026 in Vienna, where our team won the Audience Choice Award.',
-				'**Open source in the rail sector:** exchange with other railways on standardization and open-source initiatives.',
-				'**Professional exchange** with colleagues at ÖBB, SBB and NS, and across industries with companies such as SAP, Deutsche Bank and Volkswagen.',
-			],
-		},
-		education: [{ title: 'Apprenticeship, Mediadesign University of Applied Sciences, Munich', years: '2013–2016' }],
+		engagement:
+			'**Hack4Rail** 2025 in Bern and 2026 in Vienna (Audience Choice Award). Professional exchange on design systems and open source with ÖBB, SBB and NS, and across industries with SAP, Deutsche Bank and Volkswagen.',
+		education: '**Apprenticeship:** Mediadesign Hochschule Munich, 2013–2016',
 		languages: 'German (native), English (professional)',
 	},
 	de: {
 		headline: 'Senior UX/UI Designer & Design Lead',
 		profile:
-			'Ich verbinde UX/UI-Design, Technologie und systemisches Denken. Bei der Deutschen Bahn habe ich Führungsverantwortung übernommen, um die User Experience konzernweit voranzubringen. Gleichzeitig gestalte und entwickle ich selbst: von komplexen Designsystemen und digitalen Produkten bis ins kleinste Interaktionsdetail.',
+			'Ich verbinde UX/UI-Design, Technologie und systemisches Denken. Bei der Deutschen Bahn bringe ich die User Experience konzernweit voran und gestalte und entwickle selbst: von Designsystemen und digitalen Produkten bis ins kleinste Interaktionsdetail.',
 		details: [
 			[
 				'Fachliche Verantwortung für die konzernweite Weiterentwicklung der UX-Kompetenz.',
-				'**Gemeinsame UX-Standards** in Zusammenarbeit mit interdisziplinären Produktteams gestaltet.',
-				'Den **DB Themebuilder** eigenständig konzipiert, gestaltet und KI-gestützt entwickelt: Teams ergänzen das DB Theme, ohne jede Abhängigkeit des Systems kennen zu müssen. Code-Review durch Entwickler des Teams.',
+				'**Gemeinsame UX-Standards** mit interdisziplinären Produktteams gestaltet.',
+				'Den **DB Themebuilder** eigenständig konzipiert, gestaltet und KI-gestützt entwickelt; Code-Review im Team.',
 			],
 			[
-				'Einen Styleguide zu einem skalierbaren, konzernweiten **Open-Source-Designsystem** weiterentwickelt.',
-				'Systemübergreifende Komponenten, Patterns und **Design-Token-Architektur** gestaltet, im Team umgesetzt.',
-				'Ein **offenes Beitragsmodell** etabliert, über das Design und Entwicklung das System gemeinsam erweitern.',
-				'Design und Code auf einer zentralen Plattform verbunden: Figma-Bibliotheken, Code, Dokumentation.',
+				'Einen Styleguide zum skalierbaren, konzernweiten **Open-Source-Designsystem** weiterentwickelt.',
+				'Komponenten, Patterns und **Design-Token-Architektur** systemübergreifend gestaltet, im Team umgesetzt.',
+				'Ein **offenes Beitragsmodell** etabliert: Design und Entwicklung erweitern das System gemeinsam.',
 			],
-			['Eigenes Studio für Marke, Websites und Kampagnen, von der Strategie bis zum fertigen digitalen Produkt.'],
-			['Ein neues Designsystem mitentwickelt; UX und UI von Website und Plattform neu gestaltet.'],
-			['Rebrand und Website-Relaunch geleitet; Kampagnen für E-Mail, Social, Landingpages und Motion.'],
+			['Eigenes Studio für Marke, Websites und Kampagnen'],
+			['Designsystem mitentwickelt, Website und Plattform neu gestaltet'],
+			['Rebrand und Website-Relaunch geleitet, Kampagnen für E-Mail und Social'],
 		],
-		across:
-			'Enge Zusammenarbeit mit dem Fachteam der Reisendeninformation an der **RI Extension**, die das DB UX Design System um die Anforderungen der Reisendeninformation ergänzt.',
+		metrics: [
+			{ value: '40', label: 'Produkte vollständig integriert' },
+			{ value: '26', label: 'Produkte teilweise integriert' },
+			{ value: '1,4 Mio.+', label: 'Component Insertions in Figma' },
+			{ value: '16,2 Mio. €', label: 'vermiedener Aufwand in fünf Jahren, hochgerechnet' },
+		],
+		across: '**Positionsübergreifend:** enge Zusammenarbeit mit dem Fachteam Reisendeninformation an der **RI Extension**.',
 		projects: {
-			'db-ux-design-system': {
-				title: 'DB UX Design System',
-				text: 'Eine gemeinsame Gestaltungssprache für viele unabhängige Teams und ihre Produkte für Reisende und Mitarbeitende: Grundlagen, semantische Tokens, Komponenten und Patterns, mit Themes und Domänen-Erweiterungen, wo ein Produkt Eigenes braucht.',
-				points: ['Mein Anteil: die konzeptionelle Richtung, die Standards und die Verbindung von Design und Code. Komponenten, Code und Richtlinien entstehen im Team.'],
-				metrics: dbMetrics.de,
-			},
-			'travel-assistant': {
-				text: 'Eine Bahnreise in einem Satz planen statt in einzelnen Feldern: natürlichsprachliche Eingabe, dialogbasierte Nutzerführung und echte Verbindungen aus offenen Fahrplandaten, gebucht bei bahn.de, SBB oder ÖBB.',
-				points: [
-					'Erkannte Angaben werden zu **bearbeitbaren Tags im Satz**; Fehlendes klärt der Assistent mit je einer Frage und passenden Antworten zur Auswahl.',
-					'**Wie KI, ohne LLM:** deterministische Regeln im Browser, vorhersehbar und ohne Kosten pro Anfrage; Diktate lokal transkribiert, kein Tracking, Lighthouse-Performance 100 (Desktop).',
-					'Konzept, Interaktions- und Interface-Design, Anforderungen, Architekturentscheidungen und Qualitätsprüfung liegen bei mir; umgesetzt mit KI-Coding-Agenten, deren Ergebnisse ich prüfe.',
-				],
-			},
-			'ai-companion': {
-				text: 'Ein Schreibtischgerät zeigt mit animiertem Gesicht, ob ein Coding-Agent arbeitet, fertig ist oder eine Freigabe braucht; Antwort per Wischgeste, Diktat per Taste.',
-				points: [
-					'**Von der Idee bis zum funktionsfähigen Prototyp**, eigenständig: Produkt- und Interaktionsdesign für ein rundes 39-mm-Display, physische und digitale Schnittstellen.',
-					'**Gehäusedesign** im parametrischen Editor und Hardware-Integration (ESP32-S3), Firmware, Desktop-App für Windows und macOS sowie Produkt-Website.',
-					'KI-gestützt entwickelt: Konzept, Design, Anforderungen, technische Entscheidungen und Qualitätssicherung verantworte ich.',
-				],
-				links: [{ text: 'Produkt-Website', href: 'https://tobias-oberpaul.github.io/aic/de/' }],
-			},
+			'travel-assistant':
+				'Bahnreisen in einem Satz: bearbeitbare Tags, Rückfragen, echte Fahrplandaten. **Wie KI, ohne LLM:** Regeln im Browser. Eigenständig gestaltet, KI-gestützt entwickelt.',
+			'ai-companion':
+				'Ein Schreibtischgerät zeigt mit animiertem Gesicht, was Coding-Agenten tun. **Von der Idee bis zum Prototyp** eigenständig: Interaktions- und Gehäusedesign, Hardware, Firmware, App, Web; KI-gestützt entwickelt.',
 		},
 		skills: [
-			{ group: 'UX/UI und Product Design', items: 'Interaction Design · Interface Design · Informationsarchitektur · User Flows · Prototyping · Responsive Design' },
-			{ group: 'Design Systems', items: 'Design Tokens · Komponenten · Patterns · Theming · Dokumentation · Figma (Bibliotheken, Variablen)' },
-			{ group: 'Design Engineering', items: 'HTML · CSS · JavaScript · Git und GitHub · KI-gestützte Entwicklung mit Coding-Agenten' },
-			{ group: 'Barrierefreiheit', items: 'WCAG · Barrierefreie Interaktionen · Automatisierte Prüfverfahren (axe, Lighthouse)' },
-			{ group: 'Zusammenarbeit und Leadership', items: 'Design Leadership · Interdisziplinäre Zusammenarbeit · Open Source · Community-Aufbau und Moderation · Jira und Confluence' },
+			{ group: 'UX/UI Design', items: 'Interaction Design · Informationsarchitektur · User Flows · Prototyping · Responsive Design' },
+			{ group: 'Design Systems', items: 'Design Tokens · Komponenten · Patterns · Theming · Figma (Bibliotheken, Variablen)' },
+			{ group: 'Design Engineering', items: 'HTML · CSS · JavaScript · Git und GitHub · KI-gestützte Entwicklung' },
+			{ group: 'Barrierefreiheit', items: 'WCAG · Barrierefreie Interaktionen · Automatisierte Prüfungen (axe, Lighthouse)' },
+			{ group: 'Leadership und Zusammenarbeit', items: 'Interdisziplinäre Teams · Open Source · Community-Aufbau · Moderation' },
 		],
-		engagement: {
-			text: 'Zusammenarbeit über Unternehmensgrenzen schafft Mehrwerte, die ein Unternehmen allein nicht erreicht.',
-			points: [
-				'**Hack4Rail:** Teilnahme 2025 in Bern und 2026 in Wien, wo unser Team den Publikumspreis gewann.',
-				'**Open Source im Bahnsektor:** Austausch mit anderen Bahnen zu Standardisierung und Open-Source-Initiativen.',
-				'**Fachlicher Austausch** mit Kolleginnen und Kollegen von ÖBB, SBB und NS sowie branchenübergreifend mit Unternehmen wie SAP, Deutsche Bank und Volkswagen.',
-			],
-		},
-		education: [{ title: 'Mediadesign Hochschule München', years: '2013–2016' }],
+		engagement:
+			'**Hack4Rail** 2025 in Bern und 2026 in Wien (Publikumspreis). Fachlicher Austausch zu Designsystemen und Open Source mit ÖBB, SBB und NS sowie branchenübergreifend mit SAP, Deutsche Bank und Volkswagen.',
+		education: '**Ausbildung:** Mediadesign Hochschule München, 2013–2016',
 		languages: 'Deutsch (Muttersprache), Englisch (beruflich)',
 	},
 };

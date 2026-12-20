@@ -1,31 +1,32 @@
 /**
- * The CV as an A4 PDF, generated at build time from the content of the site: the experience list
- * (src/data/profile.ts), title, period and link of each case study (src/content/projects), and the
- * CV texts in `cv` of profile.ts. Change the content there, not here; this file is only the layout.
+ * The CV as exactly one A4 page, generated at build time from the content of the site: the
+ * experience list (src/data/profile.ts), title, period and link of each case study
+ * (src/content/projects), and the CV texts in `cv` of profile.ts. Change the content there, not
+ * here; this file is only the layout. The build fails if the content runs past the page: shorten
+ * the content then, do not shrink the type or the leading.
  *
  * One column in reading order, real text in Inter, the font of the site (embedded as a subset from
  * src/assets/fonts, SIL Open Font License), so it can be selected and read by applicant tracking
  * systems. With an embedded font every viewer draws the metrics the layout was measured with; the
  * standard Helvetica is replaced by the viewer and left gaps after bold words. Lines are broken
  * here, not by pdfkit, so bold words sit inside a line and every height is known in advance.
- * Blocks are kept together across the page break; at most two pages, the build fails beyond that.
  */
 import { join } from 'node:path';
 import type { APIRoute } from 'astro';
 import PDFDocument from 'pdfkit';
 import { site } from '../../config/site';
-import { cv, profile, type CvProject } from '../../data/profile';
+import { cv, profile } from '../../data/profile';
 import { langPaths, localePath, useTranslations, type Lang } from '../../i18n/utils';
 import { getProjects, slugOf } from '../../lib/projects';
 
 export const getStaticPaths = langPaths;
 
 const A4 = { width: 595.28, height: 841.89 };
-const M = 48;
+/** margin left and right, top and bottom */
+const M = 40;
+const V = 36;
 const W = A4.width - 2 * M;
-/** lowest line for content; the footer sits below it */
-const BOTTOM = A4.height - M;
-const MAX_PAGES = 2;
+const BOTTOM = A4.height - V;
 const ink = '#111114';
 const body = '#2a2c31';
 const muted = '#55575d';
@@ -46,8 +47,7 @@ export const GET: APIRoute = async ({ params, site: origin }) => {
 
 	const doc = new PDFDocument({
 		size: 'A4',
-		margin: M,
-		bufferPages: true,
+		margins: { top: V, bottom: V, left: M, right: M },
 		displayTitle: true,
 		info: { Title: `${site.name}, ${content.headline}`, Author: site.name, Subject: lang === 'de' ? 'Lebenslauf' : 'Curriculum vitae' },
 		lang: lang === 'de' ? 'de-DE' : 'en-US',
@@ -73,8 +73,7 @@ export const GET: APIRoute = async ({ params, site: origin }) => {
 		const lines: Run[][] = [[]];
 		let x = 0;
 		for (const { word, bold } of words) {
-			const visible = widthOf(word.trimEnd(), bold, pt);
-			if (x > 0 && x + visible > width) {
+			if (x > 0 && x + widthOf(word.trimEnd(), bold, pt) > width) {
 				lines.push([]);
 				x = 0;
 			}
@@ -86,7 +85,6 @@ export const GET: APIRoute = async ({ params, site: origin }) => {
 		}
 		return lines;
 	};
-	const measure = (value: string, width: number, pt: number, allBold = false) => lay(value, width, pt, allBold).length * leading(pt);
 	/** text with **bold** parts at x, top; returns the y below it */
 	const write = (value: string, x: number, top: number, width: number, pt: number, color = body, allBold = false) => {
 		const lines = lay(value, width, pt, allBold);
@@ -98,56 +96,53 @@ export const GET: APIRoute = async ({ params, site: origin }) => {
 		});
 		return top + lines.length * leading(pt);
 	};
-
-	let y = M;
-	/** a new page when the next block does not fit */
-	const keep = (height: number) => {
-		if (y + height > BOTTOM) {
-			doc.addPage();
-			y = M;
-		}
+	/** a short text at the right edge, plain or as a link */
+	const right = (value: string, top: number, options: { href?: string; color?: string; pt?: number } = {}) => {
+		const { href, color = muted, pt = size.meta } = options;
+		doc.font(font(false)).fontSize(pt).fillColor(color);
+		doc.text(value, M + W - widthOf(value, false, pt), top, { lineBreak: false, ...(href ? { link: href } : {}) });
 	};
-	const sectionHeight = 4 + 8 + leading(size.section) + 6;
-	const section = (label: string, next: number) => {
-		keep(sectionHeight + next);
-		y += 4;
+	/** a paragraph that ends with a link: after the last word if it fits, else in a new line */
+	const paragraph = (value: string, link: { text: string; href: string }) => {
+		const pt = size.text;
+		const lines = lay(value, W, pt);
+		const top = y;
+		y = write(value, M, y, W, pt);
+		const last = lines[lines.length - 1].at(-1);
+		const end = last ? last.x + widthOf(last.text.trimEnd(), last.bold, pt) + 12 : 0;
+		const fits = end + widthOf(link.text, false, pt) <= W;
+		const x = fits ? M + end : M;
+		const at = fits ? top + (lines.length - 1) * leading(pt) : y;
+		doc.font(font(false)).fontSize(pt).fillColor(ink).text(link.text, x, at, { lineBreak: false, link: link.href, underline: true });
+		if (!fits) y += leading(pt);
+	};
+
+	let y = V;
+	const section = (label: string) => {
+		y += 3;
 		doc.moveTo(M, y).lineTo(M + W, y).lineWidth(0.75).strokeColor(rule).stroke();
-		y = write(label, M, y + 8, W, size.section, ink, true) + 6;
+		y = write(label, M, y + 7, W, size.section, ink, true) + 4;
 	};
-
 	const indent = 10;
-	const bulletHeight = (value: string) => measure(value, W - indent, size.text) + 1.5;
 	const bullet = (value: string) => {
 		doc.font(font(false)).fontSize(size.text).fillColor(muted).text('•', M + 1, y, { lineBreak: false });
 		y = write(value, M + indent, y, W - indent, size.text) + 1.5;
 	};
-	/** one point as a sentence, several as a list */
-	const pointsHeight = (items: string[]) => (items.length === 1 ? measure(items[0], W, size.text) + 1.5 : items.reduce((sum, item) => sum + bulletHeight(item), 0));
-	const points = (items: string[]) => {
-		if (items.length === 1) y = write(items[0], M, y, W, size.text) + 1.5;
-		else items.forEach(bullet);
+	/** bold title left, the years right; room for the years is kept free */
+	const titleLine = (title: string, side: string) => {
+		const room = widthOf(side, false, size.meta) + 16;
+		write(title, M, y, W - room, size.title, ink, true);
+		right(side, y + 1);
+		y += leading(size.title) + 1;
+	};
+	/** an earlier role in one line: bold role and organization, what it was, the years right */
+	const shortLine = (title: string, text: string, side: string) => {
+		const room = widthOf(side, false, size.meta) + 16;
+		right(side, y + 1);
+		y = write(`**${title}** · ${text}`, M, y, W - room, size.text) + 4;
 	};
 
-	/** bold title left, the years or period right */
-	const rightWidth = 120;
-	const titleHeight = (title: string) => measure(title, W - rightWidth, size.title, true) + 2;
-	const titleLine = (title: string, right: string) => {
-		write(title, M, y, W - rightWidth, size.title, ink, true);
-		doc.font(font(false)).fontSize(size.meta).fillColor(muted).text(right, M + W - rightWidth, y + 1, { width: rightWidth, align: 'right', lineBreak: false });
-		y += titleHeight(title);
-	};
-
-	/** bold label, then the value in the same line (skills, education, languages); one text flow, so
-	 * applicant tracking systems read label and value together, not a column of labels first */
-	const rowText = (label: string, value: string) => `**${label}:** ${value}`;
-	const rowHeight = (label: string, value: string) => measure(rowText(label, value), W, size.text) + 3;
-	const row = (label: string, value: string) => {
-		keep(rowHeight(label, value));
-		write(rowText(label, value), M, y, W, size.text);
-		y += rowHeight(label, value);
-	};
-
-	// header: name, headline, contact as short link texts
+	// header: name and headline left, contact as short link texts right
 	const contact = [
 		{ text: site.email, href: `mailto:${site.email}` },
 		{ text: short(site.links.linkedin), href: site.links.linkedin },
@@ -155,118 +150,70 @@ export const GET: APIRoute = async ({ params, site: origin }) => {
 	];
 	write(site.name, M, y - 2, W - 210, size.name, ink, true);
 	write(content.headline, M, y + 31, W - 210, size.headline, body);
-	contact.forEach((item, i) =>
-		doc.font(font(false)).fontSize(size.meta).fillColor(body).text(item.text, M + W - 210, y + 2 + i * 14, { width: 210, align: 'right', link: item.href, lineBreak: false })
-	);
-	y += 66;
+	contact.forEach((item, i) => right(item.text, y + 2 + i * 14, { href: item.href, color: body }));
+	y += 58;
 
 	// claim and profile
-	y = write(profile[lang].intro.title, M, y, W, size.claim, ink, true) + 4;
-	y = write(content.profile, M, y, W, size.lead, body) + 10;
+	y = write(profile[lang].intro.title, M, y, W, size.claim, ink, true) + 3;
+	y = write(content.profile, M, y, W, size.lead, body) + 6;
 
-	// experience: role and organization, years right, the contributions below
-	const entryHeight = (title: string, items: string[]) => titleHeight(title) + pointsHeight(items) + 7;
-	const entry = (title: string, years: string, items: string[]) => {
-		keep(entryHeight(title, items));
-		titleLine(title, years);
-		points(items);
-		y += 7;
-	};
-	const roleTitle = (index: number) => `${experience[index].role}, ${experience[index].organization}`;
-	section(t('cv.experience'), entryHeight(roleTitle(0), content.details[0] ?? []));
+	// experience: the Deutsche Bahn roles with their points, the figures and what belongs to both;
+	// earlier roles in one line each
+	section(t('cv.experience'));
 	experience.forEach((item, i) => {
-		entry(roleTitle(i), `${item.from}–${item.to ?? t('about.present')}`, content.details[i] ?? []);
-		// after the second Deutsche Bahn role: what belongs to both
-		if (i === 1) entry(`${t('cv.across')}, ${item.organization}`, `${item.from}–${t('about.present')}`, [content.across]);
-	});
-
-	// skills by topic, right after the experience: the overview recruiters look for
-	section(t('cv.skills'), rowHeight(content.skills[0].group, content.skills[0].items));
-	content.skills.forEach((skill) => row(skill.group, skill.items));
-	y += 6;
-
-	// projects: title and period, kind, the challenge, my part, the numbers, short links
-	const metricGap = 14;
-	const metricWidth = (count: number) => (W - (count - 1) * metricGap) / count;
-	const metricsHeight = (metrics: CvProject['metrics'] = []) =>
-		metrics.length ? 4 + leading(size.metric) + Math.max(...metrics.map((metric) => measure(metric.label, metricWidth(metrics.length), size.small))) + 2 : 0;
-	const kindOf = (project: (typeof projects)[number]) => {
-		const { type, role } = project.data;
-		const kind = t(`work.type.${type}`);
-		return type === 'independent' ? `${kind} · ${role}` : kind;
-	};
-	const nameOf = (project: (typeof projects)[number]) => {
-		const { title, organization } = project.data;
-		return content.projects[slugOf(project)].title ?? (organization ? `${title}, ${organization}` : title);
-	};
-	const projectHeight = (project: (typeof projects)[number]) => {
-		const item = content.projects[slugOf(project)];
-		return titleHeight(nameOf(project)) + leading(size.meta) + 3 + measure(item.text, W, size.text) + 3 + pointsHeight(item.points) + metricsHeight(item.metrics) + 10;
-	};
-	if (projects.length) section(t('cv.projects'), projectHeight(projects[0]));
-	for (const project of projects) {
-		const item = content.projects[slugOf(project)];
-		keep(projectHeight(project));
-		titleLine(nameOf(project), project.data.period);
-		// the kind of project left, the links as short texts right
-		const links = [{ text: t('cv.caseStudy'), href: url(localePath(lang, `work/${slugOf(project)}/`)) }, ...(item.links ?? [])];
-		write(kindOf(project), M, y, W - 160, size.meta, muted);
-		doc.font(font(false)).fontSize(size.meta).fillColor(ink);
-		let x = M + W;
-		for (const link of [...links].reverse()) {
-			x -= doc.widthOfString(link.text);
-			doc.text(link.text, x, y, { link: link.href, underline: true, lineBreak: false });
-			x -= 16;
-		}
-		y += leading(size.meta) + 3;
-		y = write(item.text, M, y, W, size.text) + 3;
-		points(item.points);
-		if (item.metrics?.length) {
-			// the numbers side by side: the value large, what it counts below
-			const height = metricsHeight(item.metrics);
-			const col = metricWidth(item.metrics.length);
-			y += 4;
-			item.metrics.forEach((metric, i) => {
-				const x = M + i * (col + metricGap);
+		const years = `${item.from}–${item.to ?? t('about.present')}`;
+		const details = content.details[i] ?? [];
+		const title = `${item.role}, ${item.organization}`;
+		if (details.length > 1) {
+			titleLine(title, years);
+			details.forEach(bullet);
+			y += 5;
+		} else shortLine(title, details[0] ?? '', years);
+		if (i === 1) {
+			// the figures of the design system, value large, what it counts below
+			const count = content.metrics.length;
+			const gap = 12;
+			const col = (W - (count - 1) * gap) / count;
+			let low = y;
+			content.metrics.forEach((metric, k) => {
+				const x = M + k * (col + gap);
 				write(metric.value, x, y, col, size.metric, ink, true);
-				write(metric.label, x, y + leading(size.metric) - 2, col, size.small, muted);
+				low = Math.max(low, write(metric.label, x, y + leading(size.metric) - 2, col, size.small, muted));
 			});
-			y += height - 4;
+			y = low + 6;
+			y = write(content.across, M, y, W, size.text) + 8;
 		}
-		y += 10;
-	}
-
-	// engagement: the motivation, then what happened
-	const { engagement } = content;
-	section(t('cv.engagement'), measure(engagement.text, W, size.text) + 3 + bulletHeight(engagement.points[0]));
-	y = write(engagement.text, M, y, W, size.text) + 3;
-	engagement.points.forEach((point) => {
-		keep(bulletHeight(point));
-		bullet(point);
 	});
-	y += 7;
 
-	// education and languages, compact at the end
-	const rows = [
-		...content.education.map((item) => [t('cv.education'), `${item.title}, ${item.years}`]),
-		[t('cv.languages'), content.languages],
-	];
-	section(t('cv.educationLanguages'), rows.reduce((sum, [label, value]) => sum + rowHeight(label, value), 0));
-	rows.forEach(([label, value]) => row(label, value));
-
-	const range = doc.bufferedPageRange();
-	if (process.env.CV_NO_CHECK !== '1' && range.count > MAX_PAGES) {
-		throw new Error(`cv.pdf (${lang}): the content runs to ${range.count} pages, at most ${MAX_PAGES}; shorten it in src/data/profile.ts`);
+	// projects: one paragraph each, starting with the bold name and period; the case study as a link at its end
+	section(t('cv.projects'));
+	for (const project of projects) {
+		// own work is said in the text ("on my own"), so the kind of project is left out here
+		const { title, period } = project.data;
+		paragraph(`**${title}** (${period}): ${content.projects[slugOf(project)]}`, {
+			text: t('cv.caseStudy'),
+			href: url(localePath(lang, `work/${slugOf(project)}/`)),
+		});
+		y += 5;
 	}
-	// footer on every page, below the content: name and page
-	for (let i = 0; i < range.count; i++) {
-		doc.switchToPage(range.start + i);
-		doc.page.margins.bottom = 0;
-		const line = A4.height - M + 16;
-		const label = t('cv.page').replace('{n}', String(i + 1)).replace('{total}', String(range.count));
-		doc.font(font(false)).fontSize(size.small).fillColor(muted);
-		doc.text(site.name, M, line, { width: W / 2, lineBreak: false });
-		doc.text(label, M + W / 2, line, { width: W / 2, align: 'right', lineBreak: false });
+
+	// skills by topic, one line each: label and items in one text flow for applicant tracking systems
+	section(t('cv.skills'));
+	content.skills.forEach((skill) => {
+		y = write(`**${skill.group}:** ${skill.items}`, M, y, W, size.text) + 3;
+	});
+	y += 2;
+
+	section(t('cv.engagement'));
+	y = write(content.engagement, M, y, W, size.text) + 5;
+
+	section(t('cv.educationLanguages'));
+	y = write(content.education, M, y, W, size.text) + 3;
+	y = write(`**${t('cv.languages')}:** ${content.languages}`, M, y, W, size.text);
+
+	const pages = doc.bufferedPageRange?.().count ?? 1;
+	if (process.env.CV_NO_CHECK !== '1' && (y > BOTTOM || pages > 1)) {
+		throw new Error(`cv.pdf (${lang}): the content runs ${Math.ceil(y - BOTTOM)} pt past the one A4 page; shorten it in src/data/profile.ts`);
 	}
 	doc.end();
 	return new Response(new Uint8Array(await done), { headers: { 'Content-Type': 'application/pdf' } });
