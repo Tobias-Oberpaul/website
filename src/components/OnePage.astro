@@ -413,14 +413,8 @@ const route = open ? `work/${openSlug}/` : cloudOpen ? 'explore/' : chatOpen ? '
 		border-radius: var(--radius-100);
 	}
 
-	/* the hover pair of the Foundation: the background changes, the content takes the color that is
-	   checked against it (in neutral the same as enabled, so the background carries the feedback) */
-	.experience__logo-link:hover {
-		background: var(--background-hovered);
-	}
-
 	.experience__logo-link:hover .experience__logo {
-		background: var(--text-hovered);
+		opacity: var(--opacity-low-emphasis);
 	}
 
 	.experience__years {
