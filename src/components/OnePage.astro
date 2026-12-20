@@ -133,7 +133,7 @@ const route = open ? `work/${openSlug}/` : cloudOpen ? 'explore/' : chatOpen ? '
 						}
 						<!-- under the text (Tobias 20 Dec 2026); generated from the content of the site at build time: src/pages/[lang]/cv.pdf.ts -->
 						<p class="about__cv" data-size="2xl">
-							<Button href={localePath(lang, 'cv.pdf')} material="transparent" download={`Tobias-Oberpaul-CV-${lang.toUpperCase()}.pdf`}>
+							<Button href={localePath(lang, 'cv.pdf')} material="outlined" download={`Tobias-Oberpaul-CV-${lang.toUpperCase()}.pdf`}>
 								{t('about.cv')}
 							</Button>
 						</p>
