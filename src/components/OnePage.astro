@@ -293,8 +293,9 @@ const route = open ? `work/${openSlug}/` : cloudOpen ? 'explore/' : chatOpen ? '
 		display: grid;
 		grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
 		align-items: start;
-		/* between the columns the same space as between the projects above (Tobias 20 Dec 2026) */
-		gap: var(--grouped-content-collections) calc(2 * var(--content-collection));
+		/* between the columns the same space as between the projects above (Tobias 20 Dec 2026); the same
+		   between text and CV where they stand one below the other (phones, Tobias 20 Dec 2026) */
+		gap: calc(2 * var(--content-collection));
 	}
 
 	.about__text p {
@@ -385,7 +386,7 @@ const route = open ? `work/${openSlug}/` : cloudOpen ? 'explore/' : chatOpen ? '
 		inline-size: 12rem;
 		block-size: var(--avatar-height);
 		aspect-ratio: auto;
-		margin-block-end: calc(var(--grouped-content-elements) - var(--avatar-cut));
+		margin-block-end: calc(var(--grouped-content-collections) - var(--avatar-cut));
 		clip-path: inset(0 -100vw var(--avatar-cut) -100vw);
 	}
 
@@ -440,6 +441,17 @@ const route = open ? `work/${openSlug}/` : cloudOpen ? 'explore/' : chatOpen ? '
 
 		:is(.intro__actions, .about__cv, .events__more) :global(.button) {
 			inline-size: 100%;
+		}
+
+		/* the portrait stays at the start edge, the text in the middle of the whole button: three
+		   columns, the outer two equal */
+		.intro__actions :global(.button:has(.button__start)) {
+			display: grid;
+			grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+		}
+
+		.intro__actions :global(.button__start) {
+			justify-self: start;
 		}
 	}
 
