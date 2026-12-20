@@ -231,7 +231,9 @@ const logoRatio = (() => {
 		outline: none;
 	}
 
-	.project-card__link:focus-visible::after {
+	/* the ring goes around the frame of the tile: on the stretched ::after it would be cut off by
+	   the overflow: clip of the frame */
+	.project-card:has(.project-card__link:focus-visible) :global(.ui-preview) {
 		outline: 2px solid var(--focus-color);
 		outline-offset: var(--base-size-200);
 	}
