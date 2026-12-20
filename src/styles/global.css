@@ -228,6 +228,8 @@ body::before {
 body::after {
 	inset-block-end: 0;
 	mask-image: linear-gradient(to top, var(--fade));
+	/* gives way at the end of the page: the footer is never faded (--fade-end, src/scripts/mode.ts) */
+	opacity: var(--fade-end, 1);
 }
 
 /* the page does not scroll behind an open project */

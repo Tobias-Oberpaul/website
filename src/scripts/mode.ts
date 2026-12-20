@@ -99,6 +99,11 @@ document.addEventListener('click', (event) => {
 const onScroll = () => {
 	const page = document.documentElement;
 	page.toggleAttribute('data-scrolled', scrollY > 0);
+	// the fade at the bottom edge gives way over its own height as the end of the page comes in,
+	// so the last content (the footer) is never faded (Tobias, 20 Dec 2026)
+	const fade = parseFloat(getComputedStyle(document.body, '::after').blockSize) || 1;
+	const rest = page.scrollHeight - innerHeight - scrollY;
+	page.style.setProperty('--fade-end', String(Math.min(1, Math.max(0, rest / fade))));
 	const past = scrollY + innerHeight / 2 > page.scrollHeight / 2;
 	if (past === shifted || page.scrollHeight <= innerHeight * 1.5) return;
 	shifted = past;
@@ -106,6 +111,7 @@ const onScroll = () => {
 	render();
 };
 addEventListener('scroll', onScroll, { passive: true });
+addEventListener('resize', onScroll, { passive: true });
 if (fromUrl()) {
 	apply(chosen);
 	// the language switch keeps it
