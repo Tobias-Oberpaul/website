@@ -3,11 +3,14 @@
  * (src/data/profile.ts), title, period and link of each case study (src/content/projects), and the
  * CV texts in `cv` of profile.ts. Change the content there, not here; this file is only the layout.
  *
- * One column in reading order, real text in the standard PDF font (Helvetica, WinAnsi; no arrows),
- * so it can be selected and read by applicant tracking systems. Lines are broken here, not by
- * pdfkit: its `continued` text leaves gaps after bold words, and the heights are exact this way.
+ * One column in reading order, real text in Inter, the font of the site (embedded as a subset from
+ * src/assets/fonts, SIL Open Font License), so it can be selected and read by applicant tracking
+ * systems. With an embedded font every viewer draws the metrics the layout was measured with; the
+ * standard Helvetica is replaced by the viewer and left gaps after bold words. Lines are broken
+ * here, not by pdfkit, so bold words sit inside a line and every height is known in advance.
  * Blocks are kept together across the page break; at most two pages, the build fails beyond that.
  */
+import { join } from 'node:path';
 import type { APIRoute } from 'astro';
 import PDFDocument from 'pdfkit';
 import { site } from '../../config/site';
@@ -53,7 +56,11 @@ export const GET: APIRoute = async ({ params, site: origin }) => {
 	doc.on('data', (chunk: Buffer) => chunks.push(chunk));
 	const done = new Promise<Buffer>((resolve) => doc.on('end', () => resolve(Buffer.concat(chunks))));
 
-	const font = (bold: boolean) => (bold ? 'Helvetica-Bold' : 'Helvetica');
+	// the build runs in the root of the repository
+	const fonts = join(process.cwd(), 'src/assets/fonts');
+	doc.registerFont('regular', join(fonts, 'Inter-Regular.ttf'));
+	doc.registerFont('bold', join(fonts, 'Inter-Bold.ttf'));
+	const font = (bold: boolean) => (bold ? 'bold' : 'regular');
 	const widthOf = (text: string, bold: boolean, pt: number) => doc.font(font(bold)).fontSize(pt).widthOfString(text);
 
 	type Run = { text: string; bold: boolean; x: number };
@@ -130,13 +137,13 @@ export const GET: APIRoute = async ({ params, site: origin }) => {
 		y += titleHeight(title);
 	};
 
-	/** label left, value right (skills, education, languages) */
-	const labelWidth = 150;
-	const rowHeight = (label: string, value: string) => Math.max(measure(label, labelWidth - 12, size.text, true), measure(value, W - labelWidth, size.text)) + 4;
+	/** bold label, then the value in the same line (skills, education, languages); one text flow, so
+	 * applicant tracking systems read label and value together, not a column of labels first */
+	const rowText = (label: string, value: string) => `**${label}:** ${value}`;
+	const rowHeight = (label: string, value: string) => measure(rowText(label, value), W, size.text) + 3;
 	const row = (label: string, value: string) => {
 		keep(rowHeight(label, value));
-		write(label, M, y, labelWidth - 12, size.text, ink, true);
-		write(value, M + labelWidth, y, W - labelWidth, size.text);
+		write(rowText(label, value), M, y, W, size.text);
 		y += rowHeight(label, value);
 	};
 
@@ -173,6 +180,11 @@ export const GET: APIRoute = async ({ params, site: origin }) => {
 		if (i === 1) entry(`${t('cv.across')}, ${item.organization}`, `${item.from}–${t('about.present')}`, [content.across]);
 	});
 
+	// skills by topic, right after the experience: the overview recruiters look for
+	section(t('cv.skills'), rowHeight(content.skills[0].group, content.skills[0].items));
+	content.skills.forEach((skill) => row(skill.group, skill.items));
+	y += 6;
+
 	// projects: title and period, kind, the challenge, my part, the numbers, short links
 	const metricGap = 14;
 	const metricWidth = (count: number) => (W - (count - 1) * metricGap) / count;
@@ -189,21 +201,24 @@ export const GET: APIRoute = async ({ params, site: origin }) => {
 	};
 	const projectHeight = (project: (typeof projects)[number]) => {
 		const item = content.projects[slugOf(project)];
-		return (
-			titleHeight(nameOf(project)) +
-			measure(kindOf(project), W, size.meta) + 2 +
-			measure(item.text, W, size.text) + 3 +
-			pointsHeight(item.points) +
-			metricsHeight(item.metrics) +
-			2 + leading(size.meta) + 10
-		);
+		return titleHeight(nameOf(project)) + leading(size.meta) + 3 + measure(item.text, W, size.text) + 3 + pointsHeight(item.points) + metricsHeight(item.metrics) + 10;
 	};
 	if (projects.length) section(t('cv.projects'), projectHeight(projects[0]));
 	for (const project of projects) {
 		const item = content.projects[slugOf(project)];
 		keep(projectHeight(project));
 		titleLine(nameOf(project), project.data.period);
-		y = write(kindOf(project), M, y, W, size.meta, muted) + 2;
+		// the kind of project left, the links as short texts right
+		const links = [{ text: t('cv.caseStudy'), href: url(localePath(lang, `work/${slugOf(project)}/`)) }, ...(item.links ?? [])];
+		write(kindOf(project), M, y, W - 160, size.meta, muted);
+		doc.font(font(false)).fontSize(size.meta).fillColor(ink);
+		let x = M + W;
+		for (const link of [...links].reverse()) {
+			x -= doc.widthOfString(link.text);
+			doc.text(link.text, x, y, { link: link.href, underline: true, lineBreak: false });
+			x -= 16;
+		}
+		y += leading(size.meta) + 3;
 		y = write(item.text, M, y, W, size.text) + 3;
 		points(item.points);
 		if (item.metrics?.length) {
@@ -218,21 +233,8 @@ export const GET: APIRoute = async ({ params, site: origin }) => {
 			});
 			y += height - 4;
 		}
-		// links as short texts
-		const links = [{ text: t('cv.caseStudy'), href: url(localePath(lang, `work/${slugOf(project)}/`)) }, ...(item.links ?? [])];
-		doc.font(font(false)).fontSize(size.meta).fillColor(ink);
-		let x = M;
-		for (const link of links) {
-			doc.text(link.text, x, y + 2, { link: link.href, underline: true, lineBreak: false });
-			x += doc.widthOfString(link.text) + 18;
-		}
-		y += 2 + leading(size.meta) + 10;
+		y += 10;
 	}
-
-	// skills by topic
-	section(t('cv.skills'), rowHeight(content.skills[0].group, content.skills[0].items));
-	content.skills.forEach((skill) => row(skill.group, skill.items));
-	y += 6;
 
 	// engagement: the motivation, then what happened
 	const { engagement } = content;

@@ -130,7 +130,7 @@ const dbMetrics = {
 		{ value: '40', label: 'products fully integrated' },
 		{ value: '26', label: 'products partially integrated' },
 		{ value: '1.4M+', label: 'component insertions in Figma' },
-		{ value: 'EUR 16.2M', label: 'estimated avoided effort over five years' },
+		{ value: '€16.2M', label: 'estimated avoided effort over five years' },
 	],
 	de: [
 		{ value: '40', label: 'Produkte vollständig integriert' },
@@ -150,13 +150,12 @@ export const cv: Record<Lang, CvContent> = {
 				'Professional responsibility for developing UX capability across the Deutsche Bahn group.',
 				'Shaped **shared UX standards** together with interdisciplinary product teams.',
 				'Conceived, designed and built the **DB Themebuilder** on my own with AI-assisted development: teams extend the DB theme without knowing every dependency of the system. Code review by developers of the team.',
-				'Professional exchange across companies and industries.',
 			],
 			[
 				'Developed a style guide into a scalable, group-wide **open-source design system**.',
-				'Designed cross-system components, patterns and the **design token architecture**; implemented by the team.',
-				'Established an **open contribution model** through which design and development teams evolve the system together.',
-				'Shaped the collaboration between design and development: Figma libraries, code and documentation connected on one central platform.',
+				'Designed cross-system components, patterns and **design token architecture**, implemented by the team.',
+				'Established an **open contribution model** through which design and development extend the system together.',
+				'Connected design and code on one central platform: Figma libraries, code, documentation.',
 			],
 			['Independent studio for brand, websites and campaigns, from strategy to the finished digital product.'],
 			['Co-created a new design system; redesigned the UX and UI of the website and the platform.'],
@@ -167,20 +166,20 @@ export const cv: Record<Lang, CvContent> = {
 		projects: {
 			'db-ux-design-system': {
 				title: 'DB UX Design System',
-				text: 'Many independent teams build products for passengers and employees on different devices. The system gives them one design language of foundations, semantic tokens, components and patterns, with themes and domain extensions where a product needs its own.',
+				text: 'One design language for many independent teams and their products for passengers and employees: foundations, semantic tokens, components and patterns, with themes and domain extensions where a product needs its own.',
 				points: ['My part: the conceptual direction, the standards and the connection of design and code. Components, code and guidelines are built by the team.'],
 				metrics: dbMetrics.en,
 			},
 			'travel-assistant': {
-				text: 'Planning a train trip in one sentence instead of a row of separate fields: natural-language input, guided dialogue and real connections from open timetable data, handed over for booking to bahn.de, SBB or ÖBB.',
+				text: 'A train trip planned in one sentence instead of a row of separate fields: natural-language input, guided dialogue and real connections from open timetable data, booked at bahn.de, SBB or ÖBB.',
 				points: [
 					'Recognized details become **editable tags in the sentence**; anything missing is asked one question at a time, with answers to choose from.',
-					'**AI-like, without an LLM:** the dialogue runs on deterministic rules in the browser, predictable and without cost per request. Dictation is transcribed locally, no tracking, Lighthouse performance 100 (local desktop build).',
+					'**AI-like, without an LLM:** deterministic rules in the browser, predictable and without cost per request; dictation transcribed locally, no tracking, Lighthouse performance 100 (desktop).',
 					'Concept, interaction and interface design, requirements, architecture decisions and quality checks are mine; built with AI coding agents whose output I review.',
 				],
 			},
 			'ai-companion': {
-				text: 'Coding agents work on their own for minutes, and it is easy to miss when they finish or need approval. A desk device shows the state of the agent with an animated face; a swipe answers a request, holding the button dictates the next instruction.',
+				text: 'A desk device whose animated face shows when a coding agent works, is done or needs approval; answer with a swipe, dictate with the button.',
 				points: [
 					'**From the idea to a working prototype**, on my own: product and interaction design for a round 39 mm display, physical and digital interfaces.',
 					'**Enclosure design** in a parametric editor and hardware integration (ESP32-S3), firmware, desktop app for Windows and macOS, and product website.',
@@ -197,7 +196,7 @@ export const cv: Record<Lang, CvContent> = {
 			{ group: 'Collaboration and leadership', items: 'Design leadership · Interdisciplinary collaboration · Open source · Community building and facilitation · Jira and Confluence' },
 		],
 		engagement: {
-			text: 'Collaboration across companies creates value that no single company reaches on its own.',
+			text: 'Collaboration across companies creates value that no single company reaches alone.',
 			points: [
 				'**Hack4Rail:** took part in 2025 in Bern and in 2026 in Vienna, where our team won the Audience Choice Award.',
 				'**Open source in the rail sector:** exchange with other railways on standardization and open-source initiatives.',
@@ -216,13 +215,12 @@ export const cv: Record<Lang, CvContent> = {
 				'Fachliche Verantwortung für die konzernweite Weiterentwicklung der UX-Kompetenz.',
 				'**Gemeinsame UX-Standards** in Zusammenarbeit mit interdisziplinären Produktteams gestaltet.',
 				'Den **DB Themebuilder** eigenständig konzipiert, gestaltet und KI-gestützt entwickelt: Teams ergänzen das DB Theme, ohne jede Abhängigkeit des Systems kennen zu müssen. Code-Review durch Entwickler des Teams.',
-				'Unternehmens- und branchenübergreifender fachlicher Austausch.',
 			],
 			[
 				'Einen Styleguide zu einem skalierbaren, konzernweiten **Open-Source-Designsystem** weiterentwickelt.',
-				'Systemübergreifende Komponenten, Patterns und die **Design-Token-Architektur** gestaltet; umgesetzt im Team.',
-				'Ein **offenes Beitragsmodell** etabliert, über das Design- und Entwicklungsteams das System gemeinsam weiterentwickeln.',
-				'Die Zusammenarbeit von Design und Entwicklung gestaltet: Figma-Bibliotheken, Code und Dokumentation auf einer zentralen Plattform verbunden.',
+				'Systemübergreifende Komponenten, Patterns und **Design-Token-Architektur** gestaltet, im Team umgesetzt.',
+				'Ein **offenes Beitragsmodell** etabliert, über das Design und Entwicklung das System gemeinsam erweitern.',
+				'Design und Code auf einer zentralen Plattform verbunden: Figma-Bibliotheken, Code, Dokumentation.',
 			],
 			['Eigenes Studio für Marke, Websites und Kampagnen, von der Strategie bis zum fertigen digitalen Produkt.'],
 			['Ein neues Designsystem mitentwickelt; UX und UI von Website und Plattform neu gestaltet.'],
@@ -233,20 +231,20 @@ export const cv: Record<Lang, CvContent> = {
 		projects: {
 			'db-ux-design-system': {
 				title: 'DB UX Design System',
-				text: 'Viele unabhängige Teams entwickeln Produkte für Reisende und Mitarbeitende auf unterschiedlichen Geräten. Das System gibt ihnen eine gemeinsame Gestaltungssprache aus Grundlagen, semantischen Tokens, Komponenten und Patterns, mit Themes und Domänen-Erweiterungen, wo ein Produkt Eigenes braucht.',
+				text: 'Eine gemeinsame Gestaltungssprache für viele unabhängige Teams und ihre Produkte für Reisende und Mitarbeitende: Grundlagen, semantische Tokens, Komponenten und Patterns, mit Themes und Domänen-Erweiterungen, wo ein Produkt Eigenes braucht.',
 				points: ['Mein Anteil: die konzeptionelle Richtung, die Standards und die Verbindung von Design und Code. Komponenten, Code und Richtlinien entstehen im Team.'],
 				metrics: dbMetrics.de,
 			},
 			'travel-assistant': {
-				text: 'Eine Bahnreise in einem Satz planen statt in einer Reihe einzelner Felder: natürlichsprachliche Eingabe, dialogbasierte Nutzerführung und echte Verbindungen aus offenen Fahrplandaten, zur Buchung übergeben an bahn.de, SBB oder ÖBB.',
+				text: 'Eine Bahnreise in einem Satz planen statt in einzelnen Feldern: natürlichsprachliche Eingabe, dialogbasierte Nutzerführung und echte Verbindungen aus offenen Fahrplandaten, gebucht bei bahn.de, SBB oder ÖBB.',
 				points: [
 					'Erkannte Angaben werden zu **bearbeitbaren Tags im Satz**; Fehlendes klärt der Assistent mit je einer Frage und passenden Antworten zur Auswahl.',
-					'**Wie KI, ohne LLM:** Der Dialog entsteht aus deterministischen Regeln im Browser, vorhersehbar und ohne Kosten pro Anfrage. Diktate werden lokal transkribiert, kein Tracking, Lighthouse-Performance 100 (lokaler Desktop-Build).',
+					'**Wie KI, ohne LLM:** deterministische Regeln im Browser, vorhersehbar und ohne Kosten pro Anfrage; Diktate lokal transkribiert, kein Tracking, Lighthouse-Performance 100 (Desktop).',
 					'Konzept, Interaktions- und Interface-Design, Anforderungen, Architekturentscheidungen und Qualitätsprüfung liegen bei mir; umgesetzt mit KI-Coding-Agenten, deren Ergebnisse ich prüfe.',
 				],
 			},
 			'ai-companion': {
-				text: 'Coding-Agenten arbeiten minutenlang selbstständig, und man verpasst leicht, wann sie fertig sind oder eine Freigabe brauchen. Ein Gerät für den Schreibtisch zeigt den Zustand des Agenten mit einem animierten Gesicht; eine Wischgeste beantwortet Anfragen, per Taste diktiert man die nächste Anweisung.',
+				text: 'Ein Schreibtischgerät zeigt mit animiertem Gesicht, ob ein Coding-Agent arbeitet, fertig ist oder eine Freigabe braucht; Antwort per Wischgeste, Diktat per Taste.',
 				points: [
 					'**Von der Idee bis zum funktionsfähigen Prototyp**, eigenständig: Produkt- und Interaktionsdesign für ein rundes 39-mm-Display, physische und digitale Schnittstellen.',
 					'**Gehäusedesign** im parametrischen Editor und Hardware-Integration (ESP32-S3), Firmware, Desktop-App für Windows und macOS sowie Produkt-Website.',
@@ -263,14 +261,14 @@ export const cv: Record<Lang, CvContent> = {
 			{ group: 'Zusammenarbeit und Leadership', items: 'Design Leadership · Interdisziplinäre Zusammenarbeit · Open Source · Community-Aufbau und Moderation · Jira und Confluence' },
 		],
 		engagement: {
-			text: 'Unternehmensübergreifende Zusammenarbeit schafft Mehrwerte, die ein einzelnes Unternehmen allein nicht erreicht.',
+			text: 'Zusammenarbeit über Unternehmensgrenzen schafft Mehrwerte, die ein Unternehmen allein nicht erreicht.',
 			points: [
 				'**Hack4Rail:** Teilnahme 2025 in Bern und 2026 in Wien, wo unser Team den Publikumspreis gewann.',
 				'**Open Source im Bahnsektor:** Austausch mit anderen Bahnen zu Standardisierung und Open-Source-Initiativen.',
 				'**Fachlicher Austausch** mit Kolleginnen und Kollegen von ÖBB, SBB und NS sowie branchenübergreifend mit Unternehmen wie SAP, Deutsche Bank und Volkswagen.',
 			],
 		},
-		education: [{ title: 'Ausbildung, Mediadesign Hochschule München', years: '2013–2016' }],
+		education: [{ title: 'Mediadesign Hochschule München', years: '2013–2016' }],
 		languages: 'Deutsch (Muttersprache), Englisch (beruflich)',
 	},
 };
