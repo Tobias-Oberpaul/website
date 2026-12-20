@@ -26,7 +26,8 @@ const modes = [
 <header class="header">
 	<div class="header__inner">
 		<a class="header__name" href={localePath(lang)}>{site.name}</a>
-		<div class="header__tools" data-size="lg">
+		<!-- 2xl: the same size as the buttons of the intro -->
+		<div class="header__tools" data-size="2xl">
 			<!-- the pressed state is set by src/scripts/mode.ts, the system setting decides until a choice -->
 			<div data-attached="horizontal" role="group" aria-label={t('mode.label')}>
 				{modes.map(({ mode, icon, label }) => <Button material="outlined" icon={icon} label={label} data-mode={mode} aria-pressed="false" />)}
@@ -91,6 +92,7 @@ const modes = [
 
 	.header__name {
 		font-weight: var(--font-weight-bold);
+		white-space: nowrap;
 		text-decoration: none;
 	}
 

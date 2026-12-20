@@ -240,7 +240,10 @@ const logoRatio = (() => {
 		/* one per line: the same rhythm on every tile, whatever the length of the values */
 		display: grid;
 		gap: var(--base-size-300);
+		/* a divider between the main details (title, summary) and the highlights */
 		margin: var(--grouped-content-elements) 0 0;
+		padding-block-start: var(--grouped-content-elements);
+		border-block-start: var(--border-width) solid var(--border-enabled-decorative);
 	}
 
 	/* on a phone the tile has no room for them; the overlay shows them */
