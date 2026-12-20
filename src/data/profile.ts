@@ -46,7 +46,7 @@ export const logos: Logo[] = [
 const experience: Experience[] = [
 	{ role: 'Lead @ DB UX', organization: 'Deutsche Bahn', from: 2024, to: null },
 	{ role: 'Lead @ DB UX Design System', organization: 'Deutsche Bahn', from: 2022, to: 2024 },
-	{ role: 'Co-Founder', organization: 'SOVYY', from: 2020, to: 2024 },
+	{ role: 'Co-Founder', organization: 'SOVYY', from: 2020, to: 2026 },
 	{ role: 'UX Designer', organization: 'Techpilot', from: 2019, to: 2022 },
 	{ role: 'Art Director', organization: 'Fidor Bank', from: 2017, to: 2019 },
 ];

@@ -223,8 +223,8 @@
 		"career_sovyy": {
 			"type": "text",
 			"content": {
-				"en": "In parallel to parts of my employed career, I co-founded and led SOVYY (2020–2024), an independent design studio. Our work covered digital experiences, websites, brand design and campaigns, from customer requirements to delivery.",
-				"de": "Parallel zu Teilen meiner angestellten Tätigkeit war ich Mitgründer und Leiter des unabhängigen Designstudios SOVYY (2020–2024). Die Arbeit umfasste digitale Erlebnisse, Websites, Markenauftritte und Kampagnen – von Kundenanforderungen bis zur Realisierung."
+				"en": "In parallel to parts of my employed career, I co-founded and led SOVYY (2020–2026), an independent design studio. Our work covered digital experiences, websites, brand design and campaigns, from customer requirements to delivery.",
+				"de": "Parallel zu Teilen meiner angestellten Tätigkeit war ich Mitgründer und Leiter des unabhängigen Designstudios SOVYY (2020–2026). Die Arbeit umfasste digitale Erlebnisse, Websites, Markenauftritte und Kampagnen – von Kundenanforderungen bis zur Realisierung."
 			},
 			"resourceIds": []
 		},
@@ -706,7 +706,7 @@
 				},
 				{
 					"from": "2020",
-					"to": "2024",
+					"to": "2026",
 					"title": {
 						"en": "Co-founder / CEO",
 						"de": "Mitgründer / CEO"
