@@ -167,6 +167,9 @@ const id = `project-${slug}`;
 		padding-block-end: var(--base-size-2400);
 		border-start-start-radius: var(--radius-500);
 		border-start-end-radius: var(--radius-500);
+		/* decorative edge like the cards, the sheet runs past the bottom: no line there */
+		border: var(--border-width) solid var(--border-enabled-decorative);
+		border-block-end: none;
 		background: var(--background-enabled);
 		transition:
 			translate 0.4s cubic-bezier(0.2, 0.8, 0.2, 1),
