@@ -1,26 +1,125 @@
 ---
 /*
- * Placeholder. Facts for the final text: hosted on GitHub Pages (GitHub logs IP addresses),
- * fonts are self-hosted, no cookies, no tracking, no external requests. localStorage keeps
- * only the chosen language and color scheme on the device.
+ * Privacy policy, modelled on the one of https://tobias-oberpaul.github.io/travel-assistant/datenschutz.html.
+ * Facts behind it: hosted on GitHub Pages (GitHub logs IP addresses), fonts, images, 3D models
+ * and the CV are served from this site, no cookies, no tracking, no requests to third parties.
+ * localStorage keeps the chosen language and color mode, and the AI Companion 3D preview
+ * (public/aic) keeps its own display settings there. Update this page when a feature adds a
+ * request to a third party or stores more on the device.
  */
 import LegalLayout from '../../layouts/LegalLayout.astro';
-import { langPaths, useTranslations, type Lang } from '../../i18n/utils';
-
+import { site } from '../../config/site';
+import { langPaths, localePath, useTranslations, type Lang } from '../../i18n/utils';
 export const getStaticPaths = langPaths;
 const lang = Astro.params.lang as Lang;
 const t = useTranslations(lang);
-const lorem =
-	'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.';
+const mailto = `mailto:${site.email}`;
+const githubPrivacy =
+	'https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement';
 ---
-
 <LegalLayout lang={lang} route="privacy/" title={t('privacy.title')}>
 	{
-		['Lorem ipsum', 'Dolor sit amet', 'Consectetur adipiscing', 'Sed do eiusmod'].map((heading) => (
+		lang === 'de' ? (
 			<>
-				<h2>{heading}</h2>
-				<p>{lorem}</p>
+				<p>Stand: Dezember 2026</p>
+				<h2>Kurz gesagt</h2>
+				<ul>
+					<li>Keine Cookies, kein Tracking, keine Analyse- oder Werbedienste, kein Konto, kein Kontaktformular.</li>
+					<li>Schriften, Bilder, 3D-Modelle und der Lebenslauf kommen von dieser Website selbst, nicht von Dritten.</li>
+					<li>Dein Browser merkt sich nur Sprache, Farbmodus und die Ansicht der 3D-Vorschau.</li>
+				</ul>
+				<h2>Verantwortlicher</h2>
+				<p>
+					{site.name}, Anschrift auf Anfrage, E-Mail: <a href={mailto}>{site.email}</a>
+				</p>
+				<h2>Aufruf der Website (Hosting)</h2>
+				<p>
+					Diese Website wird über GitHub Pages bereitgestellt, einen Dienst der GitHub, Inc., 88 Colin P. Kelly Jr.
+					Street, San Francisco, CA 94107, USA. Beim Aufruf verarbeitet GitHub technisch notwendige Daten, damit die
+					Seite ausgeliefert werden kann: IP-Adresse, Zeitpunkt, aufgerufene Datei, Browser und Betriebssystem. Dabei
+					können Daten in die USA übertragen werden. Näheres in der{' '}
+					<a href={githubPrivacy}>Datenschutzerklärung von GitHub</a>. Rechtsgrundlage ist das berechtigte Interesse an
+					einer sicheren und funktionierenden Website (Art. 6 Abs. 1 lit. f DSGVO).
+				</p>
+				<h2>Speicherung in deinem Browser</h2>
+				<p>
+					Wenn du die Sprache oder den Farbmodus wechselst, legt die Website deine Wahl im lokalen Speicher deines
+					Browsers (Local Storage) ab, damit sie beim nächsten Besuch gilt. Die interaktive 3D-Vorschau des AI
+					Companion speichert dort ebenso ihre Ansicht, etwa Farbe und Form des Gehäuses. Diese Daten werden nicht an
+					mich oder Dritte übertragen. Du kannst sie entfernen, indem du die Websitedaten in deinem Browser löschst.
+					Rechtsgrundlage ist § 25 Abs. 2 Nr. 2 TDDDG (unbedingt erforderlich für die von dir genutzte Funktion).
+				</p>
+				<h2>Links zu anderen Websites</h2>
+				<p>
+					Die Website verlinkt unter anderem auf LinkedIn, GitHub, YouTube und Projektseiten. Diese Seiten werden erst
+					geladen, wenn du einen Link öffnest. Ab dann gilt die Datenschutzerklärung des jeweiligen Anbieters.
+				</p>
+				<h2>Kontakt per E-Mail</h2>
+				<p>
+					Wenn du mir schreibst, verwende ich deine E-Mail-Adresse und deine Nachricht nur, um dir zu antworten, und
+					lösche sie, wenn sie dafür nicht mehr nötig sind. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b und f DSGVO.
+				</p>
+				<h2>Deine Rechte</h2>
+				<p>
+					Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung,
+					Datenübertragbarkeit und Widerspruch (Art. 15 bis 21 DSGVO) sowie das Recht auf Beschwerde bei einer
+					Datenschutz-Aufsichtsbehörde. Da diese Website selbst keine personenbezogenen Daten speichert, liegen die
+					meisten Daten nur in deinem Browser; für Fragen genügt eine E-Mail an <a href={mailto}>{site.email}</a>.
+				</p>
+				<p>
+					<a href={localePath(lang, 'imprint/')}>{t('imprint.title')}</a>
+				</p>
 			</>
-		))
+		) : (
+			<>
+				<p>Last updated: December 2026</p>
+				<h2>In short</h2>
+				<ul>
+					<li>No cookies, no tracking, no analytics or advertising services, no account, no contact form.</li>
+					<li>Fonts, images, 3D models and the CV come from this website itself, not from third parties.</li>
+					<li>Your browser only remembers the language, the color mode and the view of the 3D preview.</li>
+				</ul>
+				<h2>Controller</h2>
+				<p>
+					{site.name}, address on request, email: <a href={mailto}>{site.email}</a>
+				</p>
+				<h2>Visiting the website (hosting)</h2>
+				<p>
+					This website is provided through GitHub Pages, a service of GitHub, Inc., 88 Colin P. Kelly Jr. Street, San
+					Francisco, CA 94107, USA. When you visit it, GitHub processes the data technically required to deliver the
+					page: IP address, time, requested file, browser and operating system. This data may be transferred to the
+					USA. Details are in <a href={githubPrivacy}>GitHub's privacy statement</a>. The legal basis is the legitimate
+					interest in a secure and working website (Art. 6(1)(f) GDPR).
+				</p>
+				<h2>Storage in your browser</h2>
+				<p>
+					When you switch the language or the color mode, the website stores your choice in your browser's local
+					storage, so it applies on your next visit. The interactive 3D preview of the AI Companion stores its view
+					there as well, such as the color and shape of the enclosure. This data is not transferred to me or to third
+					parties. You can remove it by clearing the site data in your browser. The legal basis is Section 25(2) No. 2
+					TDDDG (strictly necessary for the function you use).
+				</p>
+				<h2>Links to other websites</h2>
+				<p>
+					The website links to LinkedIn, GitHub, YouTube and project sites, among others. These sites only load when
+					you open a link. From then on, the privacy policy of the respective provider applies.
+				</p>
+				<h2>Contact by email</h2>
+				<p>
+					If you write to me, I use your email address and message only to reply to you and delete them once they are
+					no longer needed for that. The legal basis is Art. 6(1)(b) and (f) GDPR.
+				</p>
+				<h2>Your rights</h2>
+				<p>
+					You have the right of access, rectification, erasure, restriction of processing, data portability and
+					objection (Art. 15 to 21 GDPR) as well as the right to lodge a complaint with a data protection supervisory
+					authority. As this website itself stores no personal data, most data stays in your browser only; for
+					questions, an email to <a href={mailto}>{site.email}</a> is enough.
+				</p>
+				<p>
+					<a href={localePath(lang, 'imprint/')}>{t('imprint.title')}</a>
+				</p>
+			</>
+		)
 	}
 </LegalLayout>

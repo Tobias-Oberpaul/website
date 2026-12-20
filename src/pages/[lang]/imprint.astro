@@ -1,26 +1,87 @@
 ---
 /*
- * Placeholder. Before the launch: name, address and contact as required by § 5 DDG,
- * responsible person for content (§ 18 MStV). Both languages need the same data.
+ * Imprint, modelled on the one of https://tobias-oberpaul.github.io/travel-assistant/impressum.html.
+ * Both languages carry the same data.
  */
 import LegalLayout from '../../layouts/LegalLayout.astro';
 import { site } from '../../config/site';
-import { langPaths, useTranslations, type Lang } from '../../i18n/utils';
-
+import { langPaths, localePath, useTranslations, type Lang } from '../../i18n/utils';
 export const getStaticPaths = langPaths;
 const lang = Astro.params.lang as Lang;
 const t = useTranslations(lang);
+const mailto = `mailto:${site.email}`;
 ---
-
 <LegalLayout lang={lang} route="imprint/" title={t('imprint.title')}>
-	<h2>Lorem ipsum</h2>
-	<p>
-		{site.name}<br />
-		Lorem ipsum 1<br />
-		12345 Dolor sit
-	</p>
-	<h2>{lang === 'de' ? 'Kontakt' : 'Contact'}</h2>
-	<p><a href={`mailto:${site.email}`}>{site.email}</a></p>
-	<h2>Lorem ipsum dolor</h2>
-	<p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
+	{
+		lang === 'de' ? (
+			<>
+				<h2>Anbieter und verantwortlich für den Inhalt</h2>
+				<p>
+					{site.name}
+					<br />
+					Anschrift auf Anfrage
+					<br />
+					E-Mail: <a href={mailto}>{site.email}</a>
+				</p>
+				<h2>Hinweis</h2>
+				<p>
+					Diese Website ist das private, nicht kommerzielle Portfolio von {site.name}. Sie zeigt Projekte aus seiner
+					Arbeit, unter anderem bei der Deutschen Bahn, und eigene Projekte. Sie ist kein Angebot und kein Auftritt
+					dieser Unternehmen. Genannte Marken und Logos gehören ihren Inhabern.
+				</p>
+				<h2>Haftung für Inhalte</h2>
+				<p>
+					Die Inhalte wurden mit Sorgfalt erstellt. Für die Richtigkeit, Vollständigkeit und Aktualität wird keine
+					Gewähr übernommen.
+				</p>
+				<h2>Haftung für Links</h2>
+				<p>
+					Diese Website enthält Links zu externen Websites, etwa LinkedIn, GitHub und Projektseiten. Auf deren Inhalte
+					besteht kein Einfluss; verantwortlich ist allein der jeweilige Anbieter.
+				</p>
+				<h2>Urheberrecht</h2>
+				<p>
+					Texte, Bilder und Entwürfe auf dieser Website sind urheberrechtlich geschützt. Wenn nicht anders angegeben,
+					liegen die Rechte bei {site.name} oder den jeweiligen Projektpartnern. Die Schrift Inter steht unter der SIL
+					Open Font License.
+				</p>
+				<p>
+					<a href={localePath(lang, 'privacy/')}>{t('privacy.title')}</a>
+				</p>
+			</>
+		) : (
+			<>
+				<h2>Provider and responsible for the content</h2>
+				<p>
+					{site.name}
+					<br />
+					Address on request
+					<br />
+					Email: <a href={mailto}>{site.email}</a>
+				</p>
+				<h2>Note</h2>
+				<p>
+					This website is the private, non-commercial portfolio of {site.name}. It shows projects from his work,
+					among others at Deutsche Bahn, and personal projects. It is not an offer or a presence of these companies.
+					Brands and logos mentioned belong to their owners.
+				</p>
+				<h2>Liability for content</h2>
+				<p>The content was created with care. No guarantee is given for its accuracy, completeness or currency.</p>
+				<h2>Liability for links</h2>
+				<p>
+					This website contains links to external websites, such as LinkedIn, GitHub and project sites. There is no
+					influence on their content; the respective provider alone is responsible.
+				</p>
+				<h2>Copyright</h2>
+				<p>
+					Texts, images and designs on this website are protected by copyright. Unless stated otherwise, the rights
+					belong to {site.name} or the respective project partners. The Inter typeface is licensed under the SIL Open
+					Font License.
+				</p>
+				<p>
+					<a href={localePath(lang, 'privacy/')}>{t('privacy.title')}</a>
+				</p>
+			</>
+		)
+	}
 </LegalLayout>
