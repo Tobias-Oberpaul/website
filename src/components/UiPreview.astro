@@ -83,10 +83,12 @@ const hasHeader = Astro.slots.has('header');
 	}
 
 	/* the rest of the frame below the header; without header the panel starts 16 % down */
+	/* a size container: a demo can center itself in the visible part (cqi, cqb) */
 	.ui-preview__stage {
 		position: relative;
 		flex: 1;
 		min-block-size: 0;
+		container-type: size;
 	}
 
 	/* the panel has its own width and is cut by the frame, it never squeezes its content */

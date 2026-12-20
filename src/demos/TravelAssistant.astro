@@ -91,8 +91,21 @@ const icons = {
 
 <style>
 	/* measures of the app in px at 16 px, here in em so the preview follows its size */
+	/*
+	 * Centered in the visible part of the panel: the panel starts 7 % from the left of the stage
+	 * (with header at its top) and runs past the right and bottom edge; 1.5em is its padding, about
+	 * 2.5em its window bar. So the visible content area is 93cqi - 3em wide and 100cqb - 5.5em high.
+	 */
 	.travel {
-		inline-size: 30em;
+		display: grid;
+		align-content: center;
+		justify-items: center;
+		inline-size: max(18em, 93cqi - 3em);
+		min-block-size: calc(100cqb - 5.5em);
+	}
+
+	.travel > * {
+		inline-size: min(30em, 100%);
 	}
 
 	.travel__title {
@@ -182,10 +195,11 @@ const icons = {
 	/* example cards: stacked, fanned out downwards on hover or focus */
 	.travel__stack {
 		--card-h: 3.375em;
+		z-index: 0;
 		--gap: 0.5em;
 		--peek: 0.5625em;
 		position: relative;
-		inline-size: calc(100% - 3.25em);
+		inline-size: calc(min(30em, 100%) - 3.25em);
 		block-size: calc(var(--card-h) + (var(--n) - 1) * var(--peek));
 		margin: 0.375em auto 0;
 	}
@@ -219,6 +233,23 @@ const icons = {
 		transform: translateY(calc(var(--i) * (var(--card-h) + var(--gap))));
 	}
 
+	/*
+	 * While fanned out, the stack's hit area covers the whole fan, gaps included; otherwise the
+	 * pointer leaves the stack between two cards and the fan closes (as in the app). It takes the
+	 * pointer itself, also in the tile, where only the content of the panel does.
+	 */
+	.travel__stack {
+		pointer-events: auto;
+	}
+
+	.travel__stack:hover::after {
+		content: '';
+		position: absolute;
+		inset: 0 0 auto;
+		z-index: 0;
+		block-size: calc(var(--n) * (var(--card-h) + var(--gap)));
+	}
+
 	.travel__image {
 		grid-row: 1 / span 2;
 		align-self: center;
@@ -246,6 +277,13 @@ const icons = {
 		font-size: 0.9375em;
 		white-space: nowrap;
 		text-overflow: ellipsis;
+	}
+
+	/* a low stage (the tile on a phone): only question and chat bar, the examples would be cut off */
+	@container (height < 300px) {
+		.travel__stack {
+			display: none;
+		}
 	}
 
 	@media (prefers-reduced-motion: reduce) {

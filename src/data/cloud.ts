@@ -131,6 +131,25 @@ export interface CloudEvent {
 	photos: CloudPhoto[];
 }
 
+/**
+ * The photo in front of each stack (index in the generated order): always an appealing one,
+ * people or the stage rather than a sign or a hallway (Tobias, 19 Dec 2026). Not listed: 0.
+ */
+const covers: Record<string, number> = {
+	'dbux-onsite': 2,
+	'2023_open-source-day-db_frankfurt': 1,
+	'2024_ux-logistics-klm-ns_amsterdam': 1,
+	'2025-UXCamp-Europe': 1,
+	'2025-06-23_hack4rail_bern': 2,
+	'2026-DB-Design-Day': 3,
+	'2026-DBUX-Offsite': 1,
+	'2026-06-22_hack4rail_wien': 5,
+};
+const coverFirst = <T>(photos: T[], id: string) => {
+	const k = covers[id] ?? 0;
+	return k > 0 && k < photos.length ? [photos[k], ...photos.slice(0, k), ...photos.slice(k + 1)] : photos;
+};
+
 export const cloudEvents = (lang: Lang): CloudEvent[] =>
 	generated.events.map((event) => ({
 		id: event.id,
@@ -139,7 +158,7 @@ export const cloudEvents = (lang: Lang): CloudEvent[] =>
 		place: places[event.place]?.[lang] ?? event.place,
 		role: results[event.id]?.[lang] ?? roles[event.role]?.[lang] ?? event.role,
 		links: event.links ?? [],
-		photos: event.photos.map((photo) => ({
+		photos: coverFirst(event.photos, event.id).map((photo) => ({
 			image: image(photo.src),
 			motif: lang === 'de' ? (motifsDe[photo.motif] ?? photo.motif) : photo.motif,
 			alt: `${event.title}: ${lang === 'de' ? (motifsDe[photo.motif] ?? photo.motif) : photo.motif}`,

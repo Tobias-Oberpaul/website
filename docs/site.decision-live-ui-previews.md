@@ -30,8 +30,9 @@ Conclusion: a real, working piece of UI, cut off by its frame. Text can be selec
 
 ## The other projects (Tobias, 19 Dec 2026)
 
-- AI Companion: the real 3D preview of https://tobias-oberpaul.github.io/aic/ as the main visual, with the firmware face and its idle eye animation, not interactive. `public/aic/` holds the preview of that site unchanged (`preview.js`, `dotface.wasm`, `case-pose.json`, firmware 0.1.4) and `embed.html`, which provides the elements the script expects. It runs in an iframe, because the script uses fixed ids and can exist once per page; tile and overlay each get one, loaded lazily. Its render loop runs while the frame is loaded (one more WebGL context).
-- Travel Assistant: the start screen of the real app rebuilt in its measures (question, chat bar with dictation and send, the example cards with the app's photos). The field takes text and the example cards type into it, nothing is sent.
+- AI Companion: the real 3D preview of https://tobias-oberpaul.github.io/aic/ as the main visual, with the firmware face and its idle eye animation, interactive as on that site (drag turns it, a tap or swipe on the display makes the face react, arrow keys), without the state and color menus. In the tile only the title and the frame open the project. `public/aic/` holds the preview of that site unchanged (`preview.js`, `dotface.wasm`, `case-pose.json`, firmware 0.1.4) and `embed.html`, which provides the elements the script expects. It runs in an iframe, because the script uses fixed ids and can exist once per page; tile and overlay each get one, loaded lazily. Its render loop runs while the frame is loaded (one more WebGL context).
+- Travel Assistant: the start screen of the real app rebuilt in its measures (question, chat bar with dictation and send, the example cards with the app's photos), centered in the visible part of the panel (the stage is a size container). The field takes text and the example cards type into it, nothing is sent. The fanned cards keep one hit area, gaps included, so the fan stays open between two cards.
+- Three projects: one below the other, each card over the full width (16:9, 6:5 on phones).
 - Every window panel runs past the bottom edge as well: no rounded corner at the bottom, the frame cuts it straight.
 
 ## Open questions

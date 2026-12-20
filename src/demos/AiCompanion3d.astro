@@ -1,7 +1,8 @@
 ---
 /**
  * AI Companion: the real 3D preview of https://tobias-oberpaul.github.io/aic/ (enclosure and
- * firmware face), as the main visual. Not interactive: the eyes run their own idle animation.
+ * firmware face), as the main visual, interactive as there: drag turns it, a tap or swipe on the
+ * display makes the face react; the eyes run their own idle animation. No state or color menus.
  * It runs in an iframe (public/aic/embed.html), because the preview script expects its own page
  * and exists only once per page; the tile and the overlay each get one. Loaded only when it
  * comes into view (loading="lazy"; the overlay's frame loads when the overlay opens).
@@ -20,14 +21,8 @@ const label = {
 }[lang];
 ---
 
-<div class="companion-3d" role="img" aria-label={label}>
-	<iframe
-		class="companion-3d__frame"
-		src={withBase(`aic/embed.html?lang=${lang}`)}
-		title={label}
-		loading="lazy"
-		tabindex="-1"
-		aria-hidden="true"></iframe>
+<div class="companion-3d">
+	<iframe class="companion-3d__frame" src={withBase(`aic/embed.html?lang=${lang}`)} title={label} loading="lazy"></iframe>
 </div>
 
 <style>
@@ -36,13 +31,11 @@ const label = {
 		inset: 0;
 	}
 
-	/* not interactive: clicks pass to the tile, which opens the project */
 	.companion-3d__frame {
 		display: block;
 		inline-size: 100%;
 		block-size: 100%;
 		border: 0;
 		background: transparent;
-		pointer-events: none;
 	}
 </style>

@@ -25,7 +25,7 @@ const Demo = demos[demo];
 ---
 
 <article class="project-card">
-	<UiPreview label={`${title}: ${t('work.preview')}`} ratio="6/5" bare={bareDemos.includes(demo)}>
+	<UiPreview label={`${title}: ${t('work.preview')}`} ratio="var(--card-ratio)" bare={bareDemos.includes(demo)}>
 		<Fragment slot="header">
 			<h3 class="project-card__title">
 				<a
@@ -52,18 +52,28 @@ const Demo = demos[demo];
 		const hide = () => tip.removeAttribute('data-visible');
 		card.addEventListener('pointermove', (event) => {
 			// over the content of the UI the tooltip hides; over empty areas the target is the link
-			if (event.pointerType !== 'mouse' || (event.target as Element).closest('.ui-preview__panel')) return hide();
+			if (event.pointerType !== 'mouse' || (event.target as Element).closest('.ui-preview__panel, .companion-3d')) return hide();
 			placeAtPointer(tip, card, event);
 			tip.setAttribute('data-visible', '');
 		});
 		card.addEventListener('pointerleave', hide);
+		// into an iframe (the companion) the card gets no more pointer events
+		card.addEventListener('pointerout', (event) => !event.relatedTarget && hide());
 		card.addEventListener('pointerdown', hide);
 	}
 </script>
 
 <style>
+	/* one card per row: wide on large screens, nearly square on phones */
 	.project-card {
+		--card-ratio: 16 / 9;
 		position: relative;
+	}
+
+	@media (width < 48em) {
+		.project-card {
+			--card-ratio: 6 / 5;
+		}
 	}
 
 	/*
@@ -76,12 +86,12 @@ const Demo = demos[demo];
 		pointer-events: none;
 	}
 
-	/* a device: only a draggable one (the laptop) takes the pointer, a still one opens the project */
+	/* a device (laptop, companion) is turned by dragging; the frame and the title open the project */
 	.project-card :global(.ui-preview__device) {
 		pointer-events: none;
 	}
 
-	.project-card :global(.ui-preview__device .laptop) {
+	.project-card :global(.ui-preview__device :is(.laptop, .companion-3d)) {
 		pointer-events: auto;
 	}
 

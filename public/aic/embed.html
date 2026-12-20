@@ -2,8 +2,9 @@
 <!--
 	AI Companion in 3D, as on https://tobias-oberpaul.github.io/aic/: the Creator preview of that
 	site (preview.js, dotface.wasm with the firmware face, case-pose.json), copied unchanged from
-	its release (firmware 0.1.4). Shown in the project tile and overlay as an iframe, without
-	controls and not interactive: the face runs its own idle animation (eyes).
+	its release (firmware 0.1.4). Shown in the project tile and overlay as an iframe, without the
+	state and color menus but otherwise as on that site: drag beside the display turns it, a tap
+	or swipe on the display makes the face react, the arrow keys turn it.
 	Renew: download preview-build.json, preview.js, dotface.wasm, case-pose.json from
 	https://tobias-oberpaul.github.io/aic/assets/
 -->
@@ -29,13 +30,19 @@
 				position: absolute;
 				inset: 0;
 			}
-			/* not interactive: the parent page handles clicks (the tile opens the project) */
 			#case-stage canvas {
 				position: absolute;
 				inset: 0;
 				inline-size: 100%;
 				block-size: 100%;
-				pointer-events: none;
+				cursor: grab;
+				touch-action: none;
+			}
+			#case-stage canvas:active {
+				cursor: grabbing;
+			}
+			#case-stage canvas:focus {
+				outline: none;
 			}
 			#case-status,
 			.tools {
@@ -56,12 +63,5 @@
 			</div>
 		</div>
 		<script type="module" src="preview.js?v=32bb9569c0e8598ccb03"></script>
-		<script>
-			// the canvas is decorative here: the iframe carries the label; keep it out of the tab order
-			new MutationObserver(() => {
-				const canvas = document.querySelector('#case-stage canvas');
-				if (canvas) canvas.tabIndex = -1;
-			}).observe(document.body, { childList: true, subtree: true });
-		</script>
 	</body>
 </html>

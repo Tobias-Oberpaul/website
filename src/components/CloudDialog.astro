@@ -339,12 +339,14 @@ const placeData = (slot: number) => points[order[slot]];
 				item.element.style.setProperty('--b', `${(-Math.asin(Math.max(-1, Math.min(1, y))) * 180) / Math.PI}deg`);
 				// depth of field: sharp in the view direction, blurred and faded towards the edge, where
 				// cards cannot be hit; in the overview only beyond the ring of neighbours (about 50° out).
-				// Beside an active card (clicked or focused with Tab) the others also fade back; their
-				// depth blur stays the same as in the overview, no extra blur
+				// Beside an active card (clicked or focused with Tab) the others step back under a veil in
+				// the page color (CSS, data-aside), not with opacity: they would shine through each other.
+				// Their depth blur stays the same as in the overview, no extra blur
 				const depth = Math.max(0, Math.min(1, (-z - 0.2) / 0.3));
-				const aside = active && active !== item;
+				const aside = !!active && active !== item;
 				const blur = Math.round(Math.max(0, Math.min(1, (0.65 + z) / 0.45)) * 4);
-				item.element.style.opacity = (depth * (aside ? 0.15 : 1)).toFixed(2);
+				item.element.style.opacity = depth.toFixed(2);
+				item.element.toggleAttribute('data-aside', aside);
 				item.element.style.setProperty('--blur', blur && depth > 0.05 ? `blur(${blur}px)` : 'none');
 				item.element.toggleAttribute('data-away', depth < 0.05);
 				if (-z > frontZ) {
@@ -374,10 +376,20 @@ const placeData = (slot: number) => points[order[slot]];
 		const activate = (item: (typeof items)[number] | null) => {
 			if (active === item) return;
 			active?.element.removeAttribute('data-active');
+			active?.element.style.removeProperty('--lift');
+			active?.element.style.removeProperty('--lift-scale');
 			active = item;
 			sphere.toggleAttribute('data-has-active', !!item);
 			if (item) {
 				item.element.setAttribute('data-active', '');
+				/*
+				 * The active card moves towards the eye by 30 % of the radius and is scaled back by the
+				 * same factor, so its size stays. Without it the tangent planes of its neighbours cut
+				 * through its edges in 3D and their content lies over it.
+				 */
+				const r = parseFloat(stage.style.getPropertyValue('--r')) || 500;
+				item.element.style.setProperty('--lift', `${(0.3 * r).toFixed(1)}px`);
+				item.element.style.setProperty('--lift-scale', '0.7');
 				turnTo(item);
 			}
 			request();
@@ -412,7 +424,12 @@ const placeData = (slot: number) => points[order[slot]];
 			dragging = true;
 			moved = false;
 			focus = null;
-			if (!(event.target as Element).closest('.cloud__item')) activate(null);
+			if (!(event.target as Element).closest('.cloud__item')) {
+				activate(null);
+				// a click on the empty background takes the focus from any element
+				(document.activeElement as HTMLElement | null)?.blur();
+				event.preventDefault();
+			}
 			velocity.x = velocity.y = 0;
 			last = { x: event.clientX, y: event.clientY, time: event.timeStamp };
 		});
@@ -461,9 +478,13 @@ const placeData = (slot: number) => points[order[slot]];
 			{ passive: false }
 		);
 
-		// arrow keys on the sphere, and focus brings a card to the front
-		sphere.addEventListener('keydown', (event) => {
-			if (event.target !== sphere) return;
+		// arrow keys turn the sphere from the start, wherever the focus is in the layer (or nowhere,
+		// after a click on the empty background); not in fields and not while a photo is open large
+		document.addEventListener('keydown', (event) => {
+			if (!cloud.open || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
+			const target = event.target as Element;
+			if (target.closest('input, textarea, select, [contenteditable]') || document.querySelector('.cloud-viewer[open]')) return;
+			if (target !== document.body && !cloud.contains(target)) return;
 			const step = Math.PI / 12;
 			const keys: Record<string, [number, number]> = { ArrowLeft: [step, 0], ArrowRight: [-step, 0], ArrowUp: [0, step], ArrowDown: [0, -step] };
 			const key = keys[event.key];
@@ -777,16 +798,39 @@ const placeData = (slot: number) => points[order[slot]];
 		padding-block: 12rem;
 		pointer-events: none;
 		inline-size: min(21rem, 70vw);
-		transform: translate(-50%, -50%) rotateY(var(--a)) rotateX(var(--b)) translateZ(calc(-1 * var(--r)));
+		transform: translate(-50%, -50%) rotateY(var(--a)) rotateX(var(--b)) translateZ(calc(var(--lift, 0px) - var(--r)))
+			scale(var(--lift-scale, 1));
 		backface-visibility: hidden;
-		transition: opacity 0.3s;
 	}
 
 	/* on the content, not the item: the item's wide padding would enlarge the blurred area */
 	.cloud__item > * {
 		pointer-events: auto;
 		filter: var(--blur, none);
-		transition: filter 0.3s;
+	}
+
+	/*
+	 * Beside an active card: a veil in the page color over every photo, an opaque layer instead of
+	 * opacity, so nothing behind shines through. Text has nothing to shine through, it fades.
+	 */
+	.cloud__item[data-aside] .photo-card::after,
+	.cloud__item[data-aside] .life-card::after {
+		background: rgb(from var(--background-enabled) r g b / 0.85);
+	}
+
+	.life-card::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+		z-index: 3;
+		border-radius: var(--radius-300);
+		background: transparent;
+		pointer-events: none;
+		transition: background-color 0.3s;
+	}
+
+	.cloud__item[data-aside] :is(.event-text, .life-card__label) {
+		opacity: 0.2;
 	}
 
 	.cloud__item[data-away] > *,
@@ -932,7 +976,7 @@ const placeData = (slot: number) => points[order[slot]];
 		 * The color fades, not the opacity: an opacity transition gets its own compositing layer,
 		 * and inside the 3D sphere the browser drew that layer as a grey rectangle beside the card
 		 */
-		transition: background-color 0.2s;
+		transition: background-color 0.3s;
 	}
 
 	.cloud__item[data-active] .stack[data-lifted] .stack__photo:not([data-on-top]) .photo-card::after {
