@@ -6,16 +6,33 @@
  * pointer. A small portrait: head and shoulders for any box shape the parent gives it, the lower
  * edge fades out. Drag turns the avatar.
  * With reduced motion the clip stands still.
+ *
+ * Variant "head" (the chat, Tobias 20 Dec 2026): only the head, in the square box of the parent,
+ * facing the visitor and looking towards the pointer; no drag, no fade. The poster image shows
+ * until the model is ready, and stays on touch devices (no pointer to follow): three.js is not
+ * loaded there.
  */
 import { withBase } from '../i18n/utils';
 
 interface Props {
-	label: string;
+	label?: string;
+	variant?: 'portrait' | 'head';
+	/** image shown before the model is ready and on touch devices (variant "head") */
+	poster?: string;
+	class?: string;
 }
-const { label } = Astro.props;
+const { label, variant = 'portrait', poster, class: className } = Astro.props;
 ---
 
-<figure class="avatar" data-src={withBase('models/avatar.glb')} role="img" aria-label={label}>
+<figure
+	class:list={['avatar', `avatar--${variant}`, className]}
+	data-src={withBase('models/avatar.glb')}
+	data-variant={variant}
+	role={label ? 'img' : undefined}
+	aria-label={label}
+	aria-hidden={label ? undefined : 'true'}
+>
+	{poster && <img class="avatar__poster" src={poster} alt="" width="96" height="96" />}
 	<canvas class="avatar__canvas"></canvas>
 </figure>
 
@@ -23,8 +40,11 @@ const { label } = Astro.props;
 	import type { Bone, Vector3 } from 'three';
 
 	const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+	/** a pointer the head can follow: not on phones and tablets */
+	const finePointer = matchMedia('(hover: hover) and (pointer: fine)');
 
 	const start = async (figure: HTMLElement) => {
+		const headOnly = figure.dataset.variant === 'head';
 		const THREE = await import('three');
 		const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js');
 		const { MeshoptDecoder } = await import('three/addons/libs/meshopt_decoder.module.js');
@@ -99,13 +119,23 @@ const { label } = Astro.props;
 		const halfWidth = (radius * distance) / (distance - radius);
 		// The height of the box always shows the same part of the body (head to about the waist),
 		// so the avatar keeps its size; the box takes the width the fit needs.
-		const frameHeight = size.y * 0.48;
+		const frameHeight = size.y * (headOnly ? 0.16 : 0.48);
 		const fit = (2 * halfWidth) / frameHeight;
 		let fittedHeight = 0;
+		// head only: the camera follows the head bone, so the idle clip never moves it out of the circle
+		const headCenter = new THREE.Vector3();
+		const aimAtHead = (ease: number) => {
+			if (!head) return;
+			head.getWorldPosition(point);
+			headCenter.x += (point.x - headCenter.x) * ease;
+			headCenter.y += (point.y + headTop * 0.5 - headCenter.y) * ease;
+			camera.position.set(headCenter.x, headCenter.y, distance);
+			camera.lookAt(headCenter.x, headCenter.y, 0);
+		};
 		const resize = () => {
 			const { width, height } = figure.getBoundingClientRect();
 			if (!height) return;
-			if (Math.abs(height - fittedHeight) > 0.5) {
+			if (!headOnly && Math.abs(height - fittedHeight) > 0.5) {
 				fittedHeight = height;
 				figure.style.inlineSize = `${Math.ceil(height * fit)}px`;
 				return; // the observer calls again with the new width
@@ -118,6 +148,7 @@ const { label } = Astro.props;
 			camera.lookAt(0, y, 0);
 			camera.near = distance - size.y;
 			camera.far = distance + size.y;
+			if (headOnly) aimAtHead(1);
 			camera.updateProjectionMatrix();
 		};
 		new ResizeObserver(resize).observe(figure);
@@ -132,7 +163,7 @@ const { label } = Astro.props;
 		const right = shoulder('RightArm');
 		const facing = left && right ? Math.atan2(-(left.z - right.z), left.x - right.x) : 0;
 		const towards = getComputedStyle(figure).direction === 'rtl' ? -1 : 1;
-		let yaw = towards * THREE.MathUtils.degToRad(15) - facing;
+		let yaw = (headOnly ? 0 : towards * THREE.MathUtils.degToRad(15)) - facing;
 		let targetYaw = yaw;
 		let drag: { x: number; yaw: number } | null = null;
 		addEventListener('pointermove', (event) => {
@@ -141,7 +172,7 @@ const { label } = Astro.props;
 			look.y = Math.max(-1, Math.min(1, (event.clientY - (r.top + r.height * 0.25)) / (innerHeight / 2)));
 			if (drag) targetYaw = drag.yaw + (event.clientX - drag.x) * 0.01;
 		});
-		figure.addEventListener('pointerdown', (event) => {
+		if (!headOnly) figure.addEventListener('pointerdown', (event) => {
 			drag = { x: event.clientX, yaw: targetYaw };
 			figure.setPointerCapture(event.pointerId);
 		});
@@ -163,6 +194,7 @@ const { label } = Astro.props;
 			yaw += (targetYaw - yaw) * 0.12;
 			pivot.rotation.y = yaw;
 			if (!still) mixer.update(delta);
+			if (headOnly) aimAtHead(still ? 1 : 0.1);
 			const ease = still ? 1 : 0.08;
 			gaze.x += (look.x - gaze.x) * ease;
 			gaze.y += (look.y - gaze.y) * ease;
@@ -180,12 +212,15 @@ const { label } = Astro.props;
 	};
 
 	for (const figure of document.querySelectorAll<HTMLElement>('.avatar')) {
+		// the head only follows a pointer; without one the poster stays
+		if (figure.dataset.variant === 'head' && !finePointer.matches) continue;
 		const observer = new IntersectionObserver(([entry]) => {
 			if (!entry.isIntersecting) return;
 			observer.disconnect();
 			start(figure).catch((error) => {
 				console.warn('avatar', error);
-				figure.hidden = true;
+				// the head keeps its poster, the portrait has none
+				if (figure.dataset.variant !== 'head') figure.hidden = true;
 			});
 		}, { rootMargin: '200px' });
 		observer.observe(figure);
@@ -205,6 +240,39 @@ const { label } = Astro.props;
 
 	.avatar[data-ready] {
 		opacity: 1;
+	}
+
+	/* head: visible from the start through its poster; the model fades in over it */
+	.avatar--head {
+		position: relative;
+		aspect-ratio: 1;
+		overflow: hidden;
+		cursor: default;
+		opacity: 1;
+	}
+
+	.avatar__poster,
+	.avatar--head .avatar__canvas {
+		position: absolute;
+		inset: 0;
+		inline-size: 100%;
+		block-size: 100%;
+		object-fit: cover;
+	}
+
+	.avatar--head .avatar__canvas {
+		mask-image: none;
+		opacity: 0;
+		transition: opacity 0.6s;
+	}
+
+	.avatar--head[data-ready] .avatar__canvas {
+		opacity: 1;
+	}
+
+	.avatar--head[data-ready] .avatar__poster {
+		opacity: 0;
+		transition: opacity 0.6s;
 	}
 
 	.avatar:active {

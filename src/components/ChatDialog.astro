@@ -7,6 +7,7 @@
  * (https://tobias-oberpaul.github.io/travel-assistant/), with choices instead of free text.
  * Own route /<lang>/chat/ like the cloud layer; opened as a modal by src/scripts/project-overlay.ts.
  */
+import Avatar from './Avatar.astro';
 import Button from './Button.astro';
 import chat from '../data/chat.json';
 import { site } from '../config/site';
@@ -164,7 +165,8 @@ const [noscriptBefore, noscriptAfter] = t('chat.noscript').split('{email}');
 		<div class="chat__scroll">
 			<div class="chat__log" role="log" aria-labelledby="chat-title">
 				<div class="chat__turn chat__turn--start">
-					<img class="chat__avatar chat__avatar--large" src={avatar} alt="" width="96" height="96" />
+					<!-- the head follows the pointer like the avatar in About; a still picture on touch devices -->
+					<Avatar variant="head" poster={avatar} class="chat__avatar chat__avatar--large" />
 					<p class="chat__greeting">{interaction.greeting[lang]}</p>
 					<p class="chat__disclosure" data-emphasis="low">{interaction.aiDisclosure[lang]}</p>
 					<div class="chat__choices" data-size="lg">
@@ -754,7 +756,7 @@ const [noscriptBefore, noscriptAfter] = t('chat.noscript').split('{email}');
 		object-fit: cover;
 	}
 
-	.chat .chat__avatar--large {
+	.chat :global(.chat__avatar--large) {
 		inline-size: var(--base-size-1600);
 		block-size: var(--base-size-1600);
 	}
