@@ -18,6 +18,8 @@ const projects = defineCollection({
 		organization: z.string().optional(),
 		/** mark of the product or organization in public/logos/, drawn in the text color on the tile */
 		logo: z.string().optional(),
+		/** the live product, linked at the top of the overlay */
+		website: z.string().url().optional(),
 		role: z.string(),
 		period: z.string(),
 		/** the whole project in a few sentences, shown first in the overlay */

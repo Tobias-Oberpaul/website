@@ -28,7 +28,7 @@ interface Props {
 const { project, lang, open = false, hasTranslation } = Astro.props;
 const t = useTranslations(lang);
 const slug = slugOf(project);
-const { title, summary, type, organization, role, period, demo, tldr, highlights = [] } = project.data;
+const { title, summary, type, organization, role, period, demo, tldr, website, highlights = [] } = project.data;
 const Demo = demos[demo];
 const { Content } = await render(project);
 const facts = [
@@ -37,6 +37,8 @@ const facts = [
 	{ label: t('case.role'), value: role },
 	{ label: t('case.period'), value: period },
 ].filter((fact) => fact.value);
+// the live product, as the last fact: its address without protocol
+const websiteLabel = website?.replace(/^https:\/\//, '').replace(/\/$/, '');
 const id = `project-${slug}`;
 ---
 
@@ -66,6 +68,19 @@ const id = `project-${slug}`;
 							<dd>{fact.value}</dd>
 						</div>
 					))
+				}
+				{
+					website && (
+						<div>
+							<dt data-emphasis="low">{t('case.website')}</dt>
+							<dd>
+								<a href={website} target="_blank" rel="noopener noreferrer">
+									{websiteLabel}
+									<span class="visually-hidden"> ({t('external')})</span>
+								</a>
+							</dd>
+						</div>
+					)
 				}
 			</dl>
 
@@ -216,6 +231,11 @@ const id = `project-${slug}`;
 
 	.project-dialog__facts dd {
 		margin: 0;
+	}
+
+	/* the address may be longer than a column: it breaks at its dots and slashes */
+	.project-dialog__facts a {
+		overflow-wrap: anywhere;
 	}
 
 	/* the whole project in a few sentences, before anything else is read */
