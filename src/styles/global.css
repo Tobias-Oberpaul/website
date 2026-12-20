@@ -22,13 +22,17 @@
 /*
  * Focus ring: informational blue in every mode (Tobias, 19 Dec 2026). The Foundation has no
  * public token for a color outside the current context, so the two steps of the informational
- * palette are set here: step 6 on light, step 9 on dark and display.
+ * palette are set here: step 6 on light, step 9 on dark. In the display mode (RI theme)
+ * informational is the signal yellow of the selection (Tobias, 20 Dec 2026).
  */
 :root {
 	--focus-color: rgb(24 85 207);
 }
-:root:is([data-site-mode='dark'], [data-site-mode='display']) {
+:root[data-site-mode='dark'] {
 	--focus-color: rgb(148 167 251);
+}
+:root[data-site-mode='display'] {
+	--focus-color: #ffd500;
 }
 
 /* navigations between pages of the site cross-fade instead of flashing (language switch) */
@@ -179,6 +183,10 @@ a[data-color='informational'][data-vibrant='true'] {
 }
 a[data-color='informational'][data-vibrant='true']:hover {
 	color: var(--text-enabled);
+}
+/* display mode (RI theme): informational is the signal yellow of the selection */
+[data-site-mode='display'] a[data-color='informational'][data-vibrant='true']:hover {
+	color: #ffd500;
 }
 
 a:focus-visible {
