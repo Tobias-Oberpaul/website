@@ -314,18 +314,38 @@ const { src, poster, alt } = Astro.props;
 	};
 
 	/*
-	 * The poster shows the same laptop in the same pose, so three.js is only needed once the
-	 * visitor wants to turn it: it starts on the first pointer or focus on the laptop (or its tile),
-	 * not on page load. That keeps about 2 s of script and shader work off the start of the page.
+	 * The poster shows the same laptop in the same pose, so three.js is not needed for the first
+	 * paint. It starts after the page has loaded, once the laptop comes near the view and the
+	 * browser is idle, so it is ready before the visitor reaches it; at the latest on the first
+	 * pointer or focus on the laptop (or its tile). That keeps about 2 s of script and shader work
+	 * off the start of the page.
 	 */
+	const idle = (run: () => void) => ('requestIdleCallback' in window ? requestIdleCallback(run, { timeout: 3000 }) : setTimeout(run, 500));
 	for (const figure of document.querySelectorAll<HTMLElement>('.laptop')) {
 		const area = figure.closest<HTMLElement>('.project-card, .ui-preview') ?? figure;
 		const events = ['pointerenter', 'pointerdown', 'focusin', 'touchstart'] as const;
+		let started = false;
 		const go = () => {
+			if (started) return;
+			started = true;
 			for (const type of events) area.removeEventListener(type, go);
 			start(figure).catch((error) => console.warn('laptop', error));
 		};
 		for (const type of events) area.addEventListener(type, go, { passive: true });
+		// preload: after the page load, when it is within a screen of the view, in idle time
+		const near = () => {
+			const observer = new IntersectionObserver(
+				([entry]) => {
+					if (!entry.isIntersecting) return;
+					observer.disconnect();
+					idle(go);
+				},
+				{ rootMargin: '100% 0px' }
+			);
+			observer.observe(figure);
+		};
+		if (document.readyState === 'complete') near();
+		else addEventListener('load', near, { once: true });
 		// a click before three.js is ready opens the project like the rest of the tile
 		figure.addEventListener('click', () => {
 			if (!('ready' in figure.dataset)) figure.closest('.project-card')?.querySelector<HTMLElement>('.project-card__link')?.click();

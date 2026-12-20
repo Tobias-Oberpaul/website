@@ -91,7 +91,7 @@ The content config must not import Astro components (only `src/demos/keys.ts`): 
 
 - Every page: title, description (own text for projects, layers and legal pages, `meta.*` in `src/i18n/ui.ts`), canonical, hreflang, Open Graph and Twitter tags with a 1200 x 630 preview, theme color (follows the mode), web manifest, and structured data (Person, WebSite, ProfilePage or CreativeWork with breadcrumb), all in `src/layouts/BaseLayout.astro`.
 - Preview images: `node scripts/og-images.mjs` renders `public/og/<home|slug>-<lang>.png` with the font of the site. Run it after changing a title, summary or the intro.
-- Performance: the laptop starts three.js only on the first pointer or focus (its poster is the same image); the companion frame loads when in view and the browser is idle. Lighthouse (mobile, 19 Dec 2026): 98 home, 97 project page; total blocking time 0 ms.
+- Performance: the laptop starts three.js after the page load, within a screen of the view, in idle time, or earlier on the first pointer or focus (its poster is the same image); the companion frame loads when in view and the browser is idle. Lighthouse (mobile, 20 Dec 2026): 94 home, total blocking time 220 ms.
 - Security: a Content Security Policy as meta tag (GitHub Pages sends no headers; `frame-ancestors` is not possible that way), every external link with `rel="noopener noreferrer"`, referrer policy `strict-origin-when-cross-origin`.
 
 ## Design tokens
