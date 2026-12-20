@@ -395,15 +395,21 @@ const route = open ? `work/${openSlug}/` : cloudOpen ? 'explore/' : chatOpen ? '
 			gap: var(--grouped-content-elements);
 		}
 
-		/* a fixed height: stretched to the text, its width (set from the height) changed the text
-		   width, which changed the height again, and the avatar grew while the window shrank.
+		/* as high as the content beside it (Tobias 20 Dec 2026): the intro takes the height of the
+		   row (the text or the CV, whichever is higher) and the avatar the height of the intro.
+		   Its width follows from the height (Avatar.astro), at most 40 % of the intro, so the
+		   text width and with it the height cannot keep growing each other.
 		   Text on the left, the avatar in the middle between the text and the CV */
+		.about__intro {
+			align-self: stretch;
+		}
+
 		.about__intro :global(.avatar) {
 			order: 1;
-			align-self: start;
+			align-self: stretch;
 			float: none;
-			inline-size: 9rem;
-			block-size: 12rem;
+			inline-size: 6rem;
+			block-size: auto;
 			margin: 0;
 		}
 	}

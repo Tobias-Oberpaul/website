@@ -3,8 +3,8 @@
  * 3D avatar (test): public/models/avatar.glb, made with Avaturn, optimized with glTF Transform
  * (meshopt geometry, WebP textures, shoes removed, about 0.8 MB). Three.js is loaded only when
  * the avatar comes into view. It plays the Avaturn idle clip; the head also turns towards the
- * pointer. A small portrait: the whole body, head to feet, for any box height the parent gives it
- * (Tobias 20 Dec 2026: no fade). Drag turns the avatar.
+ * pointer. A small portrait: the whole body, head to feet, in the height the parent gives the box
+ * (Tobias 20 Dec 2026: no fade, as high as the content beside it). Drag turns the avatar.
  * With reduced motion the clip stands still.
  *
  * Variant "head" (the chat, Tobias 20 Dec 2026): only the head, in the square box of the parent,
@@ -120,7 +120,7 @@ const { label, variant = 'portrait', poster, class: className } = Astro.props;
 		// a little room below the soles), so the avatar keeps its size; the box takes the width the fit needs.
 		const frameHeight = headOnly ? size.y * 0.22 : top + size.y * 0.03;
 		const fit = (2 * halfWidth) / frameHeight;
-		let fittedHeight = 0;
+		let fittedWidth = '';
 		// head only: the camera follows the head bone, so the idle clip never moves it out of the circle
 		const headCenter = new THREE.Vector3();
 		const aimAtHead = (ease: number) => {
@@ -134,15 +134,23 @@ const { label, variant = 'portrait', poster, class: className } = Astro.props;
 		const resize = () => {
 			const { width, height } = figure.getBoundingClientRect();
 			if (!height) return;
-			if (!headOnly && Math.abs(height - fittedHeight) > 0.5) {
-				fittedHeight = height;
-				figure.style.inlineSize = `${Math.ceil(height * fit)}px`;
-				return; // the observer calls again with the new width
+			if (!headOnly) {
+				// the portrait may take the height of the content beside it; its width follows the
+				// height, but at most 40 % of the parent, so the text beside it keeps its room
+				const room = (figure.parentElement?.getBoundingClientRect().width ?? Infinity) * 0.4;
+				const wanted = `${Math.floor(Math.min(height * fit, room))}px`;
+				if (wanted !== fittedWidth) {
+					fittedWidth = wanted;
+					figure.style.inlineSize = wanted;
+					return; // the observer calls again with the new width
+				}
 			}
 			renderer.setSize(width, height, false);
 			camera.aspect = width / height;
 			const y = top - frameHeight / 2;
-			camera.fov = THREE.MathUtils.radToDeg(2 * Math.atan(frameHeight / 2 / distance));
+			// narrower than the fit (the 40 % above): the frame grows, so the body is never cut
+			const extent = headOnly ? frameHeight : Math.max(frameHeight, (2 * halfWidth * height) / width);
+			camera.fov = THREE.MathUtils.radToDeg(2 * Math.atan(extent / 2 / distance));
 			camera.position.set(0, y, distance);
 			camera.lookAt(0, y, 0);
 			camera.near = distance - size.y;
@@ -150,7 +158,9 @@ const { label, variant = 'portrait', poster, class: className } = Astro.props;
 			if (headOnly) aimAtHead(1);
 			camera.updateProjectionMatrix();
 		};
-		new ResizeObserver(resize).observe(figure);
+		const observer = new ResizeObserver(resize);
+		observer.observe(figure);
+		if (!headOnly && figure.parentElement) observer.observe(figure.parentElement);
 		resize();
 
 		// pointer: the head looks towards it; drag turns the whole avatar
@@ -250,8 +260,9 @@ const { label, variant = 'portrait', poster, class: className } = Astro.props;
 		opacity: 1;
 	}
 
+	/* out of the flow: the canvas size (set by the renderer) never sizes the box, the parent does */
 	.avatar__poster,
-	.avatar--head .avatar__canvas {
+	.avatar__canvas {
 		position: absolute;
 		inset: 0;
 		inline-size: 100%;
@@ -275,12 +286,6 @@ const { label, variant = 'portrait', poster, class: className } = Astro.props;
 
 	.avatar:active {
 		cursor: grabbing;
-	}
-
-	.avatar__canvas {
-		display: block;
-		inline-size: 100%;
-		block-size: 100%;
 	}
 
 	@media (prefers-reduced-motion: reduce) {
