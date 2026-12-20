@@ -118,7 +118,7 @@ const placeData = (slot: number) => points[order[slot]];
 		<header class="cloud__bar">
 			<h2 class="cloud__title" id="cloud-title">{t('cloud.title')}</h2>
 			<p class="cloud__hint" id="cloud-hint" data-emphasis="low">{t('cloud.hint')}</p>
-			<div class="cloud__close" data-size="lg">
+			<div class="cloud__close" data-size="2xl">
 				<Button href={localePath(lang)} material="filled-2" icon="close" label={t('cloud.close')} data-close />
 			</div>
 		</header>
@@ -192,7 +192,7 @@ const placeData = (slot: number) => points[order[slot]];
 
 	<!-- full screen: close top right, caption and actions in a fixed bar, only the photo moves -->
 	<dialog class="cloud-viewer" aria-label={t('cloud.enlarge')}>
-		<div class="cloud-viewer__top" data-size="xl">
+		<div class="cloud-viewer__top" data-size="2xl">
 			<Button material="filled-2" icon="close" label={t('cloud.closePhoto')} data-viewer-close />
 		</div>
 		<div class="cloud-viewer__stage">
@@ -200,7 +200,7 @@ const placeData = (slot: number) => points[order[slot]];
 				<img class="cloud-viewer__image" alt="" />
 			</span>
 		</div>
-		<div class="cloud-viewer__bar" data-size="xl">
+		<div class="cloud-viewer__bar" data-size="2xl">
 			<!-- the image has the same text as alt -->
 			<p class="cloud-viewer__caption" aria-hidden="true"></p>
 			<div class="cloud-viewer__gallery" hidden>
