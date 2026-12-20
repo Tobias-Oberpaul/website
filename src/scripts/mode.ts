@@ -71,6 +71,9 @@ const render = () => {
 	for (const button of document.querySelectorAll<HTMLButtonElement>('button[data-mode-cycle]')) {
 		const label = button.getAttribute(`data-label-${mode}`);
 		if (label) button.setAttribute('aria-label', label);
+		// the tooltip names only the mode, the same text as on the three buttons of larger screens
+		const tip = button.getAttribute(`data-tip-${mode}`);
+		if (tip) button.dataset.tip = tip;
 	}
 	// the browser bar in the color of the page
 	document.querySelector('meta[name="theme-color"]')?.setAttribute('content', getComputedStyle(document.body).backgroundColor);
