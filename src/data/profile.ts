@@ -114,6 +114,8 @@ export interface CvContent {
 	across: string;
 	/** by slug of the case study, two to three lines each; projects without an entry are not in the CV */
 	projects: Record<string, string>;
+	/** what holds for all projects (how they were built), beside the heading instead of in every project */
+	projectsNote: string;
 	skills: { group: string; items: string }[];
 	engagement: string;
 	/** with its own bold label, the kind of education */
@@ -147,13 +149,14 @@ export const cv: Record<Lang, CvContent> = {
 			{ value: '1.4M+', label: 'component insertions in Figma' },
 			{ value: '€16.2M', label: 'avoided effort in five years, projected' },
 		],
-		across: '**Across both roles:** close collaboration with the passenger information team on the **RI Extension**.',
+		across: '**Passenger information:** long-standing close collaboration with the specialist team on the **RI Extension**.',
 		projects: {
 			'travel-assistant':
-				'Plan a train trip in one sentence, with editable tags, follow-up questions and real timetables. **AI-like, without an LLM:** rules in the browser. Designed on my own, built with AI.',
+				'Dialogue-based train trip planning with natural-language input, editable details and real timetable data. An **AI-like experience** from resource-efficient, deterministic logic without LLM inference.',
 			'ai-companion':
-				'A desk device whose animated face shows what coding agents are doing. **From idea to prototype** on my own: interaction and enclosure design, hardware, firmware, app, web; built with AI.',
+				'A physical companion for coding agents that shows their working state and lets you decide with a swipe. **Independent product development** from the concept through interaction and enclosure design to a working build.',
 		},
+		projectsNote: 'Own projects, built with AI assistance',
 		skills: [
 			{ group: 'UX/UI design', items: 'Interaction design · Information architecture · User flows · Prototyping · Responsive design' },
 			{ group: 'Design systems', items: 'Design tokens · Components · Patterns · Theming · Figma (libraries, variables)' },
@@ -162,7 +165,7 @@ export const cv: Record<Lang, CvContent> = {
 			{ group: 'Leadership and collaboration', items: 'Interdisciplinary teams · Open source · Community building · Facilitation' },
 		],
 		engagement:
-			'**Hack4Rail** 2025 in Bern and 2026 in Vienna (Audience Choice Award). Professional exchange on design systems and open source with ÖBB, SBB and NS, and across industries with SAP, Deutsche Bank and Volkswagen.',
+			'Hack4Rail 2025 in Bern and 2026 in Vienna (Audience Choice Award). Exchange on design systems and open source with ÖBB, SBB and NS, and across industries with SAP, Deutsche Bank and Volkswagen.',
 		education: '**Apprenticeship:** Mediadesign Hochschule Munich, 2013–2016',
 		languages: 'German (native), English (professional)',
 	},
@@ -191,13 +194,14 @@ export const cv: Record<Lang, CvContent> = {
 			{ value: '1,4 Mio.+', label: 'Component Insertions in Figma' },
 			{ value: '16,2 Mio. €', label: 'vermiedener Aufwand in fünf Jahren, hochgerechnet' },
 		],
-		across: '**Positionsübergreifend:** enge Zusammenarbeit mit dem Fachteam Reisendeninformation an der **RI Extension**.',
+		across: '**Reisendeninformation:** langjährige enge Zusammenarbeit mit dem Fachteam an der **RI Extension**.',
 		projects: {
 			'travel-assistant':
-				'Bahnreisen in einem Satz: bearbeitbare Tags, Rückfragen, echte Fahrplandaten. **Wie KI, ohne LLM:** Regeln im Browser. Eigenständig gestaltet, KI-gestützt entwickelt.',
+				'Dialogbasierte Bahnreiseplanung mit natürlichsprachlicher Eingabe, bearbeitbaren Angaben und realen Fahrplandaten. **KI-ähnliches Nutzungserlebnis** durch ressourcenschonende, deterministische Logik ohne LLM-Inferenz.',
 			'ai-companion':
-				'Ein Schreibtischgerät zeigt mit animiertem Gesicht, was Coding-Agenten tun. **Von der Idee bis zum Prototyp** eigenständig: Interaktions- und Gehäusedesign, Hardware, Firmware, App, Web; KI-gestützt entwickelt.',
+				'Physischer Begleiter für Coding-Agenten, der Arbeitszustände visualisiert und Entscheidungen per Wischgeste ermöglicht. **Eigenständige Produktentwicklung** von der Konzeption über Interaktions- und Gehäusedesign bis zur funktionsfähigen Umsetzung.',
 		},
+		projectsNote: 'Eigene Projekte, KI-gestützt entwickelt',
 		skills: [
 			{ group: 'UX/UI Design', items: 'Interaction Design · Informationsarchitektur · User Flows · Prototyping · Responsive Design' },
 			{ group: 'Design Systems', items: 'Design Tokens · Komponenten · Patterns · Theming · Figma (Bibliotheken, Variablen)' },
@@ -206,7 +210,7 @@ export const cv: Record<Lang, CvContent> = {
 			{ group: 'Leadership und Zusammenarbeit', items: 'Interdisziplinäre Teams · Open Source · Community-Aufbau · Moderation' },
 		],
 		engagement:
-			'**Hack4Rail** 2025 in Bern und 2026 in Wien (Publikumspreis). Fachlicher Austausch zu Designsystemen und Open Source mit ÖBB, SBB und NS sowie branchenübergreifend mit SAP, Deutsche Bank und Volkswagen.',
+			'Hack4Rail 2025 in Bern und 2026 in Wien (Publikumspreis). Austausch zu Designsystemen und Open Source mit ÖBB, SBB und NS sowie branchenübergreifend mit SAP, Deutsche Bank und Volkswagen.',
 		education: '**Ausbildung:** Mediadesign Hochschule München, 2013–2016',
 		languages: 'Deutsch (Muttersprache), Englisch (beruflich)',
 	},

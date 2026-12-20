@@ -2,6 +2,8 @@
 export const site = {
 	name: 'Tobias Oberpaul',
 	email: 'tobias@oberpaul.com',
+	/** the address of the site as people should type it, shown in the CV; Tobias forwards it to the site */
+	domain: 'oberpaul.com',
 	links: {
 		linkedin: 'https://www.linkedin.com/in/tobiasoberpaul/',
 		github: 'https://github.com/Tobias-Oberpaul',

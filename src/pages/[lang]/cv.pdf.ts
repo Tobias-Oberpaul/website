@@ -118,10 +118,17 @@ export const GET: APIRoute = async ({ params, site: origin }) => {
 	};
 
 	let y = V;
-	const section = (label: string) => {
+	/** rule, bold heading and, right on its line, a short note that holds for the whole section */
+	const section = (label: string, note?: string) => {
 		y += 3;
 		doc.moveTo(M, y).lineTo(M + W, y).lineWidth(0.75).strokeColor(rule).stroke();
+		if (note) right(note, y + 9);
 		y = write(label, M, y + 7, W, size.section, ink, true) + 4;
+	};
+	/** a link in its own line */
+	const linkLine = (text: string, href: string) => {
+		doc.font(font(false)).fontSize(size.meta).fillColor(ink).text(text, M, y, { lineBreak: false, link: href, underline: true });
+		y += leading(size.meta);
 	};
 	const indent = 10;
 	const bullet = (value: string) => {
@@ -139,14 +146,14 @@ export const GET: APIRoute = async ({ params, site: origin }) => {
 	const shortLine = (title: string, text: string, side: string) => {
 		const room = widthOf(side, false, size.meta) + 16;
 		right(side, y + 1);
-		y = write(`**${title}** · ${text}`, M, y, W - room, size.text) + 4;
+		y = write(`**${title}** · ${text}`, M, y, W - room, size.text) + 5;
 	};
 
-	// header: name and headline left, contact as short link texts right
+	// header: name and headline left, contact as short link texts right; the site under its own domain
 	const contact = [
 		{ text: site.email, href: `mailto:${site.email}` },
 		{ text: short(site.links.linkedin), href: site.links.linkedin },
-		{ text: short(url(localePath(lang))), href: url(localePath(lang)) },
+		{ text: site.domain, href: `https://${site.domain}/` },
 	];
 	write(site.name, M, y - 2, W - 210, size.name, ink, true);
 	write(content.headline, M, y + 31, W - 210, size.headline, body);
@@ -167,10 +174,11 @@ export const GET: APIRoute = async ({ params, site: origin }) => {
 		if (details.length > 1) {
 			titleLine(title, years);
 			details.forEach(bullet);
-			y += 5;
+			y += 8;
 		} else shortLine(title, details[0] ?? '', years);
 		if (i === 1) {
-			// the figures of the design system, value large, what it counts below
+			// the figures of the design system, value large, what it counts below, then its case study
+			y += 2;
 			const count = content.metrics.length;
 			const gap = 12;
 			const col = (W - (count - 1) * gap) / count;
@@ -180,17 +188,19 @@ export const GET: APIRoute = async ({ params, site: origin }) => {
 				write(metric.value, x, y, col, size.metric, ink, true);
 				low = Math.max(low, write(metric.label, x, y + leading(size.metric) - 2, col, size.small, muted));
 			});
-			y = low + 6;
-			y = write(content.across, M, y, W, size.text) + 8;
+			y = low + 5;
+			linkLine(`${t('cv.caseStudy')}: DB UX Design System`, url(localePath(lang, 'work/db-ux-design-system/')));
+			y += 6;
+			y = write(content.across, M, y, W, size.text) + 10;
 		}
 	});
 
-	// projects: one paragraph each, starting with the bold name and period; the case study as a link at its end
-	section(t('cv.projects'));
+	// projects: one paragraph each, starting with the bold name and period; the case study as a link at its
+	// end. How they were built is said once, beside the heading
+	section(t('cv.projects'), content.projectsNote);
 	for (const project of projects) {
-		// own work is said in the text ("on my own"), so the kind of project is left out here
-		const { title, period } = project.data;
-		paragraph(`**${title}** (${period}): ${content.projects[slugOf(project)]}`, {
+		// the status (in development, prototype) stays in the case study
+		paragraph(`**${project.data.title}:** ${content.projects[slugOf(project)]}`, {
 			text: t('cv.caseStudy'),
 			href: url(localePath(lang, `work/${slugOf(project)}/`)),
 		});
@@ -204,10 +214,9 @@ export const GET: APIRoute = async ({ params, site: origin }) => {
 	});
 	y += 2;
 
-	section(t('cv.engagement'));
-	y = write(content.engagement, M, y, W, size.text) + 5;
-
-	section(t('cv.educationLanguages'));
+	// engagement, education and languages under one heading, one labelled row each
+	section(t('cv.more'));
+	y = write(`**${t('cv.engagement')}:** ${content.engagement}`, M, y, W, size.text) + 3;
 	y = write(content.education, M, y, W, size.text) + 3;
 	y = write(`**${t('cv.languages')}:** ${content.languages}`, M, y, W, size.text);
 
