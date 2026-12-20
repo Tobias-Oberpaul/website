@@ -29,8 +29,8 @@
 			"de": "Dazu habe ich keine Antwort vorbereitet. Wähle eines dieser Themen oder eine vorgeschlagene Frage."
 		},
 		"aiDisclosure": {
-			"en": "This is an interactive portfolio with curated answers, not a generative AI chatbot.",
-			"de": "Das ist ein interaktives Portfolio mit kuratierten Antworten, kein generativer KI-Chatbot."
+			"en": "This is an interactive portfolio with curated answers.",
+			"de": "Das ist ein interaktives Portfolio mit kuratierten Antworten."
 		},
 		"actions": {
 			"download_public_cv": {
