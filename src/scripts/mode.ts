@@ -6,9 +6,9 @@
  *
  * The same mapping runs inline in the <head> before the first paint (BaseLayout.astro).
  *
- * Scrolling past the middle of the page flips the mode back and forth, no loop: light and
- * display turn dark, dark turns light; scrolling back shows the chosen one again (Tobias,
- * 19/20 Dec 2026). The flip is only shown, not stored; the switch in the header shows the mode
+ * Scrolling past the middle of the page flips the mode back and forth, no loop: dark turns
+ * display (the RI theme), light and display turn dark; scrolling back shows the chosen one
+ * again (Tobias, 19/20 Dec 2026). The flip is only shown, not stored; the switch in the header shows the mode
  * on screen, and a click there sets that mode for the side of the page it is clicked on.
  *
  * ?mode=light|dark|display in the URL sets the mode for this visit, before any stored choice,
@@ -44,8 +44,8 @@ let chosen: Mode | null = fromUrl() ?? stored();
 
 export const current = (): Mode => chosen ?? fallback;
 
-/** the other side of the page: back and forth, no loop; light and display both turn dark */
-const flip = (mode: Mode): Mode => (mode === 'dark' ? 'light' : 'dark');
+/** the other side of the page: back and forth, no loop; dark turns display, light and display turn dark */
+const flip = (mode: Mode): Mode => (mode === 'dark' ? 'display' : 'dark');
 /** past the middle of the page */
 let shifted = false;
 /** the side of the page the choice was made on; the other side shows the flipped mode */
