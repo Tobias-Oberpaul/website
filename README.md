@@ -28,6 +28,7 @@ npm run check:product   # Foundation checks (target size, attaching) on every bu
 | Project overlay: layout / behavior | `src/components/ProjectDialog.astro` / `src/scripts/project-overlay.ts` |
 | Projects, one MDX file per language | `src/content/projects/<en\|de>/<slug>.mdx` |
 | Project previews: working UI demos | `src/demos/*.astro`, registered in `src/demos/index.ts` |
+| Cover letter in the CV layout (not published, text in `.references/letters/`) | `node scripts/letter-pdf.mjs .references/letters/<name>.md [de\|en]` |
 | Imprint, privacy policy | `src/pages/[lang]/imprint.astro`, `privacy.astro` |
 | Design tokens (copy) | `src/styles/foundation.css`, update with `npm run sync:foundation` |
 
