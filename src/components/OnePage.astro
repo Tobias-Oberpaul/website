@@ -150,8 +150,8 @@ const route = open ? `work/${openSlug}/` : cloudOpen ? 'explore/' : chatOpen ? '
 					}
 				</ol>
 				<!-- generated from the content of the site at build time: src/pages/[lang]/cv.pdf.ts -->
-				<p class="about__cv" data-size="lg">
-					<Button href={localePath(lang, 'cv.pdf')} material="outlined" download={`Tobias-Oberpaul-CV-${lang.toUpperCase()}.pdf`}>
+				<p class="about__cv" data-size="2xl">
+					<Button href={localePath(lang, 'cv.pdf')} material="transparent" download={`Tobias-Oberpaul-CV-${lang.toUpperCase()}.pdf`}>
 						{t('about.cv')}
 					</Button>
 				</p>
