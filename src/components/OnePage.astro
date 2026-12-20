@@ -293,8 +293,8 @@ const route = open ? `work/${openSlug}/` : cloudOpen ? 'explore/' : chatOpen ? '
 		display: grid;
 		grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
 		align-items: start;
-		/* wider between the columns (Tobias 20 Dec 2026) */
-		gap: var(--grouped-content-collections) calc(3 * var(--content-collection));
+		/* between the columns the same space as between the projects above (Tobias 20 Dec 2026) */
+		gap: var(--grouped-content-collections) calc(2 * var(--content-collection));
 	}
 
 	.about__text p {
@@ -392,7 +392,8 @@ const route = open ? `work/${openSlug}/` : cloudOpen ? 'explore/' : chatOpen ? '
 		.about__intro {
 			display: grid;
 			grid-template-columns: auto minmax(0, 1fr);
-			gap: var(--content-collection);
+			/* the same as between the projects (.work) */
+			gap: calc(2 * var(--content-collection));
 		}
 
 		/* as high as the content beside it (Tobias 20 Dec 2026): the intro takes the height of the
