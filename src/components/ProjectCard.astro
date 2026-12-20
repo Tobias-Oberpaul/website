@@ -88,9 +88,14 @@ const logoRatio = (() => {
 		const tip = card.querySelector<HTMLElement>('.project-card__tip');
 		if (!tip) continue;
 		const hide = () => tip.removeAttribute('data-visible');
+		const projectText = tip.textContent ?? '';
 		card.addEventListener('pointermove', (event) => {
 			// over the content of the UI the tooltip hides; over empty areas the target is the link
 			if (event.pointerType !== 'mouse' || (event.target as Element).closest('.ui-preview__panel, .companion-3d')) return hide();
+			// over the mark the click goes to the live product, so the tooltip says that instead
+			const website = (event.target as Element).closest('.project-card__logo-link');
+			const text = website?.getAttribute('aria-label') ?? projectText;
+			if (tip.textContent !== text) tip.textContent = text;
 			placeAtPointer(tip, card, event);
 			tip.setAttribute('data-visible', '');
 		});
