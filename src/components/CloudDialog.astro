@@ -277,6 +277,8 @@ const placeData = (slot: number) => points[order[slot]];
 
 		const velocity = { x: 0, y: 0 };
 		let focus: Vec | null = null;
+		/** blur of every card beside the active one, in px (the depth blur reaches 4 px) */
+		const ASIDE_BLUR = 8;
 
 		/*
 		 * The perspective equals the radius: a card in front has scale 1, whatever the radius. The
@@ -339,16 +341,20 @@ const placeData = (slot: number) => points[order[slot]];
 				item.element.style.setProperty('--b', `${(-Math.asin(Math.max(-1, Math.min(1, y))) * 180) / Math.PI}deg`);
 				// depth of field: sharp in the view direction, blurred and faded towards the edge, where
 				// cards cannot be hit; in the overview only beyond the ring of neighbours (about 50° out).
-				// Beside an active card (clicked or focused with Tab) the others step back under a veil in
-				// the page color (CSS, data-aside), not with opacity: they would shine through each other.
-				// Their depth blur stays the same as in the overview, no extra blur
+				// Beside an active card (clicked or focused with Tab) all others step back: blurred, and
+				// under a veil in the page color (CSS, data-aside), not with opacity: they would shine
+				// through each other.
+				// A card out of view keeps opacity 1 and paints nothing instead (CSS, data-away): an
+				// element with opacity 0 keeps its own compositing layer, and inside the 3D sphere the
+				// browser drew that layer on screen as a grey rectangle (not in screenshots)
 				const depth = Math.max(0, Math.min(1, (-z - 0.2) / 0.3));
+				const away = depth < 0.05;
 				const aside = !!active && active !== item;
-				const blur = Math.round(Math.max(0, Math.min(1, (0.65 + z) / 0.45)) * 4);
-				item.element.style.opacity = depth.toFixed(2);
+				const blur = aside ? ASIDE_BLUR : Math.round(Math.max(0, Math.min(1, (0.65 + z) / 0.45)) * 4);
+				item.element.style.opacity = away || depth === 1 ? '' : depth.toFixed(2);
 				item.element.toggleAttribute('data-aside', aside);
-				item.element.style.setProperty('--blur', blur && depth > 0.05 ? `blur(${blur}px)` : 'none');
-				item.element.toggleAttribute('data-away', depth < 0.05);
+				item.element.style.setProperty('--blur', blur && !away ? `blur(${blur}px)` : 'none');
+				item.element.toggleAttribute('data-away', away);
 				if (-z > frontZ) {
 					frontZ = -z;
 					front = item;
@@ -829,8 +835,15 @@ const placeData = (slot: number) => points[order[slot]];
 		transition: background-color 0.3s;
 	}
 
-	.cloud__item[data-aside] :is(.event-text, .life-card__label) {
-		opacity: 0.2;
+	/* text fades by its color, not with opacity (an own layer, drawn as a grey rectangle in 3D) */
+	.cloud__item[data-aside] :is(.event-text, .life-card__label, .stack__info),
+	.cloud__item[data-aside] :is(.event-text, .life-card__label, .stack__info) * {
+		color: rgb(from var(--text-enabled) r g b / 0.2);
+	}
+
+	/* out of view: nothing is painted, the card stays in the tab order (focus turns it into view) */
+	.cloud__item[data-away] > * {
+		clip-path: inset(50%);
 	}
 
 	.cloud__item[data-away] > *,
@@ -1210,9 +1223,11 @@ const placeData = (slot: number) => points[order[slot]];
 		position: absolute;
 		inset: -50%;
 		z-index: 2;
-		/* grey noise at full strength, the layer opacity sets how much grain shows */
-		background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-		opacity: 0.34;
+		/*
+		 * grey noise; its strength (34 %) is in the image (feFuncA), not a layer opacity: inside the
+		 * 3D sphere a layer with opacity was drawn on screen as a grey rectangle
+		 */
+		background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='linear' slope='0.34'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 		pointer-events: none;
 	}
 
