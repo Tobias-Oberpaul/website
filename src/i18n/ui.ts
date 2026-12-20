@@ -83,6 +83,7 @@ const en = {
 	'chat.typing': 'Tobias is typing',
 	'chat.noscript': 'The chat needs JavaScript. You can reach me at {email}.',
 
+	'footer.email': 'Email',
 	'footer.imprint': 'Imprint',
 	'footer.privacy': 'Privacy',
 
@@ -173,6 +174,7 @@ const de: Record<keyof typeof en, string> = {
 	'chat.typing': 'Tobias schreibt',
 	'chat.noscript': 'Der Chat braucht JavaScript. Du erreichst mich unter {email}.',
 
+	'footer.email': 'E-Mail',
 	'footer.imprint': 'Impressum',
 	'footer.privacy': 'Datenschutz',
 

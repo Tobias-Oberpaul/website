@@ -1,5 +1,6 @@
 ---
-/** Contact and the legally required links, as one line of text links */
+/** Contact as icon buttons and the legally required links, on one line */
+import Button from './Button.astro';
 import { site } from '../config/site';
 import { localePath, useTranslations, type Lang } from '../i18n/utils';
 
@@ -12,12 +13,18 @@ const t = useTranslations(lang);
 
 <footer class="footer" id="contact">
 	<div class="container footer__inner">
-		<ul class="footer__links" role="list">
-			<li><a data-color="informational" data-vibrant="true" href={`mailto:${site.email}`}>{site.email}</a></li>
+		<!-- contact as icon buttons, so the footer stays on one line on phones (Tobias, 20 Dec 2026) -->
+		<ul class="footer__links footer__contact" role="list">
+			<li><Button href={`mailto:${site.email}`} material="outlined" icon="mail" label={`${t('footer.email')}: ${site.email}`} /></li>
 			<li>
-				<a data-color="informational" data-vibrant="true" href={site.links.linkedin} target="_blank" rel="noopener noreferrer">
-					LinkedIn<span class="visually-hidden"> ({t('external')})</span>
-				</a>
+				<Button
+					href={site.links.linkedin}
+					target="_blank"
+					rel="noopener noreferrer"
+					material="outlined"
+					icon="linkedin"
+					label={`LinkedIn (${t('external')})`}
+				/>
 			</li>
 		</ul>
 		<ul class="footer__links footer__legal" role="list" data-emphasis="low">
@@ -35,6 +42,7 @@ const t = useTranslations(lang);
 	.footer__inner {
 		display: flex;
 		flex-wrap: wrap;
+		align-items: center;
 		justify-content: space-between;
 		gap: var(--grouped-content-elements);
 	}
@@ -46,6 +54,10 @@ const t = useTranslations(lang);
 		margin: 0;
 		padding: 0;
 		list-style: none;
+	}
+
+	.footer__contact {
+		gap: var(--grouped-content-elements);
 	}
 
 	.footer__legal {
