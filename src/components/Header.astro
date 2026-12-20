@@ -29,9 +29,21 @@ const modes = [
 		<!-- 2xl: the same size as the buttons of the intro -->
 		<div class="header__tools" data-size="2xl">
 			<!-- the pressed state is set by src/scripts/mode.ts, the system setting decides until a choice -->
-			<div data-attached="horizontal" role="group" aria-label={t('mode.label')}>
+			<div class="header__modes" data-attached="horizontal" role="group" aria-label={t('mode.label')}>
 				{modes.map(({ mode, icon, label }) => <Button material="outlined" icon={icon} label={label} data-mode={mode} aria-pressed="false" />)}
 			</div>
+			<!-- phones: one button that steps through the modes and shows the current one; the
+			     name with the mode is set by src/scripts/mode.ts -->
+			<Button
+				class="header__mode-cycle"
+				material="outlined"
+				icon={modes.map(({ icon }) => icon)}
+				label={t('mode.label')}
+				data-mode-cycle
+				data-label-light={`${t('mode.label')}: ${t('mode.light')}`}
+				data-label-dark={`${t('mode.label')}: ${t('mode.dark')}`}
+				data-label-display={`${t('mode.label')}: ${t('mode.display')}`}
+			/>
 			<Button class="lang-switch" href={alternateHref} material="outlined" hreflang={other} lang={other} aria-label={`${other.toUpperCase()}, ${t('lang.switchLabel')}`}>
 				{other.toUpperCase()}
 			</Button>
@@ -116,5 +128,34 @@ const modes = [
 		display: flex;
 		align-items: center;
 		gap: var(--grouped-content-elements);
+	}
+
+	/*
+	 * Phones: the three mode buttons need more room than there is beside the name. One button
+	 * steps through the modes instead (light, dark, display) and shows the icon of the mode on
+	 * screen (Tobias, 20 Dec 2026). Same breakpoint as the mobile device of the Foundation.
+	 */
+	.header__tools :global(.header__mode-cycle) {
+		display: none;
+	}
+
+	.header__tools :global(.header__mode-cycle svg) {
+		display: none;
+	}
+
+	:global(:root[data-site-mode='light']) .header__tools :global(.header__mode-cycle svg[data-icon='sun']),
+	:global(:root[data-site-mode='dark']) .header__tools :global(.header__mode-cycle svg[data-icon='moon']),
+	:global(:root[data-site-mode='display']) .header__tools :global(.header__mode-cycle svg[data-icon='display']) {
+		display: block;
+	}
+
+	@media (width < 48em) {
+		.header__modes {
+			display: none;
+		}
+
+		.header__tools :global(.header__mode-cycle) {
+			display: inline-flex;
+		}
 	}
 </style>

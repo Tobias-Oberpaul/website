@@ -16,7 +16,8 @@ interface Props extends Omit<HTMLAttributes<'a'>, 'type'> {
 	type?: 'button' | 'submit';
 	material?: string;
 	size?: string;
-	icon?: IconName;
+	/** several icons: the surrounding component shows one of them (data-icon), the mode switch on phones */
+	icon?: IconName | IconName[];
 	/** accessible name for icon-only buttons */
 	label?: string;
 	/** only for buttons, a link cannot be disabled */
@@ -38,7 +39,7 @@ const Tag = href ? 'a' : 'button';
 	href={href}
 	type={href ? undefined : type}
 >
-	{icon && <Icon name={icon} />}
+	{icon && [icon].flat().map((name) => <Icon name={name} />)}
 	{Astro.slots.has('start') && <span class="button__start"><slot name="start" /></span>}
 	{!iconOnly && <span class="button__text"><slot /></span>}
 </Tag>

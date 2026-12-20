@@ -67,15 +67,24 @@ const render = () => {
 	for (const button of document.querySelectorAll<HTMLButtonElement>('button[data-mode]')) {
 		button.setAttribute('aria-pressed', String(button.dataset.mode === mode));
 	}
+	// the stepping button on phones names the mode on screen; its icon follows by CSS (Header.astro)
+	for (const button of document.querySelectorAll<HTMLButtonElement>('button[data-mode-cycle]')) {
+		const label = button.getAttribute(`data-label-${mode}`);
+		if (label) button.setAttribute('aria-label', label);
+	}
 	// the browser bar in the color of the page
 	document.querySelector('meta[name="theme-color"]')?.setAttribute('content', getComputedStyle(document.body).backgroundColor);
 };
 
 document.addEventListener('click', (event) => {
-	const button = (event.target as Element).closest<HTMLButtonElement>('button[data-mode]');
-	if (!button) return;
+	const target = event.target as Element;
+	const button = target.closest<HTMLButtonElement>('button[data-mode]');
+	// the stepping button on phones: the mode after the one on screen, in the order of the switch
+	const cycle = target.closest<HTMLButtonElement>('button[data-mode-cycle]');
+	if (!button && !cycle) return;
 	// what is clicked is what is shown, on this side of the page; the other side shows it flipped
-	const mode = button.dataset.mode as Mode;
+	const order = Object.keys(modes) as Mode[];
+	const mode = button ? (button.dataset.mode as Mode) : order[(order.indexOf(shown()) + 1) % order.length];
 	chosen = mode;
 	chosenSide = shifted;
 	try {
