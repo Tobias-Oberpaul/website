@@ -621,7 +621,8 @@ const [noscriptBefore, noscriptAfter] = t('chat.noscript').split('{email}');
 </script>
 
 <style>
-	/* the dialog covers the viewport, the sheet is a column: bar, conversation, field */
+	/* full screen like the cloud layer, no frame (Tobias, 20 Dec 2026); a column: bar,
+	   conversation, field */
 	.chat {
 		position: fixed;
 		inset: 0;
@@ -631,7 +632,7 @@ const [noscriptBefore, noscriptAfter] = t('chat.noscript').split('{email}');
 		max-inline-size: none;
 		max-block-size: none;
 		margin: 0;
-		padding: var(--base-size-800) var(--base-size-400) 0;
+		padding: 0;
 		border: 0;
 		background: transparent;
 		color: inherit;
@@ -642,14 +643,8 @@ const [noscriptBefore, noscriptAfter] = t('chat.noscript').split('{email}');
 		display: none;
 	}
 
-	.chat[open]:not(:modal) {
-		background: rgb(0 0 0 / 0.4);
-	}
-
 	.chat::backdrop {
-		background: rgb(0 0 0 / 0.4);
-		backdrop-filter: blur(6px);
-		transition: opacity 0.3s;
+		background: transparent;
 	}
 
 	.chat__sheet {
@@ -657,24 +652,13 @@ const [noscriptBefore, noscriptAfter] = t('chat.noscript').split('{email}');
 		--chat-padding: var(--base-size-600);
 		display: flex;
 		flex-direction: column;
-		max-inline-size: 60rem;
 		block-size: 100%;
-		margin-inline: auto;
-		border-start-start-radius: var(--radius-500);
-		border-start-end-radius: var(--radius-500);
 		background: var(--background-enabled);
-		transition:
-			translate 0.4s cubic-bezier(0.2, 0.8, 0.2, 1),
-			opacity 0.3s;
+		transition: opacity 0.4s;
 	}
 
 	@starting-style {
 		.chat[open]:not([data-instant]) .chat__sheet {
-			translate: 0 3rem;
-			opacity: 0;
-		}
-
-		.chat[open]:not([data-instant])::backdrop {
 			opacity: 0;
 		}
 	}
@@ -684,7 +668,7 @@ const [noscriptBefore, noscriptAfter] = t('chat.noscript').split('{email}');
 		align-items: center;
 		justify-content: space-between;
 		gap: var(--grouped-content-elements);
-		padding: var(--base-size-400) var(--base-size-400) var(--base-size-400) var(--chat-padding);
+		padding: var(--base-size-500);
 	}
 
 	.chat__title {
@@ -1031,10 +1015,6 @@ const [noscriptBefore, noscriptAfter] = t('chat.noscript').split('{email}');
 	}
 
 	@media (width < 48em) {
-		.chat {
-			padding: var(--base-size-400) 0 0;
-		}
-
 		.chat__sheet {
 			--chat-padding: var(--base-size-500);
 		}
