@@ -8,7 +8,7 @@ order: 2
 demo: travel-assistant
 logo: logos/travel-assistant-mark.svg
 website: https://tobias-oberpaul.github.io/travel-assistant/
-tldr: Wer eine Bahnreise bucht, füllt meist eine Reihe einzelner Felder aus. Im Travel Assistant beschreibt man die Reise in einem Satz. Erkannte Angaben werden zu bearbeitbaren Tags im Satz, Fehlendes wird mit je einer Frage geklärt, und die App zeigt echte Verbindungen und übergibt die gewählte an bahn.de, SBB oder ÖBB. Es fühlt sich an wie ein KI-Assistent, läuft aber mit festen Regeln im Browser, ohne ein Sprachmodell aufzurufen.
+tldr: Wer eine Bahnreise bucht, füllt meist eine Reihe einzelner Felder aus. Im Travel Assistant beschreibt man die Reise in einem Satz. Erkannte Angaben werden zu bearbeitbaren Tags im Satz, Fehlendes wird mit je einer Frage geklärt, und die App zeigt echte Verbindungen und übergibt die gewählte an DB, SBB oder ÖBB. Es fühlt sich an wie ein KI-Assistent, läuft aber mit festen Regeln im Browser, ohne ein Sprachmodell aufzurufen.
 highlights:
   - value: Wie KI. Ohne LLM.
     label: Das Gespräch entsteht aus Regeln im Browser. Eine Reise zu verstehen braucht kein Sprachmodell und kostet nichts pro Anfrage.
@@ -38,7 +38,7 @@ Fehlt etwas, fragt der Assistent danach, eine Frage nach der anderen, mit passen
 
 ### Echte Verbindungen, gebucht beim Anbieter
 
-Die Fahrpläne kommen von [Transitous](https://transitous.org) auf offenen GTFS-Daten, die Bahnhöfe aus der Trainline-Bahnhofsdatenbank (rund 6.700 durchsuchbar). Offene Daten enthalten keine Preise, deshalb zeigt die App keine und übergibt die gewählte Verbindung an bahn.de, SBB oder ÖBB, mit vorausgefüllten Reisedaten, wo der Anbieter das unterstützt.
+Die Fahrpläne kommen von [Transitous](https://transitous.org) auf offenen GTFS-Daten, die Bahnhöfe aus der Trainline-Bahnhofsdatenbank (rund 6.700 durchsuchbar). Offene Daten enthalten keine Preise, deshalb zeigt die App keine und übergibt die gewählte Verbindung an DB, SBB oder ÖBB, mit vorausgefüllten Reisedaten, wo der Anbieter das unterstützt.
 
 <Figure src="work/travel-assistant/connections.jpg" alt="Die App mit allen Angaben als Tags oben und einer Liste echter Verbindungen von München Hbf nach Wien Hbf, die empfohlene hervorgehoben" caption="Echte Verbindungen für die beschriebene Reise, die empfohlene hervorgehoben." ratio="8/5" wide />
 

@@ -8,7 +8,7 @@ order: 2
 demo: travel-assistant
 logo: logos/travel-assistant-mark.svg
 website: https://tobias-oberpaul.github.io/travel-assistant/
-tldr: Booking a train trip usually means filling in a row of separate fields. In Travel Assistant you describe the trip in one sentence. Recognized parts become editable tags inside the sentence, anything missing is asked one question at a time, and the app shows real connections and hands the chosen one over to bahn.de, SBB or ÖBB. It feels like an AI assistant but runs on deterministic rules in the browser, without calling a language model.
+tldr: Booking a train trip usually means filling in a row of separate fields. In Travel Assistant you describe the trip in one sentence. Recognized parts become editable tags inside the sentence, anything missing is asked one question at a time, and the app shows real connections and hands the chosen one over to DB, SBB or ÖBB. It feels like an AI assistant but runs on deterministic rules in the browser, without calling a language model.
 highlights:
   - value: AI-like. LLM-free.
     label: The conversation comes from rules in the browser, so understanding a trip needs no language model and costs nothing per request.
@@ -38,7 +38,7 @@ When something is missing, the assistant asks for it, one question at a time, wi
 
 ### Real connections, booked where they are sold
 
-Timetables come from [Transitous](https://transitous.org) on open GTFS data, stations from the Trainline station database (about 6,700 searchable). The open data has no fares, so the app shows none and hands the chosen connection over to bahn.de, SBB or ÖBB with the trip details filled in where the operator supports it.
+Timetables come from [Transitous](https://transitous.org) on open GTFS data, stations from the Trainline station database (about 6,700 searchable). The open data has no fares, so the app shows none and hands the chosen connection over to DB, SBB or ÖBB with the trip details filled in where the operator supports it.
 
 <Figure src="work/travel-assistant/connections.jpg" alt="The app with every detail as a tag at the top and a list of real connections from München Hbf to Wien Hbf, the recommended one highlighted" caption="Real connections for the described trip, the recommended one highlighted." ratio="8/5" wide />
 
