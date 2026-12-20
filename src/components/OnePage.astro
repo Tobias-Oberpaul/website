@@ -373,9 +373,9 @@ const route = open ? `work/${openSlug}/` : cloudOpen ? 'explore/' : chatOpen ? '
 		padding-block-start: 0;
 	}
 
-	/* small portrait beside the text (right of it from 40em), with a fixed height; Avatar.astro sets the width the avatar
-	   needs to never be cut, the inline-size here only holds the place until then. On narrow windows the column would be too
-	   thin, so the portrait floats and the text flows on below it */
+	/* small portrait left of the text; Avatar.astro sets the width the avatar needs to never be cut, the inline-size
+	   here only holds the place until then. On narrow windows the column would be too thin, so the portrait floats
+	   and the text flows on below it */
 	.about__intro {
 		display: flow-root;
 	}
@@ -391,7 +391,7 @@ const route = open ? `work/${openSlug}/` : cloudOpen ? 'explore/' : chatOpen ? '
 	@media (width >= 40em) {
 		.about__intro {
 			display: grid;
-			grid-template-columns: minmax(0, 1fr) auto;
+			grid-template-columns: auto minmax(0, 1fr);
 			gap: var(--grouped-content-elements);
 		}
 
@@ -399,13 +399,12 @@ const route = open ? `work/${openSlug}/` : cloudOpen ? 'explore/' : chatOpen ? '
 		   row (the text or the CV, whichever is higher) and the avatar the height of the intro.
 		   Its width follows from the height (Avatar.astro), at most 40 % of the intro, so the
 		   text width and with it the height cannot keep growing each other.
-		   Text on the left, the avatar in the middle between the text and the CV */
+		   The avatar left of the text (Tobias 20 Dec 2026, again) */
 		.about__intro {
 			align-self: stretch;
 		}
 
 		.about__intro :global(.avatar) {
-			order: 1;
 			align-self: stretch;
 			float: none;
 			inline-size: 6rem;

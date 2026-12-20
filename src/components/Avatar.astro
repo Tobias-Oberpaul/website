@@ -1,7 +1,9 @@
 ---
 /**
  * 3D avatar (test): public/models/avatar.glb, made with Avaturn, optimized with glTF Transform
- * (meshopt geometry, WebP textures, shoes removed, about 0.8 MB). Three.js is loaded only when
+ * (meshopt geometry, WebP textures at most 1024 px, with shoes since the whole body shows, about 1 MB:
+ * `gltf-transform optimize <original> avatar.glb --compress meshopt --texture-compress webp
+ * --texture-size 1024 --simplify false`). Three.js is loaded only when
  * the avatar comes into view. It plays the Avaturn idle clip; the head also turns towards the
  * pointer. A small portrait: the whole body, head to feet, in the height the parent gives the box
  * (Tobias 20 Dec 2026: no fade, as high as the content beside it). Drag turns the avatar.
