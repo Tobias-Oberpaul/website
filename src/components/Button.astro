@@ -51,9 +51,12 @@ const Tag = href ? 'a' : 'button';
 			max(var(--content-height), var(--text-line-height) + 2 * var(--content-padding-block)) + 2 *
 				var(--component-padding-block)
 		);
-		/* distance from the text to the border, top and bottom: a single line fills exactly --button-height,
-		   further lines add their line height and keep the same distance (wrapping chips in the chat) */
-		--button-text-padding-block: calc((var(--button-height) - var(--text-line-height)) / 2 - var(--border-width));
+		/* distance from the text to the border, top and bottom (Foundation R-05): the button has no block padding
+		   of its own, so nested visuals reach the edge, the text adds it. A single line fills exactly
+		   --button-height, further lines add their line height and keep the same distance (chips in the chat) */
+		--button-text-padding-block: calc(
+			var(--text-padding-block) + var(--component-padding-block) - var(--border-width)
+		);
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
