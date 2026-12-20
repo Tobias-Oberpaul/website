@@ -51,7 +51,7 @@ const en = {
 	'about.avatar': '3D avatar of Tobias, drag to turn',
 
 	'cloud.open': 'Explore more about me',
-	'cloud.title': 'More about me',
+	'cloud.title': 'More about Tobias',
 	'cloud.hint': 'Drag, scroll or use the arrow keys to look around',
 	'cloud.close': 'Close',
 	'cloud.life': 'My life in pictures',
@@ -141,7 +141,7 @@ const de: Record<keyof typeof en, string> = {
 	'about.avatar': '3D-Avatar von Tobias, ziehen zum Drehen',
 
 	'cloud.open': 'Mehr von mir entdecken',
-	'cloud.title': 'Mehr über mich',
+	'cloud.title': 'Mehr über Tobias',
 	'cloud.hint': 'Ziehen, scrollen oder Pfeiltasten zum Umsehen',
 	'cloud.close': 'Schließen',
 	'cloud.life': 'Mein Leben in Bildern',
