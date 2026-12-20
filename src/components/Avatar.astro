@@ -5,7 +5,8 @@
  * `gltf-transform optimize <original> avatar.glb --compress meshopt --texture-compress webp
  * --texture-size 1024 --simplify false`). Three.js is loaded only when
  * the avatar comes into view. It plays the Avaturn idle clip; the head also turns towards the
- * pointer. A small portrait: the whole body, head to feet, in the height the parent gives the box
+ * pointer. A small portrait: the whole body, head to feet, in the height the parent gives the box;
+ * the box is as wide as the body at rest, the canvas reaches out of it for the turn
  * (Tobias 20 Dec 2026: no fade, as high as the content beside it). Drag turns the avatar.
  * With reduced motion the clip stands still.
  *
@@ -110,6 +111,14 @@ const { label, variant = 'portrait', poster, class: className } = Astro.props;
 		const axis = samples.reduce((sum, p) => sum.add(p), new THREE.Vector3()).divideScalar(samples.length);
 		model.position.x -= axis.x;
 		model.position.z -= axis.z;
+		// initially the avatar turns a little towards the content (inline end). The clip itself
+		// stands turned, so its mean facing (from the shoulders) is taken out first
+		const shoulder = (name: string) => model.getObjectByName(name)?.getWorldPosition(new THREE.Vector3());
+		const left = shoulder('LeftArm');
+		const right = shoulder('RightArm');
+		const facing = left && right ? Math.atan2(-(left.z - right.z), left.x - right.x) : 0;
+		const towards = getComputedStyle(figure).direction === 'rtl' ? -1 : 1;
+		let yaw = (headOnly ? 0 : towards * THREE.MathUtils.degToRad(15)) - facing;
 		const flesh = size.y * 0.06; // bones are inside the body: arms, hands and shoulders reach further
 		const radius = Math.max(...samples.map((p) => Math.hypot(p.x - axis.x, p.z - axis.z))) + flesh;
 		top = (top || size.y) + size.y * 0.03;
@@ -122,6 +131,24 @@ const { label, variant = 'portrait', poster, class: className } = Astro.props;
 		// a little room below the soles), so the avatar keeps its size; the box takes the width the fit needs.
 		const frameHeight = headOnly ? size.y * 0.22 : top + size.y * 0.03;
 		const fit = (2 * halfWidth) / frameHeight;
+		// The box itself is only as wide as the body at rest (turned by yaw, over the whole clip), so
+		// the space to the text is the same as between the other columns (Tobias 20 Dec 2026). The
+		// canvas is as wide as the turn needs and reaches out of the box on both sides
+		// measured on the skinned vertices (a precise box), a few frames over the clip
+		const silhouette = new THREE.Box3();
+		let restHalf = 0;
+		pivot.rotation.y = yaw;
+		for (let i = 0; i < 8; i++) {
+			if (action && clip) action.time = (clip.duration * i) / 8;
+			mixer.update(0);
+			pivot.updateMatrixWorld(true);
+			silhouette.setFromObject(pivot, true);
+			const grow = distance / (distance - silhouette.max.z);
+			restHalf = Math.max(restHalf, Math.max(-silhouette.min.x, silhouette.max.x) * grow);
+		}
+		if (action) action.time = 0;
+		mixer.update(0);
+		const rest = Math.min(fit, (2 * restHalf * 1.02) / frameHeight);
 		let fittedWidth = '';
 		// head only: the camera follows the head bone, so the idle clip never moves it out of the circle
 		const headCenter = new THREE.Vector3();
@@ -134,19 +161,25 @@ const { label, variant = 'portrait', poster, class: className } = Astro.props;
 			camera.lookAt(headCenter.x, headCenter.y, 0);
 		};
 		const resize = () => {
-			const { width, height } = figure.getBoundingClientRect();
+			const { height } = figure.getBoundingClientRect();
 			if (!height) return;
 			if (!headOnly) {
 				// the portrait may take the height of the content beside it; its width follows the
 				// height, but at most 40 % of the parent, so the text beside it keeps its room
 				const room = (figure.parentElement?.getBoundingClientRect().width ?? Infinity) * 0.4;
-				const wanted = `${Math.floor(Math.min(height * fit, room))}px`;
+				const box = Math.floor(Math.min(height * rest, room));
+				const wanted = `${box}px`;
 				if (wanted !== fittedWidth) {
 					fittedWidth = wanted;
 					figure.style.inlineSize = wanted;
+					const overflow = (box * fit) / rest - box;
+					// a canvas does not stretch between two insets (it keeps its pixel size): set the width
+					canvas.style.insetInlineStart = `${-overflow / 2}px`;
+					canvas.style.inlineSize = `${box + overflow}px`;
 					return; // the observer calls again with the new width
 				}
 			}
+			const width = canvas.getBoundingClientRect().width;
 			renderer.setSize(width, height, false);
 			camera.aspect = width / height;
 			const y = top - frameHeight / 2;
@@ -167,14 +200,6 @@ const { label, variant = 'portrait', poster, class: className } = Astro.props;
 
 		// pointer: the head looks towards it; drag turns the whole avatar
 		const look = { x: 0, y: 0 };
-		// initially the avatar turns a little towards the content (inline end). The clip itself
-		// stands turned, so its mean facing (from the shoulders) is taken out first
-		const shoulder = (name: string) => model.getObjectByName(name)?.getWorldPosition(new THREE.Vector3());
-		const left = shoulder('LeftArm');
-		const right = shoulder('RightArm');
-		const facing = left && right ? Math.atan2(-(left.z - right.z), left.x - right.x) : 0;
-		const towards = getComputedStyle(figure).direction === 'rtl' ? -1 : 1;
-		let yaw = (headOnly ? 0 : towards * THREE.MathUtils.degToRad(15)) - facing;
 		let targetYaw = yaw;
 		let drag: { x: number; yaw: number } | null = null;
 		addEventListener('pointermove', (event) => {
@@ -270,6 +295,11 @@ const { label, variant = 'portrait', poster, class: className } = Astro.props;
 		inline-size: 100%;
 		block-size: 100%;
 		object-fit: cover;
+	}
+
+	/* the portrait canvas reaches out of the box (see the script); only the box takes the drag */
+	.avatar--portrait .avatar__canvas {
+		pointer-events: none;
 	}
 
 	.avatar--head .avatar__canvas {
