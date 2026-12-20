@@ -274,6 +274,11 @@ body::after {
 .section {
 	padding-block: calc(2 * var(--section-gap));
 }
+/* a divider between two sections that follow each other (projects, about, events), as wide as
+   the content: drawn inside the padding of the container */
+.section + .section {
+	background: linear-gradient(var(--border-enabled-decorative), var(--border-enabled-decorative)) top / calc(100% - 2 * var(--page-padding)) var(--border-width) no-repeat;
+}
 
 /* the one heading style of a section: small, quiet, the content carries the weight */
 .label {

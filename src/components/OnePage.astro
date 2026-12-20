@@ -311,8 +311,10 @@ const route = open ? `work/${openSlug}/` : cloudOpen ? 'explore/' : chatOpen ? '
 		list-style: none;
 	}
 
+	/* room below the text, so the focus ring keeps clear of it in the rounded corners */
 	.events__link {
 		display: grid;
+		padding-block-end: var(--base-size-200);
 		color: inherit;
 		text-decoration: none;
 		border-radius: var(--radius-300);
