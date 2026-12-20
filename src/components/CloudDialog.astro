@@ -952,7 +952,11 @@ const placeData = (slot: number) => points[order[slot]];
 		display: block;
 		inline-size: 100%;
 		padding: 0;
-		overflow: hidden;
+		/*
+		 * No overflow clip: the rounded clip of this button was drawn on screen as a grey rectangle
+		 * above the photo inside the 3D sphere (not in screenshots). The photo and the veil round
+		 * their own corners instead.
+		 */
 		border: var(--border-width) solid var(--border-enabled-decorative);
 		border-radius: var(--radius-300);
 		background: none;
@@ -974,6 +978,7 @@ const placeData = (slot: number) => points[order[slot]];
 		block-size: auto;
 		aspect-ratio: 4 / 3;
 		object-fit: cover;
+		border-radius: calc(var(--radius-300) - var(--border-width));
 		-webkit-user-drag: none;
 	}
 
@@ -983,6 +988,7 @@ const placeData = (slot: number) => points[order[slot]];
 		content: '';
 		position: absolute;
 		inset: 0;
+		border-radius: calc(var(--radius-300) - var(--border-width));
 		background: transparent;
 		pointer-events: none;
 		/*
