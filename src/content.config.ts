@@ -27,7 +27,13 @@ const projects = defineCollection({
 		 * with the qualification as note; otherwise a short statement. Never invented values.
 		 */
 		highlights: z
-			.array(z.object({ value: z.string(), label: z.string(), note: z.string().optional() }))
+			.array(z.object({
+					value: z.string(),
+					label: z.string(),
+					note: z.string().optional(),
+					/** a few words for the tile on the home page; without it the highlight is not on the tile */
+					short: z.string().optional(),
+				}))
 			.max(3)
 			.optional(),
 		/** sort order, ascending */

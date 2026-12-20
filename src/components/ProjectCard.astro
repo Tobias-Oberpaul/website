@@ -24,7 +24,8 @@ const t = useTranslations(lang);
 const { title, summary, demo, logo, highlights = [] } = project.data;
 // the results already on the tile, in the left column of a split tile (device on the right)
 const split = bareDemos.includes(demo);
-const numbers = split ? highlights : [];
+// only the highlights with a short text, and only that text: the tile stays light
+const numbers = split ? highlights.filter((item) => item.short) : [];
 const slug = slugOf(project);
 const Demo = demos[demo];
 // the logo stands in the title line at cap height; its width follows the viewBox of the SVG
@@ -58,7 +59,7 @@ const logoRatio = (() => {
 						{numbers.map((item) => (
 							<div>
 								<dt>{item.value}</dt>
-								<dd data-emphasis="low">{item.label}</dd>
+								<dd data-emphasis="low">{item.short}</dd>
 							</div>
 						))}
 					</dl>
@@ -197,9 +198,9 @@ const logoRatio = (() => {
 	}
 
 	.project-card__numbers {
-		display: flex;
-		flex-wrap: wrap;
-		gap: var(--base-size-200) var(--grouped-content-collections);
+		/* one per line: the same rhythm on every tile, whatever the length of the values */
+		display: grid;
+		gap: var(--base-size-300);
 		margin: var(--grouped-content-elements) 0 0;
 	}
 
@@ -211,13 +212,13 @@ const logoRatio = (() => {
 	}
 
 	.project-card__numbers div {
-		max-inline-size: 14rem;
+		max-inline-size: 16rem;
 	}
 
 	/* every highlight the same way, number or statement: the value large, the label below */
 	.project-card__numbers dt {
-		font-size: var(--font-size-h5);
-		line-height: var(--line-height-h5);
+		font-size: var(--font-size-h6);
+		line-height: var(--line-height-h6);
 		font-weight: var(--font-weight-regular);
 		font-variant-numeric: tabular-nums;
 	}
