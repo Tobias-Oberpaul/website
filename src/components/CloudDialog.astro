@@ -231,6 +231,12 @@ const placeData = (slot: number) => points[order[slot]];
 <script>
 	import { placeAtPointer } from '../scripts/tooltip';
 	const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+	/*
+	 * Narrow window (phones): no room to fan out the photos of an event beside the others. A photo
+	 * stack is never made active there; a tap opens its photos as a gallery at once (same
+	 * breakpoint as the fan in the CSS).
+	 */
+	const compact = matchMedia('(width < 48em)');
 
 	for (const cloud of document.querySelectorAll<HTMLDialogElement>('dialog.cloud')) {
 		const stage = cloud.querySelector<HTMLElement>('.cloud__stage')!;
@@ -378,6 +384,8 @@ const placeData = (slot: number) => points[order[slot]];
 		 * Turning the sphere (drag, wheel, arrow keys) or a click on the empty sphere ends it.
 		 */
 		let active: (typeof items)[number] | null = null;
+		/** whether the card fans out when active: not a photo stack in a narrow window */
+		const fans = (item: (typeof items)[number]) => !(compact.matches && item.element.classList.contains('cloud__item--stack'));
 		const activate = (item: (typeof items)[number] | null) => {
 			if (active === item) return;
 			active?.element.removeAttribute('data-active');
@@ -436,12 +444,15 @@ const placeData = (slot: number) => points[order[slot]];
 				const ax: Vec = [-w[1], w[0], 0];
 				const l = Math.hypot(...ax);
 				if (l > 1e-6) turn([ax[0] / l, ax[1] / l, 0], a);
-				activate(wanted);
+				// narrow: in the middle, but not fanned out; a tap opens the gallery
+				activate(fans(wanted) ? wanted : null);
 			} else activate(null);
 			request();
 		};
 		new MutationObserver(() => cloud.open && start()).observe(cloud, { attributes: true, attributeFilter: ['open'] });
 		addEventListener('resize', () => cloud.open && (resize(), request()));
+		// a window that turns narrow closes a fanned out stack
+		compact.addEventListener('change', () => active && !fans(active) && activate(null));
 		if (cloud.open) start();
 
 		// drag to turn; a drag is not a click on the card below the pointer
@@ -527,7 +538,7 @@ const placeData = (slot: number) => points[order[slot]];
 		});
 		sphere.addEventListener('focusin', (event) => {
 			const item = items.find(({ element }) => element.contains(event.target as Node));
-			if (item && (event.target as Element).matches(':focus-visible')) activate(item);
+			if (item && fans(item) && (event.target as Element).matches(':focus-visible')) activate(item);
 			else if (item) turnTo(item);
 		});
 
@@ -567,7 +578,8 @@ const placeData = (slot: number) => points[order[slot]];
 			// an event names itself in its caption below, which slides out on hover. On the photos of
 			// the card in the middle there is no tip: the zoom cursor says enough, a tip would cover them
 			if (life) return tip.dataset.tipLife;
-			if (!item.hasAttribute('data-active')) return tip.dataset.tipEvent;
+			const entry = items.find(({ element }) => element === item);
+			if (!item.hasAttribute('data-active') && entry && fans(entry)) return tip.dataset.tipEvent;
 			return null;
 		};
 		sphere.addEventListener('pointermove', (event) => {
@@ -698,11 +710,16 @@ const placeData = (slot: number) => points[order[slot]];
 			// the first click on a card brings it to the middle; links in it work at once.
 			// The life card plays at once.
 			const item = items.find(({ element }) => element.contains(target));
-			if (item && item !== active && !target.closest('a, .life-card')) {
-				activate(item);
-				return;
-			}
 			const photo = target.closest<HTMLButtonElement>('.photo-card');
+			if (item && item !== active && !target.closest('a, .life-card')) {
+				if (fans(item)) {
+					activate(item);
+					return;
+				}
+				// narrow: the card turns to the middle behind the gallery, which opens at once
+				activate(null);
+				turnTo(item);
+			}
 			if (photo) {
 				photos = [...(photo.closest('.stack__photos')?.querySelectorAll<HTMLButtonElement>('.photo-card') ?? [photo])];
 				open(photo, { src: photo.dataset.full!, caption: photo.dataset.caption!, pointer });
@@ -1102,11 +1119,20 @@ const placeData = (slot: number) => points[order[slot]];
 		--h: calc((var(--n) - 1) / 2);
 	}
 
-	.cloud__item:is([data-active], :has(:focus-visible)) .stack .stack__photo {
-		--photo-x: calc(var(--o) * var(--step) * 100%);
-		--photo-y: calc(max(var(--o), -1 * var(--o)) * 4%);
-		--photo-r: calc(var(--o) * 3deg);
-		z-index: calc(20 - max(var(--k) - var(--h), var(--h) - var(--k)) * 2);
+	/* only in a wide window: narrow, the fan does not fit, a tap opens the gallery instead (script) */
+	@media (width >= 48em) {
+		.cloud__item:is([data-active], :has(:focus-visible)) .stack .stack__photo {
+			--photo-x: calc(var(--o) * var(--step) * 100%);
+			--photo-y: calc(max(var(--o), -1 * var(--o)) * 4%);
+			--photo-r: calc(var(--o) * 3deg);
+			z-index: calc(20 - max(var(--k) - var(--h), var(--h) - var(--k)) * 2);
+		}
+	}
+
+	@media (width < 48em) {
+		.cloud__item--stack:not([data-active]) .photo-card {
+			cursor: zoom-in;
+		}
 	}
 
 
