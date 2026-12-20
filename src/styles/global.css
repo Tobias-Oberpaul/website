@@ -87,7 +87,9 @@ body {
 	--selection-text: var(--background-enabled);
 }
 
-[data-site-mode='display'],
+/* :root with the attribute: <html> carries data-material itself, the bare attribute selector
+   would lose against the rule above there, and text outside other materials would select white */
+:root[data-site-mode='display'],
 [data-site-mode='display'] [data-material] {
 	--selection-background: #ffd500;
 	--selection-text: #192176;
