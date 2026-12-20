@@ -7,7 +7,7 @@ period: 2026, prototype
 order: 3
 demo: ai-companion-3d
 logo: logos/ai-companion-mark.svg
-website: https://tobias-oberpaul.github.io/aic/
+website: https://tobias-oberpaul.github.io/aic/en/
 tldr: Coding agents like Codex work on their own for minutes, and it is easy to miss when they finish or need a decision. AI Companion is a small desk device with a round display. An animated face shows whether the agent is ready, listening, working, done or asking for approval. A deliberate swipe answers a request, and holding the button dictates the next instruction, transcribed locally on the computer. I designed and built it end to end, from the concept to the enclosure, firmware, desktop app and website.
 highlights:
   - value: A device for coding agents
@@ -60,15 +60,15 @@ The enclosure is generated in a custom parametric editor from soft geometric for
 
 ### One product, not parts
 
-An ESP32-S3 with round display, touch, microphone, speaker, motion sensor and battery runs the firmware. A portable face engine written in C runs on the device and, through WebAssembly, in the browser, so the web preview shows the same states as the device instead of a copy. A desktop app for Windows and macOS connects over Bluetooth or USB and receives the agent's events through hooks. The [product website](https://tobias-oberpaul.github.io/aic/) lets you turn the 3D model, try the gestures and states, and use a live demo of the [desktop app](https://github.com/Tobias-Oberpaul/aic-app).
+An ESP32-S3 with round display, touch, microphone, speaker, motion sensor and battery runs the firmware. A portable face engine written in C runs on the device and, through WebAssembly, in the browser, so the web preview shows the same states as the device instead of a copy. A desktop app for Windows and macOS connects over Bluetooth or USB and receives the agent's events through hooks. The [product website](https://tobias-oberpaul.github.io/aic/en/) lets you turn the 3D model, try the gestures and states, and use a [live demo](https://tobias-oberpaul.github.io/aic/en/docs/#app) of the [desktop app](https://github.com/Tobias-Oberpaul/aic-app).
 
-<Figure src="work/ai-companion/system-en.jpg" alt="System map in three areas: on the left the agents Kiro IDE, Codex, Claude Code and Kiro CLI and ACP editors, in the middle the AI Companion app with bridge, agent hooks, Whisper, voice delivery and updates, on the right the companion firmware with approvals, face and status, push-to-talk and more, connected over bonded and encrypted Bluetooth. Below, privacy and safety, such as Loopback only and Decisions only on the device" caption="The connection map from the documentation: from the agents through the desktop app to the device and back." ratio="1600/828" wide />
+<Figure src="work/ai-companion/system-en.jpg" alt="System map in three areas: on the left the agents Kiro IDE, Codex, Claude Code and Kiro CLI and ACP editors, in the middle the AI Companion app with bridge, agent hooks, Whisper, voice delivery and updates, on the right the companion firmware with approvals, face and status, push-to-talk and more, connected over bonded and encrypted Bluetooth. Below, privacy and safety, such as Loopback only and Decisions only on the device" caption="The connection map from the documentation: from the agents through the desktop app to the device and back." href="https://tobias-oberpaul.github.io/aic/en/docs/#flow-map" linkLabel="Open the map in the documentation" ratio="1600/828" wide />
 
-<Figure src="work/ai-companion/website-en.jpg" alt="The AI Companion product website: on the left the headline Your connection to your agent with an install command and three features, on the right the rotatable 3D model with the animated face and the hint Button: louder" caption="The product website: the 3D model runs the same face engine as the device and responds to tap, hold, swipe and the buttons." ratio="16/10" wide />
+<Figure src="work/ai-companion/website-en.jpg" alt="The AI Companion product website: on the left the headline Your connection to your agent with an install command and three features, on the right the rotatable 3D model with the animated face and the hint Button: louder" caption="The product website: the 3D model runs the same face engine as the device and responds to tap, hold, swipe and the buttons." href="https://tobias-oberpaul.github.io/aic/en/" linkLabel="Open the website" ratio="16/10" wide />
 
 ### Status
 
-A working prototype that I use every day. Firmware 0.1.4, a desktop app for Windows and macOS and a public website with documentation and setup. Tested mainly with Codex Desktop on Windows and with Bluetooth connections to several computers; the Kiro and Claude Code integrations are experimental. It is not a commercial product.
+A working prototype that I use every day. Firmware 0.1.4, a desktop app for Windows and macOS and a public website with [documentation](https://tobias-oberpaul.github.io/aic/en/docs/) and [setup](https://tobias-oberpaul.github.io/aic/en/docs/#install). Tested mainly with Codex Desktop on Windows and with [Bluetooth connections to several computers](https://tobias-oberpaul.github.io/aic/en/docs/#bluetooth); the Kiro and Claude Code integrations are experimental. It is not a commercial product.
 
 ### How I built it
 

@@ -3,8 +3,10 @@
  * Image with caption for case studies. Without src it shows a placeholder in the given ratio,
  * so layouts can be judged before the artifacts exist.
  * In MDX: <Figure src="work/hack4rail/flow.png" alt="..." caption="..." ratio="16/9" wide />
+ * With href and linkLabel the caption ends with a link to the shown content on its website.
  */
 import { withBase } from '../i18n/utils';
+import TextLink from './TextLink.astro';
 
 interface Props {
 	/** path in public/, without the base path */
@@ -16,8 +18,12 @@ interface Props {
 	wide?: boolean;
 	/** for the first image of a page */
 	eager?: boolean;
+	/** the shown content on its website, linked at the end of the caption */
+	href?: string;
+	/** text of that link, e.g. "Zur Dokumentation" */
+	linkLabel?: string;
 }
-const { src, alt, caption, ratio = '16/9', wide = false, eager = false } = Astro.props;
+const { src, alt, caption, ratio = '16/9', wide = false, eager = false, href, linkLabel } = Astro.props;
 ---
 
 <figure class:list={['figure', { 'figure--wide': wide }]}>
@@ -42,7 +48,14 @@ const { src, alt, caption, ratio = '16/9', wide = false, eager = false } = Astro
 			></div>
 		)
 	}
-	{caption && <figcaption class="figure__caption" data-emphasis="low">{caption}</figcaption>}
+	{
+		(caption || (href && linkLabel)) && (
+			<figcaption class="figure__caption" data-emphasis="low">
+				{caption}
+				{href && linkLabel && <>{caption && ' '}<TextLink href={href}>{linkLabel}</TextLink></>}
+			</figcaption>
+		)
+	}
 </figure>
 
 <style>
