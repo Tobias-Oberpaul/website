@@ -11,6 +11,9 @@
  * card is turned to its longitude and latitude and pushed out by the radius, so it faces the
  * visitor. Cards that turn behind the visitor fade out but stay in the tab order; focusing one
  * turns the sphere to it. The DOM order is chronological.
+ *
+ * Phones and touch devices (narrow or coarse pointer) get no sphere: the same content as a list
+ * to scroll, the newest event first, the photos of an event in a row to swipe (Tobias 20 Dec 2026).
  */
 import { getImage } from 'astro:assets';
 import Button from './Button.astro';
@@ -182,6 +185,60 @@ const placeData = (slot: number) => points[order[slot]];
 				}
 			</ol>
 		</div>
+		<!--
+			Phones and touch devices: the same content as a list, the newest event first (Tobias
+			20 Dec 2026). The sphere overloaded mobile browsers until they crashed (every photo loaded
+			at once, a 3D layer and a changing blur per card). Only one of the two is shown (CSS);
+			the hidden one loads no photos, they are lazy.
+		-->
+		<ol class="cloud-list" role="list">
+			<li class="cloud-list__item">
+				<button class="life-card" type="button" data-life={JSON.stringify(lifeUrls)} data-caption={t('cloud.life')}>
+					<span class="old-film">
+						<img src={lifeUrls[0]} width={life[0].attributes.width} height={life[0].attributes.height} alt="" loading="lazy" decoding="async" />
+					</span>
+					<span class="life-card__label">
+						<span class="life-card__title">{t('cloud.life')}<span class="visually-hidden">,</span></span>{' '}
+						<span class="life-card__hint" data-emphasis="low">{t('cloud.lifeHint')}</span>
+					</span>
+				</button>
+			</li>
+			{
+				[...cards].reverse().map(({ event, photos }) => (
+					<li class="cloud-list__item" data-event={event.id}>
+						<article class="cloud-list__event">
+							{photos.length > 0 && (
+								<ul class="cloud-list__photos" role="list">
+									{photos.map((photo) => (
+										<li>
+											<button class="photo-card" type="button" data-full={photo.full} data-caption={photo.alt} aria-label={`${photo.alt}, ${t('cloud.enlarge')}`}>
+												<img src={photo.thumb} srcset={photo.thumbSet} sizes="(width < 48em) 80vw, 24rem" alt="" loading="lazy" decoding="async" />
+											</button>
+										</li>
+									))}
+								</ul>
+							)}
+							{/* the same facts as on the sphere */}
+							<div class="cloud-list__facts">
+								{(event.when || event.place) && (
+									<p class="event-card__when" data-emphasis="low">
+										{[event.when, event.place].filter(Boolean).join(' · ')}
+									</p>
+								)}
+								<h3 class="event-card__title">{event.title}</h3>
+								{event.role && <p class="event-card__role">{event.role}</p>}
+								{event.links.map((link) => (
+									<a class="event-card__link" href={link} target="_blank" rel="noopener noreferrer">
+										{new URL(link).hostname.replace(/^www\./, '')}
+										<span class="visually-hidden"> ({t('external')})</span>
+									</a>
+								))}
+							</div>
+						</article>
+					</li>
+				))
+			}
+		</ol>
 		<!-- tooltip at the pointer: what a click does here (like "View project" on the tiles) -->
 		<span
 			class="cloud__tip tooltip"
@@ -237,6 +294,8 @@ const placeData = (slot: number) => points[order[slot]];
 	 * breakpoint as the fan in the CSS).
 	 */
 	const compact = matchMedia('(width < 48em)');
+	/** phones and touch devices: the list instead of the sphere (the same query as in the CSS) */
+	const listed = matchMedia('(width < 48em), (pointer: coarse)');
 
 	for (const cloud of document.querySelectorAll<HTMLDialogElement>('dialog.cloud')) {
 		const stage = cloud.querySelector<HTMLElement>('.cloud__stage')!;
@@ -422,7 +481,15 @@ const placeData = (slot: number) => points[order[slot]];
 			},
 			{ capture: true }
 		);
+		/** the list: from the top, or scrolled to the event the link named; the photos load lazily */
+		const startList = () => {
+			const wanted = target && cloud.querySelector<HTMLElement>(`.cloud-list__item[data-event="${CSS.escape(target)}"]`);
+			target = null;
+			stage.scrollTop = 0;
+			if (wanted) requestAnimationFrame(() => wanted.scrollIntoView({ block: 'start' }));
+		};
 		const start = () => {
+			if (listed.matches) return startList();
 			// lazy loading does not see positions in 3D: once the layer is open, load every photo
 			for (const img of cloud.querySelectorAll<HTMLImageElement>('.cloud__world img[loading="lazy"]')) img.loading = 'eager';
 			resize();
@@ -450,7 +517,9 @@ const placeData = (slot: number) => points[order[slot]];
 			request();
 		};
 		new MutationObserver(() => cloud.open && start()).observe(cloud, { attributes: true, attributeFilter: ['open'] });
-		addEventListener('resize', () => cloud.open && (resize(), request()));
+		addEventListener('resize', () => cloud.open && !listed.matches && (resize(), request()));
+		// a window that turns wide shows the sphere: set it up as on opening
+		listed.addEventListener('change', () => cloud.open && !listed.matches && start());
 		// a window that turns narrow closes a fanned out stack
 		compact.addEventListener('change', () => active && !fans(active) && activate(null));
 		if (cloud.open) start();
@@ -522,7 +591,8 @@ const placeData = (slot: number) => points[order[slot]];
 		// arrow keys turn the sphere from the start, wherever the focus is in the layer (or nowhere,
 		// after a click on the empty background); not in fields and not while a photo is open large
 		document.addEventListener('keydown', (event) => {
-			if (!cloud.open || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
+			// in the list the arrow keys scroll as usual
+			if (!cloud.open || listed.matches || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
 			const target = event.target as Element;
 			if (target.closest('input, textarea, select, [contenteditable]') || document.querySelector('.cloud-viewer[open]')) return;
 			if (target !== document.body && !cloud.contains(target)) return;
@@ -743,7 +813,7 @@ const placeData = (slot: number) => points[order[slot]];
 				turnTo(item);
 			}
 			if (photo) {
-				photos = [...(photo.closest('.stack__photos')?.querySelectorAll<HTMLButtonElement>('.photo-card') ?? [photo])];
+				photos = [...(photo.closest('.stack__photos, .cloud-list__photos')?.querySelectorAll<HTMLButtonElement>('.photo-card') ?? [photo])];
 				open(photo, { src: photo.dataset.full!, caption: photo.dataset.caption!, pointer });
 				gallery.hidden = photos.length < 2;
 				showPhoto(photos.indexOf(photo));
@@ -1490,6 +1560,99 @@ const placeData = (slot: number) => points[order[slot]];
 		.cloud__stage,
 		.cloud__item {
 			transition: none;
+		}
+	}
+
+	/*
+	 * The list (phones and touch devices, the same query as in the script): the layer scrolls, the
+	 * bar stays on top and the list runs out under its fade. Wider than a phone (tablets) the list
+	 * keeps the width of a text column.
+	 */
+	.cloud-list {
+		display: none;
+	}
+
+	@media (width < 48em), (pointer: coarse) {
+		.cloud__stage {
+			overflow-y: auto;
+			overscroll-behavior: contain;
+		}
+
+		.cloud__sphere,
+		.cloud__hint,
+		.cloud__tip {
+			display: none;
+		}
+
+		/* in the flow and sticky, its fade over the list: the fade takes no room */
+		.cloud__bar {
+			position: sticky;
+			inset-block-start: 0;
+			margin-block-end: calc(-1 * var(--base-size-2400));
+		}
+
+		.cloud-list {
+			display: grid;
+			gap: calc(2 * var(--grouped-content-collections));
+			max-inline-size: var(--text-width);
+			margin: 0 auto;
+			padding: var(--base-size-500) var(--page-padding) calc(2 * var(--grouped-content-collections));
+			list-style: none;
+		}
+
+		/* scrolled to from a link: below the bar, not under it */
+		.cloud-list__item {
+			scroll-margin-block-start: calc(var(--base-size-500) * 2 + 3rem);
+		}
+
+		.cloud-list .life-card__label {
+			position: static;
+			justify-items: start;
+			padding-block-start: var(--base-size-300);
+			text-align: start;
+		}
+
+		.cloud-list__event {
+			display: grid;
+			gap: var(--base-size-300);
+		}
+
+		/* the photos of an event in a row to swipe, each snaps to the start; a single one takes the width */
+		.cloud-list__photos {
+			display: grid;
+			grid-auto-flow: column;
+			grid-auto-columns: 85%;
+			gap: var(--base-size-300);
+			margin: 0 calc(-1 * var(--page-padding));
+			padding: 0 var(--page-padding);
+			overflow-x: auto;
+			overscroll-behavior-x: contain;
+			scroll-snap-type: x mandatory;
+			scroll-padding-inline: var(--page-padding);
+			scrollbar-width: none;
+			list-style: none;
+		}
+
+		.cloud-list__photos:has(> li:only-child) {
+			grid-auto-columns: 100%;
+		}
+
+		.cloud-list__photos > li {
+			scroll-snap-align: start;
+		}
+
+		.cloud-list .photo-card {
+			cursor: zoom-in;
+		}
+
+		.cloud-list__facts {
+			display: grid;
+			gap: var(--base-size-100);
+			color: var(--text-enabled);
+		}
+
+		.cloud-list__facts :is(p, h3) {
+			margin: 0;
 		}
 	}
 </style>
