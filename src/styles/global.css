@@ -279,6 +279,10 @@ body::after {
 .section + .section {
 	background: linear-gradient(var(--border-enabled-decorative), var(--border-enabled-decorative)) top / calc(100% - 2 * var(--page-padding)) var(--border-width) no-repeat;
 }
+/* no divider between the projects and the about section */
+#work + #about {
+	background: none;
+}
 
 /* the one heading style of a section: small, quiet, the content carries the weight */
 .label {
