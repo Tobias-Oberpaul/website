@@ -76,7 +76,7 @@ const hasHeader = Astro.slots.has('header');
 
 	.ui-preview--wide {
 		inline-size: min(var(--page-width) - 2 * var(--page-padding), 100cqi - 2 * var(--page-padding));
-		margin: var(--grouped-content-collections) 50%;
+		margin: calc(2 * var(--grouped-content-collections)) 50%;
 		translate: -50%;
 	}
 

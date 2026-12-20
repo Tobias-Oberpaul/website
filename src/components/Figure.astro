@@ -49,7 +49,8 @@ const { src, alt, caption, ratio = '16/9', wide = false, eager = false } = Astro
 	.figure {
 		display: grid;
 		gap: var(--base-size-300);
-		margin: var(--grouped-content-collections) 0;
+		/* images stand apart from the text before and after them: twice the gap of text blocks */
+		margin: calc(2 * var(--grouped-content-collections)) 0;
 	}
 
 	/* wider than the text column: the page width or the width of the project sheet (container) */
