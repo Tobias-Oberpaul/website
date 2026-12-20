@@ -373,7 +373,7 @@ const route = open ? `work/${openSlug}/` : cloudOpen ? 'explore/' : chatOpen ? '
 		padding-block-start: 0;
 	}
 
-	/* small portrait left of the text, with a fixed height; Avatar.astro sets the width the avatar
+	/* small portrait beside the text (right of it from 40em), with a fixed height; Avatar.astro sets the width the avatar
 	   needs to never be cut, the inline-size here only holds the place until then. On narrow windows the column would be too
 	   thin, so the portrait floats and the text flows on below it */
 	.about__intro {
@@ -391,13 +391,15 @@ const route = open ? `work/${openSlug}/` : cloudOpen ? 'explore/' : chatOpen ? '
 	@media (width >= 40em) {
 		.about__intro {
 			display: grid;
-			grid-template-columns: auto minmax(0, 1fr);
+			grid-template-columns: minmax(0, 1fr) auto;
 			gap: var(--grouped-content-elements);
 		}
 
 		/* a fixed height: stretched to the text, its width (set from the height) changed the text
-		   width, which changed the height again, and the avatar grew while the window shrank */
+		   width, which changed the height again, and the avatar grew while the window shrank.
+		   Text on the left, the avatar in the middle between the text and the CV */
 		.about__intro :global(.avatar) {
+			order: 1;
 			align-self: start;
 			float: none;
 			inline-size: 9rem;
