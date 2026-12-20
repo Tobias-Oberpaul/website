@@ -131,6 +131,12 @@ const route = open ? `work/${openSlug}/` : cloudOpen ? 'explore/' : chatOpen ? '
 								</p>
 							))
 						}
+						<!-- under the text (Tobias 20 Dec 2026); generated from the content of the site at build time: src/pages/[lang]/cv.pdf.ts -->
+						<p class="about__cv" data-size="2xl">
+							<Button href={localePath(lang, 'cv.pdf')} material="transparent" download={`Tobias-Oberpaul-CV-${lang.toUpperCase()}.pdf`}>
+								{t('about.cv')}
+							</Button>
+						</p>
 					</div>
 				</div>
 				<ol class="experience" role="list">
@@ -159,12 +165,6 @@ const route = open ? `work/${openSlug}/` : cloudOpen ? 'explore/' : chatOpen ? '
 						))
 					}
 				</ol>
-				<!-- generated from the content of the site at build time: src/pages/[lang]/cv.pdf.ts -->
-				<p class="about__cv" data-size="2xl">
-					<Button href={localePath(lang, 'cv.pdf')} material="transparent" download={`Tobias-Oberpaul-CV-${lang.toUpperCase()}.pdf`}>
-						{t('about.cv')}
-					</Button>
-				</p>
 			</div>
 		</section>
 
@@ -293,7 +293,8 @@ const route = open ? `work/${openSlug}/` : cloudOpen ? 'explore/' : chatOpen ? '
 		display: grid;
 		grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
 		align-items: start;
-		gap: var(--grouped-content-collections) calc(2 * var(--content-collection));
+		/* wider between the columns (Tobias 20 Dec 2026) */
+		gap: var(--grouped-content-collections) calc(3 * var(--content-collection));
 	}
 
 	.about__text p {
@@ -356,9 +357,8 @@ const route = open ? `work/${openSlug}/` : cloudOpen ? 'explore/' : chatOpen ? '
 		margin: var(--grouped-content-collections) 0 0;
 	}
 
-	.about__cv {
-		grid-column: -2;
-		margin: calc(-1 * var(--grouped-content-elements)) 0 0;
+	.about__text .about__cv {
+		margin: var(--grouped-content-elements) 0 0;
 	}
 
 	.experience {
@@ -392,7 +392,7 @@ const route = open ? `work/${openSlug}/` : cloudOpen ? 'explore/' : chatOpen ? '
 		.about__intro {
 			display: grid;
 			grid-template-columns: auto minmax(0, 1fr);
-			gap: var(--grouped-content-elements);
+			gap: var(--content-collection);
 		}
 
 		/* as high as the content beside it (Tobias 20 Dec 2026): the intro takes the height of the
