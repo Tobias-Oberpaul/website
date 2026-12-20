@@ -187,7 +187,10 @@ const icons = {
 		outline-offset: 2px;
 	}
 
-	/* hover as in the app: a stronger edge on field and cards, a darker tint on the buttons */
+	/*
+	 * hover as in the app: a stronger edge on field and cards, a darker tint on the buttons; without
+	 * a color transition, else these elements faded on a mode change while the page switched at once
+	 */
 	.travel__field:hover,
 	.travel__card:hover {
 		border-color: rgb(from var(--text-enabled) r g b / 0.4);
@@ -204,14 +207,6 @@ const icons = {
 	/* opaque: the cards lie on top of each other */
 	.travel__card:hover {
 		background: color-mix(in srgb, var(--text-enabled) 5%, var(--background-enabled));
-	}
-
-	.travel__field,
-	.travel__mic,
-	.travel__send {
-		transition:
-			border-color 0.15s,
-			background-color 0.15s;
 	}
 
 	.travel svg {
@@ -257,10 +252,8 @@ const icons = {
 		cursor: pointer;
 		transform-origin: top center;
 		transform: translateY(calc(var(--i) * var(--peek))) scale(calc(1 - var(--i) * 0.04));
-		transition:
-			transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1),
-			border-color 0.15s,
-			background-color 0.15s;
+		/* only the fan moves: colors switch at once, also on a mode change, like the rest of the site */
+		transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
 	}
 
 	.travel__stack:hover .travel__card,
