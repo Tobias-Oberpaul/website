@@ -23,9 +23,12 @@ export interface Logo {
 	scale: number;
 }
 
+/** a part of a paragraph: text, or text that links to a project (opens its overlay) */
+export type Part = string | { text: string; project: string };
+
 export interface Profile {
 	intro: { title: string; text: string };
-	about: string[];
+	about: Part[][];
 	experience: Experience[];
 }
 
@@ -52,7 +55,13 @@ export const profile: Record<Lang, Profile> = {
 			text: 'From individual interactions to complex product ecosystems, I connect design, technology and systemic thinking.',
 		},
 		about: [
-			"I'm a Designer with experience in digital product design and complex design systems. Since 2022, I've been responsible for overarching UX initiatives at Deutsche Bahn. Beyond my professional role, I independently develop digital and physical products — from the initial idea to design and functional implementation.",
+			[
+				"I'm a Designer with experience in digital product design and complex design systems. Since 2022, I've been responsible for overarching UX initiatives at Deutsche Bahn. Beyond my professional role, I independently develop ",
+				{ text: 'digital', project: 'travel-assistant' },
+				' and ',
+				{ text: 'physical products', project: 'ai-companion' },
+				' — from the initial idea to design and functional implementation.',
+			],
 		],
 		experience,
 	},
@@ -62,7 +71,13 @@ export const profile: Record<Lang, Profile> = {
 			text: 'Von einzelnen Interaktionen bis hin zu komplexen Produktökosystemen verbinde ich Design, Technologie und systemisches Denken.',
 		},
 		about: [
-			'Ich bin Designer mit Erfahrung in der Entwicklung digitaler Produkte und komplexer Designsysteme. Seit 2022 verantworte ich übergreifende UX-Themen bei der Deutschen Bahn. Darüber hinaus entwickle ich eigenständig digitale und physische Produkte – von der ersten Idee über das Design bis zur funktionalen Umsetzung.',
+			[
+				'Ich bin Designer mit Erfahrung in der Entwicklung digitaler Produkte und komplexer Designsysteme. Seit 2022 verantworte ich übergreifende UX-Themen bei der Deutschen Bahn. Darüber hinaus entwickle ich eigenständig ',
+				{ text: 'digitale', project: 'travel-assistant' },
+				' und ',
+				{ text: 'physische Produkte', project: 'ai-companion' },
+				' – von der ersten Idee über das Design bis zur funktionalen Umsetzung.',
+			],
 		],
 		experience,
 	},

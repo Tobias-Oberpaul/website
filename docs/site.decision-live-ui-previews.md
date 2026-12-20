@@ -26,6 +26,7 @@ Conclusion: a real, working piece of UI, cut off by its frame. Text can be selec
 - `src/components/Laptop.astro`: three.js, the laptop built in code after a MacBook Pro 14" without logo (proportions 312.6 x 221.2 mm, keyboard with keys, speaker grilles, trackpad, black glass with thin bezels and the notch; no model file, no shadow: Tobias, 19 Dec 2026), a screenshot of the live site (19 Dec 2026, `public/work/db-ux-design-system/website.jpg`, 1920 x 1200, about 145 KB) as screen texture. Three.js is loaded only when the laptop comes into view and is shared with the avatar; a frame is drawn only while something moves (the lid opening, a drag), there is no render loop at rest. Without JavaScript or WebGL the screenshot is shown flat.
 - `UiPreview bare`: no window panel, the device fills the stage. Which demos are bare is listed in `src/demos/keys.ts` (`bareDemos`).
 - In the tile a click without dragging opens the project, a drag only turns the laptop. Observation (19 Dec 2026, headless Chromium): drag does not open the overlay, a click does.
+- Until three.js has drawn its first frame, a rendered image of the same laptop in the same pose stands in its place (`laptop.webp`, 44 KB, transparent, 2.9:2.1 like the camera fit): no visible jump (Tobias, 19 Dec 2026). Renew it with the screen texture.
 - Trade-off: a raster screenshot goes stale with the platform and does not follow the site's dark mode. Accepted, because it is the real product and the user asked for it; renew it with the platform.
 
 ## The other projects (Tobias, 19 Dec 2026)

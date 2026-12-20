@@ -183,8 +183,12 @@ const id = `project-${slug}`;
 		pointer-events: auto;
 	}
 
+	/*
+	 * One width for everything in the story: text, results, preview and figures. No element runs
+	 * wider than the text (Tobias, 19 Dec 2026), so the edges do not jump while reading.
+	 */
 	.project-dialog__content {
-		max-inline-size: calc(36rem + 2 * var(--page-padding));
+		max-inline-size: calc(44rem + 2 * var(--page-padding));
 		margin-inline: auto;
 		padding-inline: var(--page-padding);
 	}
@@ -229,14 +233,17 @@ const id = `project-${slug}`;
 	 * Results in large type, no cards: a quiet line above each, like the facts. A number is set
 	 * larger than a statement; the note says what the number means (estimate, indicator, date).
 	 */
-	/* as wide as the preview below it, so large numbers fit on one line */
 	.highlights {
 		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
 		gap: var(--grouped-content-collections) var(--grouped-content-elements);
-		inline-size: min(var(--page-width) - 2 * var(--page-padding), 100cqi - 2 * var(--page-padding));
-		margin: var(--grouped-content-collections) 50%;
-		translate: -50%;
+		margin: var(--grouped-content-collections) 0;
+	}
+
+	.project-dialog__content :global(:is(.figure--wide, .ui-preview--wide)) {
+		inline-size: auto;
+		margin-inline: 0;
+		translate: none;
 	}
 
 	.highlights__item {
@@ -256,8 +263,8 @@ const id = `project-${slug}`;
 	}
 
 	.highlights__value[data-number] {
-		font-size: var(--font-size-h2);
-		line-height: var(--line-height-h2);
+		font-size: var(--font-size-h3);
+		line-height: var(--line-height-h3);
 		font-weight: var(--font-weight-regular);
 		letter-spacing: -0.02em;
 		font-variant-numeric: tabular-nums;

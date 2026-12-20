@@ -9,7 +9,8 @@
 <style>
 	.gallery {
 		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+		/* two per row at the width of the text: four states make two even rows */
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
 		gap: var(--content-collection);
 		margin-block: var(--grouped-content-collections);
 	}

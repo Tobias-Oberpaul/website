@@ -108,6 +108,11 @@ const icons = {
 		inline-size: min(30em, 100%);
 	}
 
+	/* only as wide as its text: beside it, the tile opens the project */
+	.travel > .travel__title {
+		inline-size: fit-content;
+	}
+
 	.travel__title {
 		margin: 0 0 0.875em;
 		text-align: center;
@@ -235,19 +240,16 @@ const icons = {
 
 	/*
 	 * While fanned out, the stack's hit area covers the whole fan, gaps included; otherwise the
-	 * pointer leaves the stack between two cards and the fan closes (as in the app). It takes the
-	 * pointer itself, also in the tile, where only the content of the panel does.
+	 * pointer leaves the stack between two cards and the fan closes (as in the app). The hit area
+	 * takes the pointer itself, also in the tile, where only the content of the panel does.
 	 */
-	.travel__stack {
-		pointer-events: auto;
-	}
-
 	.travel__stack:hover::after {
 		content: '';
 		position: absolute;
 		inset: 0 0 auto;
 		z-index: 0;
 		block-size: calc(var(--n) * (var(--card-h) + var(--gap)));
+		pointer-events: auto;
 	}
 
 	.travel__image {

@@ -75,12 +75,32 @@ const route = open ? `work/${openSlug}/` : cloudOpen ? 'explore/' : '';
 		</section>
 
 		<section class="container section" id="about" aria-labelledby="about-title">
-			<div class="about__body">
+			<h2 class="label" id="about-title">{t('about.title')}</h2>
+			<!-- same width and the same label as the projects above: the person beside the CV -->
+			<div class="about">
 				<div class="about__intro">
 					<Avatar label={t('about.avatar')} />
-					<div>
-						<h2 class="label" id="about-title">{t('about.title')}</h2>
-						{about.map((paragraph) => <p>{paragraph}</p>)}
+					<div class="about__text">
+						{
+							about.map((paragraph) => (
+								<p>
+									{paragraph.map((part) =>
+										typeof part === 'string' ? (
+											part
+										) : (
+											<a
+												href={localePath(lang, `work/${part.project}/`)}
+												data-project={part.project}
+												aria-haspopup="dialog"
+												aria-controls={`project-${part.project}`}
+											>
+												{part.text}
+											</a>
+										)
+									)}
+								</p>
+							))
+						}
 					</div>
 				</div>
 				<ol class="experience" role="list">
@@ -154,14 +174,28 @@ const route = open ? `work/${openSlug}/` : cloudOpen ? 'explore/' : '';
 		list-style: none;
 	}
 
-	.about__body {
-		max-inline-size: var(--text-width);
+	/* two columns over the width of the projects: portrait and text, the CV beside them */
+	.about {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+		align-items: start;
+		gap: var(--grouped-content-collections) calc(2 * var(--content-collection));
+	}
+
+	.about__text p {
+		margin-block-start: 0;
 	}
 
 	.experience {
-		margin: var(--grouped-content-collections) 0 0;
+		margin: 0;
 		padding: 0;
 		list-style: none;
+	}
+
+	/* the CV starts at the top line of the text: no line above the first entry */
+	.experience li:first-child {
+		border-block-start: 0;
+		padding-block-start: 0;
 	}
 
 	/* small portrait left of the heading and the text. On wide windows it is exactly as tall as
