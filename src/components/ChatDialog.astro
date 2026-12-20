@@ -158,7 +158,7 @@ const [noscriptBefore, noscriptAfter] = t('chat.noscript').split('{email}');
 	<div class="chat__sheet">
 		<div class="chat__bar">
 			<h2 class="chat__title" id="chat-title">{t('chat.title')}</h2>
-			<span data-size="lg">
+			<span data-size="2xl">
 				<Button href={localePath(lang)} material="filled-2" icon="close" label={t('chat.close')} data-close />
 			</span>
 		</div>
@@ -174,7 +174,7 @@ const [noscriptBefore, noscriptAfter] = t('chat.noscript').split('{email}');
 					<Avatar variant="head" poster={avatar} class="chat__head" />
 					<p class="chat__greeting">{interaction.greeting[lang]}</p>
 					<p class="chat__disclosure" data-emphasis="low">{interaction.aiDisclosure[lang]}</p>
-					<div class="chat__choices" data-size="lg">
+					<div class="chat__choices" data-size="2xl">
 						{
 							entry.map((id) => (
 								<Button material="outlined" data-question={id}>
@@ -294,7 +294,7 @@ const [noscriptBefore, noscriptAfter] = t('chat.noscript').split('{email}');
 		};
 		const choices = (nodes: HTMLElement[]) => {
 			const group = element('div', 'chat__choices');
-			group.dataset.size = 'lg';
+			group.dataset.size = '2xl';
 			group.append(...nodes);
 			return group;
 		};
