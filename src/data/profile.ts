@@ -42,8 +42,8 @@ export const logos: Logo[] = [
 ];
 
 const experience: Experience[] = [
-	{ role: 'Lead DB UX', organization: 'Deutsche Bahn', from: 2024, to: null },
-	{ role: 'Lead DB UX Design System', organization: 'Deutsche Bahn', from: 2022, to: 2024 },
+	{ role: 'Lead @ DB UX', organization: 'Deutsche Bahn', from: 2024, to: null },
+	{ role: 'Lead @ DB UX Design System', organization: 'Deutsche Bahn', from: 2022, to: 2024 },
 	{ role: 'Co-Founder', organization: 'SOVYY', from: 2020, to: 2024 },
 	{ role: 'UX Designer', organization: 'Techpilot', from: 2019, to: 2022 },
 	{ role: 'Art Director', organization: 'Fidor Bank', from: 2017, to: 2019 },
@@ -52,7 +52,7 @@ const experience: Experience[] = [
 export const profile: Record<Lang, Profile> = {
 	en: {
 		intro: {
-			role: 'Lead DB UX at Deutsche Bahn',
+			role: 'Designer @ Deutsche Bahn',
 			title: 'Understanding complexity. Designing simplicity.',
 			text: 'From individual interactions to complex product ecosystems, I connect design, technology and systemic thinking.',
 		},
@@ -69,7 +69,7 @@ export const profile: Record<Lang, Profile> = {
 	},
 	de: {
 		intro: {
-			role: 'Lead DB UX bei der Deutschen Bahn',
+			role: 'Designer @ Deutsche Bahn',
 			title: 'Komplexes verstehen. Einfache Lösungen gestalten.',
 			text: 'Von einzelnen Interaktionen bis hin zu komplexen Produktökosystemen verbinde ich Design, Technologie und systemisches Denken.',
 		},

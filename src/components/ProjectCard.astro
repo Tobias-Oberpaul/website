@@ -25,7 +25,6 @@ const { title, summary, demo, logo, highlights = [] } = project.data;
 // the results already on the tile, in the left column of a split tile (device on the right)
 const split = bareDemos.includes(demo);
 const numbers = split ? highlights : [];
-const isNumber = (value: string) => /^[\d€$£]/.test(value);
 const slug = slugOf(project);
 const Demo = demos[demo];
 // the logo stands in the title line at cap height; its width follows the viewBox of the SVG
@@ -58,7 +57,7 @@ const logoRatio = (() => {
 					<dl class="project-card__numbers project-card__text">
 						{numbers.map((item) => (
 							<div>
-								<dt data-number={isNumber(item.value) ? '' : undefined}>{item.value}</dt>
+								<dt>{item.value}</dt>
 								<dd data-emphasis="low">{item.label}</dd>
 							</div>
 						))}
@@ -215,12 +214,8 @@ const logoRatio = (() => {
 		max-inline-size: 14rem;
 	}
 
-	/* a number large, a statement as a short bold line */
+	/* every highlight the same way, number or statement: the value large, the label below */
 	.project-card__numbers dt {
-		font-weight: var(--font-weight-bold);
-	}
-
-	.project-card__numbers dt[data-number] {
 		font-size: var(--font-size-h5);
 		line-height: var(--line-height-h5);
 		font-weight: var(--font-weight-regular);
