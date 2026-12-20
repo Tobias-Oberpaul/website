@@ -9,6 +9,7 @@ import { render } from 'astro:content';
 import Button from './Button.astro';
 import Figure from './Figure.astro';
 import Gallery from './Gallery.astro';
+import TextLink from './TextLink.astro';
 import UiPreview from './UiPreview.astro';
 import { demos } from '../demos';
 import { bareDemos } from '../demos/keys';
@@ -74,7 +75,7 @@ const id = `project-${slug}`;
 						<div>
 							<dt data-emphasis="low">{t('case.website')}</dt>
 							<dd>
-								<a href={website} target="_blank" rel="noopener noreferrer">
+								<a href={website} target="_blank" rel="noopener noreferrer" data-color="informational" data-vibrant="true">
 									{websiteLabel}
 									<span class="visually-hidden"> ({t('external')})</span>
 								</a>
@@ -117,7 +118,7 @@ const id = `project-${slug}`;
 			</UiPreview>
 
 			<div class="prose">
-				<Content components={{ Figure, Gallery }} />
+				<Content components={{ Figure, Gallery, a: TextLink }} />
 			</div>
 		</article>
 	</div>

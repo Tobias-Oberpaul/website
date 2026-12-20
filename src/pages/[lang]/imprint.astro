@@ -21,7 +21,7 @@ const mailto = `mailto:${site.email}`;
 					<br />
 					Anschrift auf Anfrage
 					<br />
-					E-Mail: <a href={mailto}>{site.email}</a>
+					E-Mail: <a data-color="informational" data-vibrant="true" href={mailto}>{site.email}</a>
 				</p>
 				<h2>Hinweis</h2>
 				<p>
@@ -46,7 +46,7 @@ const mailto = `mailto:${site.email}`;
 					Open Font License.
 				</p>
 				<p>
-					<a href={localePath(lang, 'privacy/')}>{t('privacy.title')}</a>
+					<a data-color="informational" data-vibrant="true" href={localePath(lang, 'privacy/')}>{t('privacy.title')}</a>
 				</p>
 			</>
 		) : (
@@ -57,7 +57,7 @@ const mailto = `mailto:${site.email}`;
 					<br />
 					Address on request
 					<br />
-					Email: <a href={mailto}>{site.email}</a>
+					Email: <a data-color="informational" data-vibrant="true" href={mailto}>{site.email}</a>
 				</p>
 				<h2>Note</h2>
 				<p>
@@ -79,7 +79,7 @@ const mailto = `mailto:${site.email}`;
 					Font License.
 				</p>
 				<p>
-					<a href={localePath(lang, 'privacy/')}>{t('privacy.title')}</a>
+					<a data-color="informational" data-vibrant="true" href={localePath(lang, 'privacy/')}>{t('privacy.title')}</a>
 				</p>
 			</>
 		)

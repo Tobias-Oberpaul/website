@@ -1,0 +1,11 @@
+---
+/**
+ * Text link in case studies (MDX maps every Markdown link to it). It carries the hover mode
+ * of all text links, see "Text links" in src/styles/global.css.
+ */
+import type { HTMLAttributes } from 'astro/types';
+
+type Props = HTMLAttributes<'a'>;
+const props = Astro.props;
+---
+<a {...props} data-color="informational" data-vibrant="true"><slot /></a>

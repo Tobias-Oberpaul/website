@@ -13,16 +13,16 @@ const t = useTranslations(lang);
 <footer class="footer" id="contact">
 	<div class="container footer__inner">
 		<ul class="footer__links" role="list">
-			<li><a href={`mailto:${site.email}`}>{site.email}</a></li>
+			<li><a data-color="informational" data-vibrant="true" href={`mailto:${site.email}`}>{site.email}</a></li>
 			<li>
-				<a href={site.links.linkedin} target="_blank" rel="noopener noreferrer">
+				<a data-color="informational" data-vibrant="true" href={site.links.linkedin} target="_blank" rel="noopener noreferrer">
 					LinkedIn<span class="visually-hidden"> ({t('external')})</span>
 				</a>
 			</li>
 		</ul>
 		<ul class="footer__links footer__legal" role="list" data-emphasis="low">
-			<li><a href={localePath(lang, 'imprint/')}>{t('footer.imprint')}</a></li>
-			<li><a href={localePath(lang, 'privacy/')}>{t('footer.privacy')}</a></li>
+			<li><a data-color="informational" data-vibrant="true" href={localePath(lang, 'imprint/')}>{t('footer.imprint')}</a></li>
+			<li><a data-color="informational" data-vibrant="true" href={localePath(lang, 'privacy/')}>{t('footer.privacy')}</a></li>
 		</ul>
 	</div>
 </footer>

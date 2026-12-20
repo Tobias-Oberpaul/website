@@ -190,7 +190,7 @@ const [noscriptBefore, noscriptAfter] = t('chat.noscript').split('{email}');
 
 		<noscript>
 			<p class="chat__noscript">
-				{noscriptBefore}<a href={`mailto:${site.email}`}>{site.email}</a>{noscriptAfter}
+				{noscriptBefore}<a data-color="informational" data-vibrant="true" href={`mailto:${site.email}`}>{site.email}</a>{noscriptAfter}
 			</p>
 		</noscript>
 
