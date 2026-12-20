@@ -1,0 +1,996 @@
+---
+/**
+ * A guided chat with Tobias: the visitor picks predefined questions, the answers are curated
+ * (src/data/chat.json, the public export of the knowledge base, scripts/export-chat.mjs). No free
+ * text is sent anywhere and nothing is generated: the field only finds a predefined question by
+ * its label or aliases. Modelled on the conversation of the Travel Assistant
+ * (https://tobias-oberpaul.github.io/travel-assistant/), with choices instead of free text.
+ * Own route /<lang>/chat/ like the cloud layer; opened as a modal by src/scripts/project-overlay.ts.
+ */
+import Button from './Button.astro';
+import chat from '../data/chat.json';
+import { site } from '../config/site';
+import { localePath, otherLang, useTranslations, withBase, type Lang } from '../i18n/utils';
+import { getProjects, slugOf } from '../lib/projects';
+
+interface Props {
+	lang: Lang;
+	open?: boolean;
+}
+
+const { lang, open = false } = Astro.props;
+const t = useTranslations(lang);
+
+type Text = Record<Lang, string>;
+type Source = {
+	interaction: {
+		greeting: Text;
+		inputPlaceholder: Text;
+		suggestionHeading: Text;
+		noMatch: Text;
+		aiDisclosure: Text;
+		entryQuestionIds: string[];
+		secondaryEntryQuestionIds: string[];
+		actions: Record<string, { targetKey: string; label: Text }>;
+	};
+	topics: Record<string, Text>;
+	resources: Record<string, { title: Text; description?: Text; routeKey?: string; externalUrl?: string }>;
+	blocks: Record<
+		string,
+		{
+			type: string;
+			content: Text;
+			resourceIds: string[];
+			actionId?: string;
+			items?: { from: string; to: string | null; title: Text; organization: string; questionId?: string }[];
+		}
+	>;
+	questions: Record<
+		string,
+		{ topicId: string; label: Text; aliases: Record<Lang, string[]>; answerBlockIds: string[]; followUpQuestionIds: string[] }
+	>;
+};
+const source = chat as unknown as Source;
+
+// routeKey of the knowledge base -> project route of the site, only if the project is published
+const routes: Record<string, string> = {
+	'project.dbUX': 'db-ux-design-system',
+	'project.travelAssistant': 'travel-assistant',
+	'project.aiCompanion': 'ai-companion',
+};
+const published = new Set((await getProjects(lang)).map(slugOf));
+const resource = (id: string) => {
+	const entry = source.resources[id];
+	const slug = entry?.routeKey ? routes[entry.routeKey] : undefined;
+	const project = slug && published.has(slug) ? slug : undefined;
+	const href = project ? localePath(lang, `work/${project}/`) : entry?.externalUrl;
+	if (!entry || !href) return null;
+	return { title: entry.title[lang], description: entry.description?.[lang], href, project };
+};
+
+// actions resolved against the endpoints that exist: the generated CV and the email in the footer
+const action = (id?: string) => {
+	const entry = id ? source.interaction.actions[id] : undefined;
+	if (entry?.targetKey === 'cv.download.public') {
+		return { label: entry.label[lang], href: localePath(lang, 'cv.pdf'), download: `Tobias-Oberpaul-CV-${lang.toUpperCase()}.pdf` };
+	}
+	if (entry?.targetKey === 'contact.public') return { label: entry.label[lang], href: `mailto:${site.email}` };
+	return null;
+};
+
+const year = (value: string | null) => (value ? value.slice(0, 4) : t('about.present'));
+const blocks = Object.fromEntries(
+	Object.entries(source.blocks).map(([id, block]) => [
+		id,
+		{
+			type: block.type,
+			text: block.content[lang],
+			resources: block.resourceIds.map(resource).filter(Boolean),
+			action: action(block.actionId),
+			items: block.items?.map((item) => ({
+				years: `${year(item.from)}–${year(item.to)}`,
+				title: item.title[lang],
+				organization: item.organization,
+				question: item.questionId,
+			})),
+		},
+	])
+);
+// a block whose action has no endpoint and no text left is dropped, a question without blocks too
+const usable = (id: string) => Boolean(blocks[id] && (blocks[id].type !== 'action' || blocks[id].action));
+const questions = Object.fromEntries(
+	Object.entries(source.questions)
+		.map(([id, question]) => [id, { ...question, answerBlockIds: question.answerBlockIds.filter(usable) }] as const)
+		.filter(([, question]) => question.answerBlockIds.length > 0)
+		.map(([id, question]) => [
+			id,
+			{
+				label: question.label[lang],
+				aliases: question.aliases[lang],
+				topic: question.topicId,
+				answers: question.answerBlockIds,
+				followUps: question.followUpQuestionIds,
+			},
+		])
+);
+const known = (ids: string[]) => ids.filter((id) => id in questions);
+for (const question of Object.values(questions)) question.followUps = known(question.followUps);
+const topics = Object.entries(source.topics)
+	.map(([id, label]) => ({ id, label: label[lang], questions: Object.keys(questions).filter((q) => questions[q].topic === id) }))
+	.filter((topic) => topic.questions.length > 0);
+const { interaction } = source;
+const entry = known(interaction.entryQuestionIds);
+
+const payload = {
+	suggestionHeading: interaction.suggestionHeading[lang],
+	noMatch: interaction.noMatch[lang],
+	overview: t('chat.overview'),
+	overviewIntro: t('chat.overviewIntro'),
+	topicIntro: t('chat.topicIntro'),
+	you: t('chat.you'),
+	name: site.name.split(' ')[0],
+	external: t('external'),
+	entry,
+	secondary: known(interaction.secondaryEntryQuestionIds),
+	topics,
+	questions,
+	blocks,
+};
+const avatar = withBase('favicon-192.png');
+const [noscriptBefore, noscriptAfter] = t('chat.noscript').split('{email}');
+---
+
+<dialog
+	class="project-dialog chat"
+	id="project-chat"
+	aria-labelledby="chat-title"
+	open={open}
+	data-slug="chat"
+	data-href={localePath(lang, 'chat/')}
+	data-alternate={localePath(otherLang(lang), 'chat/')}
+	data-title={`${t('chat.title')} · ${site.name}`}
+>
+	<div class="chat__sheet" data-material="filled-1">
+		<header class="chat__bar">
+			<h2 class="chat__title" id="chat-title">{t('chat.title')}</h2>
+			<span data-size="lg">
+				<Button href={localePath(lang)} material="filled-2" icon="close" label={t('chat.close')} data-close />
+			</span>
+		</header>
+
+		<div class="chat__scroll">
+			<div class="chat__log" role="log" aria-labelledby="chat-title">
+				<div class="chat__turn chat__turn--start">
+					<img class="chat__avatar chat__avatar--large" src={avatar} alt="" width="96" height="96" />
+					<p class="chat__greeting">{interaction.greeting[lang]}</p>
+					<p class="chat__disclosure" data-emphasis="low">{interaction.aiDisclosure[lang]}</p>
+					<div class="chat__choices" data-size="lg">
+						{
+							entry.map((id) => (
+								<Button material="outlined" data-question={id}>
+									{questions[id].label}
+								</Button>
+							))
+						}
+						<Button material="outlined" data-overview>{t('chat.more')}</Button>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<noscript>
+			<p class="chat__noscript">
+				{noscriptBefore}<a href={`mailto:${site.email}`}>{site.email}</a>{noscriptAfter}
+			</p>
+		</noscript>
+
+		<form class="chat__composer" role="search" aria-label={t('chat.field')}>
+			<!-- matches of the typed text: only predefined questions, never the text itself -->
+			<div class="chat__popup" data-material="filled-1" hidden>
+				<p class="chat__nomatch" id="chat-nomatch" hidden>{interaction.noMatch[lang]}</p>
+				<ul class="chat__options" id="chat-options" role="listbox" aria-label={t('chat.field')}></ul>
+			</div>
+			<div class="chat__field" data-size="md">
+				<input
+					class="chat__input"
+					type="text"
+					role="combobox"
+					aria-label={t('chat.field')}
+					aria-describedby="chat-hint"
+					aria-autocomplete="list"
+					aria-expanded="false"
+					aria-controls="chat-options"
+					autocomplete="off"
+					enterkeyhint="send"
+					placeholder={interaction.inputPlaceholder[lang]}
+				/>
+				<Button type="submit" material="inverted" icon="arrowUp" label={t('chat.ask')} />
+			</div>
+			<p class="visually-hidden" id="chat-hint">{t('chat.fieldHint')}</p>
+		</form>
+	</div>
+
+	<!-- cloned by the script, so new choices and links get the styles of Button -->
+	<template data-chip><Button material="outlined">x</Button></template>
+	<template data-link><Button material="outlined" href="#">x</Button></template>
+	<script type="application/json" data-chat set:html={JSON.stringify(payload).replace(/</g, '\\u003c')} />
+	<img hidden data-avatar src={avatar} alt="" />
+	<span hidden data-typing>{t('chat.typing')}</span>
+</dialog>
+
+<script>
+	type Resource = { title: string; description?: string; href: string; project?: string };
+	type Block = {
+		type: string;
+		text: string;
+		resources: Resource[];
+		action: { label: string; href: string; download?: string } | null;
+		items?: { years: string; title: string; organization: string; question?: string }[];
+	};
+	type Question = { label: string; aliases: string[]; topic: string; answers: string[]; followUps: string[] };
+	type Data = {
+		suggestionHeading: string;
+		noMatch: string;
+		overview: string;
+		overviewIntro: string;
+		topicIntro: string;
+		you: string;
+		name: string;
+		external: string;
+		entry: string[];
+		secondary: string[];
+		topics: { id: string; label: string; questions: string[] }[];
+		questions: Record<string, Question>;
+		blocks: Record<string, Block>;
+	};
+
+	const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+	/** turns kept in the log: a short history, the oldest turn goes first */
+	const keepTurns = 8;
+
+	for (const dialog of document.querySelectorAll<HTMLDialogElement>('dialog.chat')) {
+		const data: Data = JSON.parse(dialog.querySelector('[data-chat]')!.textContent!);
+		const log = dialog.querySelector<HTMLElement>('.chat__log')!;
+		const scroller = dialog.querySelector<HTMLElement>('.chat__scroll')!;
+		const form = dialog.querySelector<HTMLFormElement>('.chat__composer')!;
+		const input = form.querySelector<HTMLInputElement>('.chat__input')!;
+		const popup = form.querySelector<HTMLElement>('.chat__popup')!;
+		const listbox = form.querySelector<HTMLUListElement>('.chat__options')!;
+		const noMatch = form.querySelector<HTMLElement>('.chat__nomatch')!;
+		const chipTemplate = dialog.querySelector<HTMLTemplateElement>('template[data-chip]')!;
+		const linkTemplate = dialog.querySelector<HTMLTemplateElement>('template[data-link]')!;
+		const avatarSrc = dialog.querySelector<HTMLImageElement>('[data-avatar]')!.src;
+		const typingText = dialog.querySelector<HTMLElement>('[data-typing]')!.textContent ?? '';
+		let busy = false;
+
+		const element = <K extends keyof HTMLElementTagNameMap>(tag: K, className: string, text?: string) => {
+			const node = document.createElement(tag);
+			node.className = className;
+			if (text !== undefined) node.textContent = text;
+			return node;
+		};
+		const clone = (template: HTMLTemplateElement, text: string) => {
+			const node = template.content.firstElementChild!.cloneNode(true) as HTMLElement;
+			node.querySelector('.button__text')!.textContent = text;
+			return node;
+		};
+		const chip = (text: string, attributes: Record<string, string>) => {
+			const node = clone(chipTemplate, text);
+			for (const [key, value] of Object.entries(attributes)) node.setAttribute(key, value);
+			return node;
+		};
+		const choices = (nodes: HTMLElement[]) => {
+			const group = element('div', 'chat__choices');
+			group.dataset.size = 'lg';
+			group.append(...nodes);
+			return group;
+		};
+		const questionChips = (ids: string[]) =>
+			ids.filter((id) => data.questions[id]).map((id) => chip(data.questions[id].label, { 'data-question': id }));
+		const overviewChip = () => chip(data.overview, { 'data-overview': '' });
+
+		/** one assistant message: the avatar beside the first of a turn */
+		const assistant = (turn: HTMLElement, content: HTMLElement) => {
+			const message = element('div', 'chat__message');
+			if (!turn.querySelector('.chat__message')) {
+				const avatar = element('img', 'chat__avatar');
+				avatar.src = avatarSrc;
+				avatar.alt = '';
+				message.append(avatar, element('span', 'visually-hidden', `${data.name}:`));
+			}
+			message.append(content);
+			turn.append(message);
+		};
+
+		const external = (link: HTMLAnchorElement) => {
+			link.target = '_blank';
+			link.rel = 'noopener noreferrer';
+			link.append(element('span', 'visually-hidden', ` (${data.external})`));
+		};
+
+		const renderBlock = (block: Block) => {
+			const body = element('div', 'chat__body');
+			if (block.text) body.append(element('p', 'chat__text', block.text));
+			if (block.items?.length) {
+				const list = element('ol', 'chat__timeline');
+				list.setAttribute('role', 'list');
+				for (const item of block.items) {
+					const row = element('li', 'chat__timeline-item');
+					const years = element('span', 'chat__timeline-years', item.years);
+					years.dataset.emphasis = 'low';
+					const what = `${item.title}, ${item.organization}`;
+					if (item.question && data.questions[item.question]) {
+						const button = element('button', 'chat__timeline-link', what);
+						button.type = 'button';
+						button.dataset.question = item.question;
+						row.append(years, button);
+					} else row.append(years, element('span', '', what));
+					list.append(row);
+				}
+				body.append(list);
+			}
+			if (block.action) {
+				const link = clone(linkTemplate, block.action.label) as HTMLAnchorElement;
+				link.href = block.action.href;
+				if (block.action.download) link.download = block.action.download;
+				body.append(choices([link]));
+			}
+			return body;
+		};
+
+		const renderResources = (resources: Resource[]) => {
+			const list = element('ul', 'chat__resources');
+			list.setAttribute('role', 'list');
+			for (const resource of resources) {
+				const item = element('li', '');
+				const link = element('a', 'chat__resource');
+				link.href = resource.href;
+				link.append(element('span', 'chat__resource-title', resource.title));
+				if (resource.description) {
+					const description = element('span', 'chat__resource-text', resource.description);
+					description.dataset.emphasis = 'low';
+					link.append(description);
+				}
+				if (resource.project) {
+					link.dataset.project = resource.project;
+					link.setAttribute('aria-haspopup', 'dialog');
+					link.setAttribute('aria-controls', `project-${resource.project}`);
+				} else external(link);
+				item.append(link);
+				list.append(item);
+			}
+			return list;
+		};
+
+		const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, reduceMotion.matches ? 0 : ms));
+
+		/** a turn: the choice as message of the visitor, then the answers one after the other */
+		const turn = async (asked: string, answer: (turn: HTMLElement) => Promise<HTMLElement[]>, focus: boolean) => {
+			if (busy) return;
+			busy = true;
+			// the choices of earlier turns are answered: only the newest turn offers choices
+			for (const old of log.querySelectorAll('.chat__choices, .chat__suggestions')) old.remove();
+			const turnElement = element('section', 'chat__turn');
+			const user = element('div', 'chat__user');
+			user.dataset.material = 'filled-2';
+			user.append(element('span', 'visually-hidden', `${data.you}: `), document.createTextNode(asked));
+			turnElement.append(user);
+			log.append(turnElement);
+			const turns = log.querySelectorAll('.chat__turn');
+			for (let i = 0; i < turns.length - keepTurns; i++) turns[i].remove();
+			// the question of the visitor at the top, so the answer is read from its start
+			const reveal = () =>
+				scroller.scrollTo({
+					top: scroller.scrollTop + turnElement.getBoundingClientRect().top - scroller.getBoundingClientRect().top,
+					behavior: reduceMotion.matches ? 'auto' : 'smooth',
+				});
+
+			const typing = element('div', 'chat__typing');
+			typing.setAttribute('aria-label', typingText);
+			typing.setAttribute('role', 'status');
+			typing.append(element('span', ''), element('span', ''), element('span', ''));
+			turnElement.append(typing);
+			reveal();
+			await wait(450);
+			typing.remove();
+			const next = await answer(turnElement);
+			if (next.length) {
+				const suggestions = element('div', 'chat__suggestions');
+				suggestions.append(element('p', 'chat__heading', data.suggestionHeading), choices(next));
+				turnElement.append(suggestions);
+			}
+			reveal();
+			busy = false;
+			if (focus) turnElement.querySelector<HTMLElement>('.chat__suggestions .button, .chat__choices .button')?.focus({ preventScroll: true });
+		};
+
+		const ask = (id: string, focus: boolean) => {
+			const question = data.questions[id];
+			if (!question) return;
+			return turn(
+				question.label,
+				async (turnElement) => {
+					const seen = new Set<string>();
+					for (const [i, blockId] of question.answers.entries()) {
+						const block = data.blocks[blockId];
+						if (i > 0) await wait(250);
+						const body = renderBlock(block);
+						// a resource once per answer
+						const resources = block.resources.filter((resource) => !seen.has(resource.href));
+						for (const resource of resources) seen.add(resource.href);
+						if (resources.length) body.append(renderResources(resources));
+						assistant(turnElement, body);
+					}
+					return [...questionChips(question.followUps), overviewChip()];
+				},
+				focus
+			);
+		};
+
+		const overview = (focus: boolean) =>
+			turn(
+				data.overview,
+				async (turnElement) => {
+					const body = element('div', 'chat__body');
+					body.append(
+						element('p', 'chat__text', data.overviewIntro),
+						choices(data.topics.map((topic) => chip(topic.label, { 'data-topic': topic.id })))
+					);
+					assistant(turnElement, body);
+					return [];
+				},
+				focus
+			);
+
+		const topic = (id: string, focus: boolean) => {
+			const entry = data.topics.find((item) => item.id === id);
+			if (!entry) return;
+			return turn(
+				entry.label,
+				async (turnElement) => {
+					const body = element('div', 'chat__body');
+					body.append(
+						element('p', 'chat__text', data.topicIntro.replace('{topic}', entry.label)),
+						choices([...questionChips(entry.questions), overviewChip()])
+					);
+					assistant(turnElement, body);
+					return [];
+				},
+				focus
+			);
+		};
+
+		dialog.addEventListener('click', (event) => {
+			const target = (event.target as Element).closest<HTMLElement>('[data-question], [data-overview], [data-topic]');
+			if (!target || !log.contains(target)) return;
+			// a keyboard click (detail 0) moves the focus on to the new choices
+			const focus = (event as MouseEvent).detail === 0;
+			if (target.dataset.question) ask(target.dataset.question, focus);
+			else if (target.dataset.topic) topic(target.dataset.topic, focus);
+			else overview(focus);
+		});
+
+		// the field: finds predefined questions by label and aliases, typed text is never sent
+		const normalize = (text: string) =>
+			text
+				.toLocaleLowerCase()
+				.normalize('NFD')
+				.replace(/[\u0300-\u036f]/g, '')
+				.replace(/[^\p{L}\p{N}]+/gu, ' ')
+				.trim();
+		const index = Object.entries(data.questions).map(([id, question]) => ({
+			id,
+			label: normalize(question.label),
+			aliases: question.aliases.map(normalize),
+		}));
+		const search = (query: string) => {
+			const words = normalize(query).split(' ').filter(Boolean);
+			if (!words.length) return [];
+			return index
+				.map((entry) => {
+					const texts = [entry.label, ...entry.aliases];
+					if (!words.every((word) => texts.some((text) => text.includes(word)))) return null;
+					// whole words of the label count most, then the start of the label, then aliases
+					let score = 0;
+					for (const word of words) {
+						if (` ${entry.label} `.includes(` ${word} `)) score += 3;
+						else if (entry.label.includes(word)) score += 2;
+						if (entry.aliases.some((alias) => ` ${alias} `.includes(` ${word} `))) score += 2;
+					}
+					if (entry.label.startsWith(words[0])) score += 1;
+					return { id: entry.id, score };
+				})
+				.filter((entry): entry is { id: string; score: number } => Boolean(entry))
+				.sort((a, b) => b.score - a.score)
+				.slice(0, 6)
+				.map((entry) => entry.id);
+		};
+
+		let options: string[] = [];
+		let active = -1;
+		const setActive = (index: number) => {
+			active = index;
+			listbox.querySelectorAll('[role="option"]').forEach((option, i) => option.setAttribute('aria-selected', String(i === active)));
+			const current = listbox.children[active] as HTMLElement | undefined;
+			if (current) {
+				input.setAttribute('aria-activedescendant', current.id);
+				current.scrollIntoView({ block: 'nearest' });
+			} else input.removeAttribute('aria-activedescendant');
+		};
+		const closePopup = () => {
+			popup.hidden = true;
+			input.setAttribute('aria-expanded', 'false');
+			input.removeAttribute('aria-activedescendant');
+			options = [];
+			active = -1;
+		};
+		const openPopup = (ids: string[], missing: boolean) => {
+			options = ids;
+			listbox.replaceChildren(
+				...ids.map((id, i) => {
+					const option = element('li', 'chat__option', data.questions[id].label);
+					option.id = `chat-option-${i}`;
+					option.setAttribute('role', 'option');
+					option.dataset.id = id;
+					return option;
+				})
+			);
+			noMatch.hidden = !missing;
+			popup.hidden = false;
+			input.setAttribute('aria-expanded', 'true');
+			setActive(missing ? -1 : 0);
+		};
+		const update = () => {
+			const query = input.value;
+			if (!normalize(query)) return closePopup();
+			const found = search(query);
+			// nothing found: say so and offer the entry questions instead
+			openPopup(found.length ? found : [...data.entry, ...data.secondary].slice(0, 6), found.length === 0);
+		};
+		const choose = (id: string) => {
+			input.value = '';
+			closePopup();
+			ask(id, false);
+		};
+
+		input.addEventListener('input', update);
+		input.addEventListener('focus', () => input.value && update());
+		input.addEventListener('blur', () => setTimeout(() => !form.contains(document.activeElement) && closePopup(), 150));
+		input.addEventListener('keydown', (event) => {
+			if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+				if (popup.hidden) update();
+				if (!options.length) return;
+				event.preventDefault();
+				const step = event.key === 'ArrowDown' ? 1 : -1;
+				setActive((active + step + options.length) % options.length);
+			} else if (event.key === 'Escape' && !popup.hidden) {
+				// closes the list, not the chat
+				event.preventDefault();
+				event.stopPropagation();
+				closePopup();
+			}
+		});
+		listbox.addEventListener('pointerdown', (event) => event.preventDefault()); // keep the focus in the field
+		listbox.addEventListener('click', (event) => {
+			const option = (event.target as Element).closest<HTMLElement>('[role="option"]');
+			if (option?.dataset.id) choose(option.dataset.id);
+		});
+		form.addEventListener('submit', (event) => {
+			event.preventDefault();
+			if (popup.hidden) update();
+			const id = options[active];
+			// only an existing question can be asked; without a match the list stays open
+			if (id) choose(id);
+		});
+	}
+</script>
+
+<style>
+	/* the dialog covers the viewport, the sheet is a column: bar, conversation, field */
+	.chat {
+		position: fixed;
+		inset: 0;
+		z-index: 50;
+		inline-size: 100%;
+		block-size: 100%;
+		max-inline-size: none;
+		max-block-size: none;
+		margin: 0;
+		padding: var(--base-size-800) var(--base-size-400) 0;
+		border: 0;
+		background: transparent;
+		color: inherit;
+		overflow: hidden;
+	}
+
+	.chat:not([open]) {
+		display: none;
+	}
+
+	.chat[open]:not(:modal) {
+		background: rgb(0 0 0 / 0.4);
+	}
+
+	.chat::backdrop {
+		background: rgb(0 0 0 / 0.4);
+		backdrop-filter: blur(6px);
+		transition: opacity 0.3s;
+	}
+
+	.chat__sheet {
+		--chat-width: 44rem;
+		--chat-padding: var(--base-size-600);
+		display: flex;
+		flex-direction: column;
+		max-inline-size: 60rem;
+		block-size: 100%;
+		margin-inline: auto;
+		border-start-start-radius: var(--radius-500);
+		border-start-end-radius: var(--radius-500);
+		background: var(--background-enabled);
+		transition:
+			translate 0.4s cubic-bezier(0.2, 0.8, 0.2, 1),
+			opacity 0.3s;
+	}
+
+	@starting-style {
+		.chat[open]:not([data-instant]) .chat__sheet {
+			translate: 0 3rem;
+			opacity: 0;
+		}
+
+		.chat[open]:not([data-instant])::backdrop {
+			opacity: 0;
+		}
+	}
+
+	.chat__bar {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--grouped-content-elements);
+		padding: var(--base-size-400) var(--base-size-400) var(--base-size-400) var(--chat-padding);
+	}
+
+	.chat__title {
+		margin: 0;
+		font-size: var(--font-size-body);
+		line-height: var(--line-height-body);
+	}
+
+	.chat__scroll {
+		flex: 1;
+		overflow-y: auto;
+		overscroll-behavior: contain;
+		padding-inline: var(--chat-padding);
+	}
+
+	.chat__log {
+		display: flex;
+		flex-direction: column;
+		gap: var(--grouped-content-collections);
+		max-inline-size: var(--chat-width);
+		margin-inline: auto;
+		padding-block: var(--base-size-400) var(--grouped-content-collections);
+	}
+
+	/* the start: avatar, greeting and the first questions, centred like the Travel Assistant */
+	.chat__turn--start {
+		display: grid;
+		justify-items: center;
+		padding-block: var(--grouped-content-collections);
+		text-align: center;
+	}
+
+	.chat__greeting {
+		max-inline-size: 30rem;
+		margin: var(--grouped-content-elements) 0 var(--base-size-200);
+		font-size: var(--font-size-h4);
+		line-height: var(--line-height-h4);
+		letter-spacing: -0.01em;
+		text-wrap: balance;
+	}
+
+	.chat__disclosure {
+		margin: 0 0 var(--grouped-content-elements);
+		color: var(--text-enabled);
+		font-size: var(--font-size-small);
+		line-height: var(--line-height-small);
+	}
+
+	.chat__turn--start .chat__choices {
+		justify-content: center;
+	}
+
+	.chat :global(.chat__turn) {
+		display: grid;
+		gap: var(--grouped-content-elements);
+	}
+
+	.chat :global(.chat__user) {
+		justify-self: end;
+		max-inline-size: 85%;
+		padding: var(--base-size-200) var(--base-size-400);
+		border-radius: var(--radius-500);
+		background: var(--background-enabled);
+	}
+
+	.chat :global(.chat__message) {
+		display: grid;
+		grid-template-columns: var(--base-size-800) minmax(0, 1fr);
+		gap: var(--base-size-300);
+		align-items: start;
+	}
+
+	.chat :global(.chat__avatar) {
+		grid-column: 1;
+		inline-size: var(--base-size-800);
+		block-size: var(--base-size-800);
+		border-radius: 50%;
+		object-fit: cover;
+	}
+
+	.chat .chat__avatar--large {
+		inline-size: var(--base-size-1600);
+		block-size: var(--base-size-1600);
+	}
+
+	.chat :global(.chat__body) {
+		grid-column: 2;
+		display: grid;
+		gap: var(--grouped-content-elements);
+		padding-block-start: var(--base-size-100);
+	}
+
+	.chat :global(.chat__text) {
+		margin: 0;
+	}
+
+	.chat :global(.chat__choices) {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--base-size-200);
+	}
+
+	/* long questions wrap inside the chip instead of running out of the window */
+	.chat :global(.chat__choices .button) {
+		block-size: auto;
+		min-block-size: var(--button-height);
+		white-space: normal;
+		text-align: start;
+	}
+
+	.chat :global(.chat__suggestions) {
+		display: grid;
+		gap: var(--base-size-200);
+		padding-inline-start: calc(var(--base-size-800) + var(--base-size-300));
+	}
+
+	.chat :global(.chat__heading) {
+		margin: 0;
+		color: rgb(from var(--text-enabled) r g b / var(--opacity-low-emphasis));
+		font-size: var(--font-size-small);
+		line-height: var(--line-height-small);
+	}
+
+	.chat :global(.chat__timeline) {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.chat :global(.chat__timeline-item) {
+		display: grid;
+		grid-template-columns: 6.5rem minmax(0, 1fr);
+		gap: var(--base-size-300);
+		align-items: center;
+		min-block-size: var(--base-size-1000);
+		border-block-start: var(--border-width) solid var(--border-enabled-decorative);
+	}
+
+	.chat :global(.chat__timeline-years) {
+		color: var(--text-enabled);
+		font-variant-numeric: tabular-nums;
+	}
+
+	.chat :global(.chat__timeline-link) {
+		justify-self: start;
+		min-block-size: var(--base-size-1000);
+		padding: 0;
+		border: 0;
+		background: none;
+		color: inherit;
+		font: inherit;
+		text-align: start;
+		text-decoration: underline;
+		text-underline-offset: 0.2em;
+		cursor: pointer;
+	}
+
+	.chat :global(.chat__timeline-link:focus-visible) {
+		outline: 2px solid var(--focus-color);
+		outline-offset: var(--base-size-50);
+		border-radius: var(--radius-50);
+	}
+
+	.chat :global(.chat__resources) {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+		gap: var(--base-size-200);
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.chat :global(.chat__resource) {
+		display: grid;
+		gap: var(--base-size-50);
+		block-size: 100%;
+		padding: var(--base-size-300) var(--base-size-400);
+		border: var(--border-width) solid var(--border-enabled-decorative);
+		border-radius: var(--radius-300);
+		text-decoration: none;
+	}
+
+	.chat :global(.chat__resource:hover) {
+		background: var(--background-hovered);
+	}
+
+	.chat :global(.chat__resource:focus-visible) {
+		border-radius: var(--radius-300);
+	}
+
+	.chat :global(.chat__resource-title) {
+		font-weight: var(--font-weight-bold);
+	}
+
+	.chat :global(.chat__resource-text) {
+		color: var(--text-enabled);
+		font-size: var(--font-size-small);
+		line-height: var(--line-height-small);
+	}
+
+	/* three dots while the answer is "written" */
+	.chat :global(.chat__typing) {
+		display: flex;
+		gap: var(--base-size-100);
+		block-size: var(--base-size-800);
+		align-items: center;
+		padding-inline-start: calc(var(--base-size-800) + var(--base-size-300));
+	}
+
+	.chat :global(.chat__typing span) {
+		inline-size: var(--base-size-200);
+		block-size: var(--base-size-200);
+		border-radius: 50%;
+		background: var(--text-enabled);
+		opacity: 0.3;
+		animation: chat-typing 1s infinite;
+	}
+
+	.chat :global(.chat__typing span:nth-child(2)) {
+		animation-delay: 0.15s;
+	}
+
+	.chat :global(.chat__typing span:nth-child(3)) {
+		animation-delay: 0.3s;
+	}
+
+	@keyframes chat-typing {
+		50% {
+			opacity: 0.8;
+		}
+	}
+
+	.chat__noscript {
+		max-inline-size: var(--chat-width);
+		margin: 0 auto var(--grouped-content-elements);
+		padding-inline: var(--chat-padding);
+	}
+
+	/* the field at the bottom, the matches open above it */
+	.chat__composer {
+		position: relative;
+		inline-size: 100%;
+		max-inline-size: calc(var(--chat-width) + 2 * var(--chat-padding));
+		margin: 0 auto;
+		padding: var(--base-size-200) var(--chat-padding) var(--base-size-600);
+	}
+
+	.chat__field {
+		display: flex;
+		align-items: center;
+		gap: var(--base-size-200);
+		padding: var(--base-size-100);
+		padding-inline-start: var(--base-size-500);
+		border: var(--border-width) solid var(--border-enabled);
+		border-radius: var(--radius-full);
+		background: var(--background-enabled);
+	}
+
+	.chat__field:focus-within {
+		outline: 2px solid var(--focus-color);
+		outline-offset: var(--focus-offset);
+	}
+
+	.chat__field :global(.button) {
+		border-radius: 50%;
+	}
+
+	.chat__input {
+		flex: 1;
+		min-inline-size: 0;
+		block-size: var(--base-size-1000);
+		padding: 0;
+		border: 0;
+		background: none;
+		color: var(--text-enabled);
+		font: inherit;
+		outline: none;
+	}
+
+	.chat__input::placeholder {
+		color: rgb(from var(--text-enabled) r g b / var(--opacity-low-emphasis));
+	}
+
+	.chat__popup {
+		position: absolute;
+		inset-inline: var(--chat-padding);
+		inset-block-end: calc(100% - var(--base-size-100));
+		max-block-size: min(22rem, 50vh);
+		overflow-y: auto;
+		padding: var(--base-size-200);
+		border: var(--border-width) solid var(--border-enabled-decorative);
+		border-radius: var(--radius-400);
+		background: var(--background-enabled);
+		box-shadow: 0 0.5rem 2rem rgb(0 0 0 / 0.15);
+	}
+
+	.chat__popup[hidden] {
+		display: none;
+	}
+
+	.chat__nomatch {
+		margin: 0;
+		padding: var(--base-size-200) var(--base-size-300);
+		color: var(--text-enabled);
+		font-size: var(--font-size-small);
+		line-height: var(--line-height-small);
+	}
+
+	.chat__options {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.chat :global(.chat__option) {
+		display: flex;
+		align-items: center;
+		min-block-size: var(--base-size-1000);
+		padding: var(--base-size-200) var(--base-size-300);
+		border-radius: var(--radius-200);
+		cursor: pointer;
+	}
+
+	.chat :global(.chat__option:hover),
+	.chat :global(.chat__option[aria-selected='true']) {
+		background: var(--background-hovered);
+	}
+
+	@media (width < 48em) {
+		.chat {
+			padding: var(--base-size-400) 0 0;
+		}
+
+		.chat__sheet {
+			--chat-padding: var(--base-size-500);
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.chat :global(.chat__typing span) {
+			animation: none;
+		}
+	}
+</style>

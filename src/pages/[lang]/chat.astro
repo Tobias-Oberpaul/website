@@ -1,0 +1,8 @@
+---
+/** Chat route: the one-pager with the chat open (shareable, like the cloud route) */
+import OnePage from '../../components/OnePage.astro';
+import { langPaths, type Lang } from '../../i18n/utils';
+export const getStaticPaths = langPaths;
+---
+
+<OnePage lang={Astro.params.lang as Lang} openSlug="chat" />

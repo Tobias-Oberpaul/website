@@ -14,7 +14,8 @@
 		"check": "astro check",
 		"sync:foundation": "node scripts/sync-foundation.mjs",
 		"check:product": "node scripts/check-site.mjs",
-		"import:cloud": "node scripts/import-cloud-photos.mjs"
+		"import:cloud": "node scripts/import-cloud-photos.mjs",
+		"export:chat": "node scripts/export-chat.mjs"
 	},
 	"dependencies": {
 		"@astrojs/mdx": "^8.2.0",

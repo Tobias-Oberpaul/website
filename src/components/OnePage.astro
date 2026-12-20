@@ -9,6 +9,7 @@ import '../demos/demo.css';
 import ProjectCard from './ProjectCard.astro';
 import Avatar from './Avatar.astro';
 import Button from './Button.astro';
+import ChatDialog from './ChatDialog.astro';
 import CloudDialog from './CloudDialog.astro';
 import ProjectDialog from './ProjectDialog.astro';
 import { site } from '../config/site';
@@ -18,7 +19,7 @@ import { getProjects, slugOf } from '../lib/projects';
 
 interface Props {
 	lang: Lang;
-	/** slug of the project shown as overlay, or 'explore' for the cloud */
+	/** slug of the project shown as overlay, 'explore' for the cloud, 'chat' for the chat */
 	openSlug?: string;
 }
 
@@ -29,19 +30,20 @@ const projects = await getProjects(lang);
 const translated = new Set((await getProjects(otherLang(lang))).map(slugOf));
 const open = projects.find((project) => slugOf(project) === openSlug);
 const cloudOpen = openSlug === 'explore';
+const chatOpen = openSlug === 'chat';
 /** logo of the organization as mask, sized by its ratio and optical scale (src/data/profile.ts) */
 const logoStyle = (organization: string) => {
 	const logo = logos.find((entry) => entry.name === organization);
 	return logo ? `--logo: url('${withBase(logo.src)}'); --ratio: ${logo.ratio}; --scale: ${logo.scale}` : undefined;
 };
-const route = open ? `work/${openSlug}/` : cloudOpen ? 'explore/' : '';
+const route = open ? `work/${openSlug}/` : cloudOpen ? 'explore/' : chatOpen ? 'chat/' : '';
 ---
 
 <BaseLayout
 	lang={lang}
 	route={route}
 	alternateRoute={open && !translated.has(openSlug!) ? '' : route}
-	title={open?.data.title ?? (cloudOpen ? t('cloud.title') : undefined)}
+	title={open?.data.title ?? (cloudOpen ? t('cloud.title') : chatOpen ? t('chat.title') : undefined)}
 	description={open?.data.summary}
 >
 	<div data-home={localePath(lang)} data-home-title={site.name} data-alternate-home={localePath(otherLang(lang))}>
@@ -56,7 +58,7 @@ const route = open ? `work/${openSlug}/` : cloudOpen ? 'explore/' : '';
 				}
 			</h1>
 			<p class="intro__text" data-emphasis="low">{intro.text}</p>
-			<!-- two ways in: the work first, the person second -->
+			<!-- three ways in: the work first, the person second, a conversation third -->
 			<p class="intro__actions" data-size="2xl">
 				<Button href="#work" material="inverted">{t('intro.work')}</Button>
 				<Button
@@ -65,6 +67,13 @@ const route = open ? `work/${openSlug}/` : cloudOpen ? 'explore/' : '';
 					data-project="explore"
 					aria-haspopup="dialog"
 					aria-controls="project-explore">{t('cloud.open')}</Button
+				>
+				<Button
+					href={localePath(lang, 'chat/')}
+					material="outlined"
+					data-project="chat"
+					aria-haspopup="dialog"
+					aria-controls="project-chat">{t('chat.open')}</Button
 				>
 			</p>
 		</section>
@@ -143,6 +152,7 @@ const route = open ? `work/${openSlug}/` : cloudOpen ? 'explore/' : '';
 			))
 		}
 		<CloudDialog lang={lang} open={cloudOpen} />
+		<ChatDialog lang={lang} open={chatOpen} />
 	</Fragment>
 </BaseLayout>
 
