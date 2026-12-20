@@ -69,6 +69,8 @@ const en = {
 	'chat.overviewIntro': 'Choose a topic:',
 	'chat.topicIntro': '{topic}: here is what you can ask me.',
 	'chat.you': 'You',
+	'chat.shown': 'I have already shown you that above.',
+	'chat.jump': 'Go to the answer',
 	'chat.typing': 'Tobias is typing',
 	'chat.noscript': 'The chat needs JavaScript. You can reach me at {email}.',
 
@@ -148,6 +150,8 @@ const de: Record<keyof typeof en, string> = {
 	'chat.overviewIntro': 'Wähle ein Thema:',
 	'chat.topicIntro': '{topic}: Das kannst du mich dazu fragen.',
 	'chat.you': 'Du',
+	'chat.shown': 'Das habe ich dir weiter oben schon gezeigt.',
+	'chat.jump': 'Zur Antwort',
 	'chat.typing': 'Tobias schreibt',
 	'chat.noscript': 'Der Chat braucht JavaScript. Du erreichst mich unter {email}.',
 
