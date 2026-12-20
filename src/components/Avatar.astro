@@ -3,8 +3,8 @@
  * 3D avatar (test): public/models/avatar.glb, made with Avaturn, optimized with glTF Transform
  * (meshopt geometry, WebP textures, shoes removed, about 0.8 MB). Three.js is loaded only when
  * the avatar comes into view. It plays the Avaturn idle clip; the head also turns towards the
- * pointer. A small portrait: head and shoulders for any box shape the parent gives it, the lower
- * edge fades out. Drag turns the avatar.
+ * pointer. A small portrait: the whole body, head to feet, for any box height the parent gives it
+ * (Tobias 20 Dec 2026: no fade). Drag turns the avatar.
  * With reduced motion the clip stands still.
  *
  * Variant "head" (the chat, Tobias 20 Dec 2026): only the head, in the square box of the parent,
@@ -85,13 +85,12 @@ const { label, variant = 'portrait', poster, class: className } = Astro.props;
 		model.updateMatrixWorld(true);
 		const headTop = box.max.y - box.min.y - (head ? head.getWorldPosition(new THREE.Vector3()).y : 0);
 
-		// The avatar must never be cut, except at the bottom where the mask fades it out. So the
-		// frame is fitted to the whole clip: sample the upper body bones over the clip and take
-		// the farthest one from the turning axis (drag turns the avatar all the way round) and the
-		// highest head position. Legs do not count, they are below the fade.
+		// The avatar must never be cut. So the frame is fitted to the whole clip: sample the bones
+		// over the clip and take the farthest one from the turning axis (drag turns the avatar all
+		// the way round) and the highest head position. The head variant only needs the upper body.
 		const upper: Bone[] = [];
 		model.traverse((node) => {
-			if ((node as Bone).isBone && !/Leg|Foot|Toe/.test(node.name)) upper.push(node as Bone);
+			if ((node as Bone).isBone && (!headOnly || !/Leg|Foot|Toe/.test(node.name))) upper.push(node as Bone);
 		});
 		const point = new THREE.Vector3();
 		const samples: Vector3[] = [];
@@ -117,9 +116,9 @@ const { label, variant = 'portrait', poster, class: className } = Astro.props;
 		// A point nearer to the camera looks larger: at depth z it grows by distance / (distance - z)
 		const distance = size.y * 2.5;
 		const halfWidth = (radius * distance) / (distance - radius);
-		// The height of the box always shows the same part of the body (head to about the waist),
-		// so the avatar keeps its size; the box takes the width the fit needs.
-		const frameHeight = size.y * (headOnly ? 0.22 : 0.48);
+		// The height of the box always shows the same part of the body (portrait: head to feet, with
+		// a little room below the soles), so the avatar keeps its size; the box takes the width the fit needs.
+		const frameHeight = headOnly ? size.y * 0.22 : top + size.y * 0.03;
 		const fit = (2 * halfWidth) / frameHeight;
 		let fittedHeight = 0;
 		// head only: the camera follows the head bone, so the idle clip never moves it out of the circle
@@ -261,7 +260,6 @@ const { label, variant = 'portrait', poster, class: className } = Astro.props;
 	}
 
 	.avatar--head .avatar__canvas {
-		mask-image: none;
 		opacity: 0;
 		transition: opacity 0.6s;
 	}
@@ -281,11 +279,6 @@ const { label, variant = 'portrait', poster, class: className } = Astro.props;
 
 	.avatar__canvas {
 		display: block;
-		/* the site fade (--fade in global.css), short: only the lower 20 %, opaque above it */
-		mask-image: linear-gradient(#000, #000), linear-gradient(to bottom, var(--fade));
-		mask-size: 100% 81%, 100% 20%; /* 1 % overlap: no seam from rounding */
-		mask-position: top, bottom;
-		mask-repeat: no-repeat;
 		inline-size: 100%;
 		block-size: 100%;
 	}
