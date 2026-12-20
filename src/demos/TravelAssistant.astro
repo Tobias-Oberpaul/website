@@ -2,8 +2,8 @@
 /**
  * Travel Assistant: the start screen of the real app (https://tobias-oberpaul.github.io/travel-assistant/),
  * rebuilt in its measures: the question, the chat bar with dictation and send, the example cards
- * stacked below it. The field takes text and focus, but nothing is sent: no function here, the
- * app itself is linked in the case study. The example photos come from the app.
+ * stacked below it. The field takes text and focus; sending opens the real app in a new tab
+ * with the sentence (?q=). The example photos come from the app.
  */
 import { withBase, type Lang } from '../i18n/utils';
 
@@ -50,7 +50,8 @@ const icons = {
 
 <div class="travel">
 	<p class="travel__title">{text.title}</p>
-	<form class="travel__field" data-travel-field>
+	<!-- sending opens the real app in a new tab, with the sentence (?q=) -->
+	<form class="travel__field" data-travel-field data-app={`https://tobias-oberpaul.github.io/travel-assistant/${lang}/`}>
 		<input class="travel__input" type="text" placeholder={text.placeholder} aria-label={text.field} autocomplete="off" />
 		<button type="button" class="travel__mic" aria-label={text.dictate}>
 			<svg viewBox="0 0 24 24" aria-hidden="true">{icons.mic.map((d) => <path d={d} />)}</svg>
@@ -76,9 +77,16 @@ const icons = {
 </div>
 
 <script>
-	// no function: sending does nothing; an example card types its sentence into the field, as in the app
+	// sending opens the real app in a new tab with the sentence; an example card types its
+	// sentence into the field, as in the app
 	document.addEventListener('submit', (event) => {
-		if ((event.target as Element).matches('[data-travel-field]')) event.preventDefault();
+		const form = event.target as HTMLFormElement;
+		if (!form.matches('[data-travel-field]')) return;
+		event.preventDefault();
+		const url = new URL(form.dataset.app!);
+		const text = form.querySelector<HTMLInputElement>('.travel__input')?.value.trim();
+		if (text) url.searchParams.set('q', text);
+		window.open(url, '_blank', 'noopener');
 	});
 	document.addEventListener('click', (event) => {
 		const card = (event.target as Element).closest<HTMLElement>('.travel__card');

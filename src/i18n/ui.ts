@@ -29,6 +29,8 @@ const en = {
 	'intro.work': 'View projects',
 
 	'about.title': 'About',
+	'about.events': 'Events and media, a selection',
+	'about.more': 'Show more',
 	'about.present': 'today',
 	'about.cv': 'Download CV (PDF)',
 	'cv.experience': 'Experience',
@@ -112,6 +114,8 @@ const de: Record<keyof typeof en, string> = {
 	'intro.work': 'Projekte ansehen',
 
 	'about.title': 'Über mich',
+	'about.events': 'Events und Medien, eine Auswahl',
+	'about.more': 'Mehr anzeigen',
 	'about.present': 'heute',
 	'about.cv': 'Lebenslauf herunterladen (PDF)',
 	'cv.experience': 'Berufserfahrung',

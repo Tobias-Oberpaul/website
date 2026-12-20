@@ -14,6 +14,8 @@ import CloudDialog from './CloudDialog.astro';
 import ProjectDialog from './ProjectDialog.astro';
 import { site } from '../config/site';
 import { logos, profile } from '../data/profile';
+import { cloudEvents } from '../data/cloud';
+import { Image } from 'astro:assets';
 import { localePath, otherLang, useTranslations, withBase, type Lang } from '../i18n/utils';
 import { getProjects, slugOf } from '../lib/projects';
 
@@ -36,6 +38,12 @@ const logoStyle = (organization: string) => {
 	const logo = logos.find((entry) => entry.name === organization);
 	return logo ? `--logo: url('${withBase(logo.src)}'); --ratio: ${logo.ratio}; --scale: ${logo.scale}` : undefined;
 };
+/*
+ * A few events from the cloud layer that matter for applications (rail sector, the award), so
+ * they are found without exploring; the rest stays in the cloud, reached by "Show more".
+ */
+const featured = ['2026-06-22_hack4rail_wien', '2025-06-23_hack4rail_bern', '2024_ux-logistics-klm-ns_amsterdam', '2025_ux-titans_book'];
+const events = featured.map((id) => cloudEvents(lang).find((event) => event.id === id)).filter((event) => !!event);
 const route = open ? `work/${openSlug}/` : cloudOpen ? 'explore/' : chatOpen ? 'chat/' : '';
 ---
 
@@ -159,6 +167,37 @@ const route = open ? `work/${openSlug}/` : cloudOpen ? 'explore/' : chatOpen ? '
 				</p>
 			</div>
 		</section>
+
+		<section class="container section events" aria-labelledby="events-title">
+			<h2 class="label" id="events-title">{t('about.events')}</h2>
+			<ul class="events__list" role="list">
+				{
+					events.map((event) => (
+						<li class="events__item">
+							{event.photos[0] && (
+								<Image class="events__photo" src={event.photos[0].image} alt={event.photos[0].alt} width={480} loading="lazy" />
+							)}
+							<p class="events__when" data-emphasis="low">
+								{[event.when, event.place].filter(Boolean).join(' · ')}
+							</p>
+							<p class="events__title">{event.title.replace(/\s*\(eds\..*\)$/, '')}</p>
+							<p class="events__role" data-emphasis="low">
+								{event.role}
+							</p>
+						</li>
+					))
+				}
+			</ul>
+			<p class="events__more" data-size="2xl">
+				<Button
+					href={localePath(lang, 'explore/')}
+					material="transparent"
+					data-project="explore"
+					aria-haspopup="dialog"
+					aria-controls="project-explore">{t('about.more')}</Button
+				>
+			</p>
+		</section>
 	</div>
 
 	<Fragment slot="overlays">
@@ -252,6 +291,46 @@ const route = open ? `work/${openSlug}/` : cloudOpen ? 'explore/' : chatOpen ? '
 	}
 
 	/* under the CV, in its column */
+	/* four events in a row, two on tablets, one on phones */
+	.events__list {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+		gap: var(--grouped-content-collections) var(--content-collection);
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.events__item p {
+		margin: 0;
+	}
+
+	.events__photo {
+		display: block;
+		inline-size: 100%;
+		block-size: auto;
+		aspect-ratio: 4 / 3;
+		margin-block-end: var(--base-size-300);
+		object-fit: cover;
+		border: var(--border-width) solid var(--border-enabled-decorative);
+		border-radius: var(--radius-300);
+	}
+
+	.events__when,
+	.events__role {
+		color: var(--text-enabled);
+		font-size: var(--font-size-small);
+		line-height: var(--line-height-small);
+	}
+
+	.events__title {
+		font-weight: var(--font-weight-bold);
+	}
+
+	.events__more {
+		margin: var(--grouped-content-collections) 0 0;
+	}
+
 	.about__cv {
 		grid-column: -2;
 		margin: calc(-1 * var(--grouped-content-elements)) 0 0;

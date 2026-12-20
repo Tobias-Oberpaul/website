@@ -98,7 +98,7 @@ const id = `project-${slug}`;
 					<dl class="highlights" aria-label={t('case.highlights')}>
 						{highlights.map((item) => (
 							<div class="highlights__item">
-								<dt class="highlights__value" data-number={/^[\d€$£]/.test(item.value) ? '' : undefined}>
+								<dt class="highlights__value" data-number={/[\d€$£]/.test(item.value) ? '' : undefined}>
 									{item.value}
 								</dt>
 								<dd class="highlights__label">{item.label}</dd>
