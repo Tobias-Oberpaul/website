@@ -158,13 +158,14 @@ const logoRatio = (() => {
 		inline-size: calc(1cap * var(--ratio));
 		background: var(--text-enabled);
 		mask: var(--logo) center / contain no-repeat;
+		/* never wider than the visible space from the title down to the summary (about 0.7em);
+		   a margin, not a gap: the empty link in between is a flex item as well */
+		margin-inline-end: 0.5em;
 	}
 
 	.project-card__title {
 		display: flex;
 		align-items: baseline;
-		/* the gap grows with the title */
-		gap: 0.4em;
 		margin: 0;
 		font-size: var(--font-size-h3);
 		line-height: var(--line-height-h3);
