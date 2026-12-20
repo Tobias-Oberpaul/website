@@ -187,6 +187,33 @@ const icons = {
 		outline-offset: 2px;
 	}
 
+	/* hover as in the app: a stronger edge on field and cards, a darker tint on the buttons */
+	.travel__field:hover,
+	.travel__card:hover {
+		border-color: rgb(from var(--text-enabled) r g b / 0.4);
+	}
+
+	.travel__mic:hover {
+		background: rgb(from var(--text-enabled) r g b / 0.12);
+	}
+
+	.travel__send:hover {
+		background: rgb(from var(--text-enabled) r g b / 0.82);
+	}
+
+	/* opaque: the cards lie on top of each other */
+	.travel__card:hover {
+		background: color-mix(in srgb, var(--text-enabled) 5%, var(--background-enabled));
+	}
+
+	.travel__field,
+	.travel__mic,
+	.travel__send {
+		transition:
+			border-color 0.15s,
+			background-color 0.15s;
+	}
+
 	.travel svg {
 		inline-size: 1.125em;
 		block-size: 1.125em;
@@ -230,7 +257,10 @@ const icons = {
 		cursor: pointer;
 		transform-origin: top center;
 		transform: translateY(calc(var(--i) * var(--peek))) scale(calc(1 - var(--i) * 0.04));
-		transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+		transition:
+			transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1),
+			border-color 0.15s,
+			background-color 0.15s;
 	}
 
 	.travel__stack:hover .travel__card,

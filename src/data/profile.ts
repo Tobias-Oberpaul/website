@@ -27,7 +27,8 @@ export interface Logo {
 export type Part = string | { text: string; project: string };
 
 export interface Profile {
-	intro: { title: string; text: string };
+	/** topline: the current role */
+	intro: { role: string; title: string; text: string };
 	about: Part[][];
 	experience: Experience[];
 }
@@ -51,6 +52,7 @@ const experience: Experience[] = [
 export const profile: Record<Lang, Profile> = {
 	en: {
 		intro: {
+			role: 'Lead DB UX at Deutsche Bahn',
 			title: 'Understanding complexity. Designing simplicity.',
 			text: 'From individual interactions to complex product ecosystems, I connect design, technology and systemic thinking.',
 		},
@@ -67,6 +69,7 @@ export const profile: Record<Lang, Profile> = {
 	},
 	de: {
 		intro: {
+			role: 'Lead DB UX bei der Deutschen Bahn',
 			title: 'Komplexes verstehen. Einfache Lösungen gestalten.',
 			text: 'Von einzelnen Interaktionen bis hin zu komplexen Produktökosystemen verbinde ich Design, Technologie und systemisches Denken.',
 		},

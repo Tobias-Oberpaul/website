@@ -16,6 +16,8 @@ const projects = defineCollection({
 		/** professional: my job; collaborative: with another team; independent: my own exploration */
 		type: z.enum(['professional', 'collaborative', 'independent']),
 		organization: z.string().optional(),
+		/** mark of the product or organization in public/logos/, drawn in the text color on the tile */
+		logo: z.string().optional(),
 		role: z.string(),
 		period: z.string(),
 		/** the whole project in a few sentences, shown first in the overlay */

@@ -61,6 +61,7 @@ Observation (screenshots of the three references, 19 Dec 2026): one large statem
 - One width per context, no jumps: on the one-pager the projects and the about section use the full content width, the about section in two columns (portrait and text, CV) under the same small label as the projects. In a project overlay every element (text, results, preview, figures) has the width of the text column, 44rem.
 - In the about text, "digital" and "physical products" link to the Travel Assistant and the AI Companion: the claim and its proof.
 - Past the middle of the page the color mode steps on by one (light, dark, display), back above it returns; only shown, not stored. It switches instantly, all at once, like the buttons in the header (a view transition left a ghost while scrolling, a color fade changed elements one after the other). `?mode=light|dark|display` in the URL sets the mode for the visit without storing it; the language switch keeps it.
+- Hero topline: the current role ("Lead DB UX bei der Deutschen Bahn"), quiet, above the claim (Tobias, 19 Dec 2026).
 - Hero: each sentence of the title on its own line (wraps balanced on phones).
 - The DB tile shows its measured numbers (66, 1,4 Mio.+, 16,2 Mio. €) under the summary, the statements stay in the overlay; hidden on phones. Request from a review Tobias forwarded (19 Dec 2026).
 - CV download (PDF) under the experience list, shown only when `public/cv/tobias-oberpaul-cv.pdf` exists. Not published yet: the CV in `.references/` contains the home address and phone number; waiting for Tobias' decision.

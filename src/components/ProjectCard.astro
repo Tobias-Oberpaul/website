@@ -10,7 +10,7 @@
 import UiPreview from './UiPreview.astro';
 import { demos } from '../demos';
 import { bareDemos } from '../demos/keys';
-import { localePath, useTranslations, type Lang } from '../i18n/utils';
+import { localePath, useTranslations, withBase, type Lang } from '../i18n/utils';
 import { slugOf, type Project } from '../lib/projects';
 
 interface Props {
@@ -19,7 +19,7 @@ interface Props {
 }
 const { project, lang } = Astro.props;
 const t = useTranslations(lang);
-const { title, summary, demo, highlights = [] } = project.data;
+const { title, summary, demo, logo, highlights = [] } = project.data;
 // measured results already on the tile (only numbers, the statements stay in the overlay)
 const numbers = highlights.filter((item) => /^[\d€$£]/.test(item.value));
 const slug = slugOf(project);
@@ -27,8 +27,9 @@ const Demo = demos[demo];
 ---
 
 <article class="project-card">
-	<UiPreview label={`${title}: ${t('work.preview')}`} ratio="var(--card-ratio)" bare={bareDemos.includes(demo)}>
+	<UiPreview label={`${title}: ${t('work.preview')}`} ratio="var(--card-ratio)" bare={bareDemos.includes(demo)} split={bareDemos.includes(demo)}>
 		<Fragment slot="header">
+			{logo && <span class="project-card__logo" aria-hidden="true" style={`--logo: url('${withBase(logo)}')`} />}
 			<h3 class="project-card__title">
 				<a
 					class="project-card__link"
@@ -74,7 +75,10 @@ const Demo = demos[demo];
 		});
 		card.addEventListener('pointerleave', hide);
 		// into an iframe (the companion) the card gets no more pointer events
-		card.addEventListener('pointerout', (event) => !event.relatedTarget && hide());
+		card.addEventListener('pointerout', (event) => {
+			const to = event.relatedTarget as Element | null;
+			if (!to || to.closest('.companion-3d, iframe')) hide();
+		});
 		card.addEventListener('pointerdown', hide);
 
 		// title and description can be selected: after selecting, the click does not open the
@@ -133,6 +137,16 @@ const Demo = demos[demo];
 
 	.project-card :global(.ui-preview__panel :is(button, input, select, textarea, a, label, p, h1, h2, h3, h4, li, time, .modes__card)) {
 		pointer-events: auto;
+	}
+
+	/* the mark of the product, in the text color (mask), above the title */
+	.project-card__logo {
+		display: block;
+		inline-size: var(--base-size-800);
+		block-size: var(--base-size-800);
+		margin-block-end: var(--base-size-400);
+		background: var(--text-enabled);
+		mask: var(--logo) left center / contain no-repeat;
 	}
 
 	.project-card__title {

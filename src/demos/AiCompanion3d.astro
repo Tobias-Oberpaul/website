@@ -79,7 +79,8 @@ const label = {
 		block-size: 100%;
 		border: 0;
 		background: transparent;
-		/* matches the frame's own color-scheme in every site mode, so it stays transparent */
-		color-scheme: normal;
+		/* explicitly light like the embedded page, in every site mode: with different schemes the
+		   browser paints the frame opaque ("normal" followed the page and turned dark) */
+		color-scheme: light;
 	}
 </style>

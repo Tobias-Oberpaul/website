@@ -17,14 +17,16 @@ interface Props {
 	wide?: boolean;
 	/** the content brings its own frame (a device): no window panel, it fills the stage */
 	bare?: boolean;
+	/** header left, content right (wide frames with a device); stacked below 48em */
+	split?: boolean;
 }
-const { label, size = 'sm', ratio = '4/3', wide = false, bare = false } = Astro.props;
+const { label, size = 'sm', ratio = '4/3', wide = false, bare = false, split = false } = Astro.props;
 // optional text above the UI, inside the frame (the project tile: title and description)
 const hasHeader = Astro.slots.has('header');
 ---
 
 <div
-	class:list={['ui-preview', { 'ui-preview--wide': wide }]}
+	class:list={['ui-preview', { 'ui-preview--wide': wide, 'ui-preview--split': split }]}
 	role="group"
 	aria-label={label}
 	data-material="filled-2"
@@ -114,6 +116,17 @@ const hasHeader = Astro.slots.has('header');
 
 	.ui-preview__header + .ui-preview__stage .ui-preview__panel {
 		inset-block-start: 0;
+	}
+
+	@media (width >= 48em) {
+		.ui-preview--split {
+			flex-direction: row;
+		}
+
+		.ui-preview--split .ui-preview__header {
+			flex: 0 0 38%;
+			padding-inline-end: 0;
+		}
 	}
 
 	/* a device fills the stage; it lies above the card link like the panel */
