@@ -12,6 +12,16 @@ interface Props {
 	size: 'sm' | 'md';
 }
 const { lang } = Astro.props;
+
+/**
+ * A tag the app makes from part of an example while it types it: `s` is the typed text, `l` the
+ * label (a date gets its label in the browser: `d` days from today or the next weekday `w`),
+ * `r` the role icon, `a` how many characters after `s` the app tags it (none: once the sentence
+ * is complete). Read off the live app.
+ */
+type Tag = { k: 'date' | 'time' | 'station' | 'people' | 'option'; s: string; l?: string; d?: number; w?: number; r?: 'abfahrt' | 'ankunft'; a?: number };
+type Segment = string | Tag;
+const plain = (segments: Segment[]) => segments.map((x) => (typeof x === 'string' ? x : x.s)).join('');
 const text = {
 	en: {
 		title: 'Where would you like to go?',
@@ -21,10 +31,47 @@ const text = {
 		send: 'Send message',
 		examples: 'Examples to try',
 		cards: [
-			{ label: 'Route and time', text: 'Tomorrow at 9 from Berlin to Munich', image: 'muenchen' },
-			{ label: 'With arrival time', text: 'On Friday from Hamburg to Vienna, arriving by 6 pm', image: 'wien' },
-			{ label: 'With travellers and a wish', text: 'Two of us with my daughter (8) to Cologne, no changes', image: 'koeln' },
-		],
+			{
+				label: 'Route and time',
+				image: 'muenchen',
+				segments: [
+					{ k: 'date', s: 'Tomorrow', d: 1, a: 1 },
+					' at ',
+					{ k: 'time', s: '9', l: '09:00', r: 'abfahrt', a: 2 },
+					' from ',
+					{ k: 'station', s: 'Berlin', l: 'Berlin Hbf', a: 3 },
+					' to ',
+					{ k: 'station', s: 'Munich', l: 'München Hbf' },
+				],
+			},
+			{
+				label: 'With arrival time',
+				image: 'wien',
+				segments: [
+					'On ',
+					{ k: 'date', s: 'Friday', w: 5, a: 1 },
+					' from ',
+					{ k: 'station', s: 'Hamburg', l: 'Hamburg Hbf', a: 2 },
+					' to ',
+					{ k: 'station', s: 'Vienna', l: 'Wien Hbf', a: 1 },
+					', arriving by ',
+					{ k: 'time', s: '6 pm', l: '18:00', r: 'ankunft' },
+				],
+			},
+			{
+				label: 'With travellers and a wish',
+				image: 'koeln',
+				segments: [
+					{ k: 'people', s: 'Two of us', l: 'two of us', a: 1 },
+					' with ',
+					{ k: 'people', s: 'my daughter (8)', l: 'daughter (6–14)', a: 2 },
+					' to ',
+					{ k: 'station', s: 'Cologne', l: 'Köln Hbf', a: 1 },
+					', ',
+					{ k: 'option', s: 'no changes', l: 'no changes' },
+				],
+			},
+		] as { label: string; image: string; segments: Segment[] }[],
 	},
 	de: {
 		title: 'Wohin möchtest du reisen?',
@@ -34,10 +81,47 @@ const text = {
 		send: 'Nachricht senden',
 		examples: 'Beispiele zum Ausprobieren',
 		cards: [
-			{ label: 'Strecke und Zeit', text: 'Morgen um 9 von Berlin nach München', image: 'muenchen' },
-			{ label: 'Mit Ankunftszeit', text: 'Am Freitag von Hamburg nach Wien, ankommen bis 18 Uhr', image: 'wien' },
-			{ label: 'Mit Reisenden und Wunsch', text: 'Zu zweit mit meiner Tochter (8) nach Köln, ohne Umstieg', image: 'koeln' },
-		],
+			{
+				label: 'Strecke und Zeit',
+				image: 'muenchen',
+				segments: [
+					{ k: 'date', s: 'Morgen', d: 1, a: 1 },
+					' um ',
+					{ k: 'time', s: '9', l: '09:00', r: 'abfahrt', a: 2 },
+					' von ',
+					{ k: 'station', s: 'Berlin', l: 'Berlin Hbf', a: 3 },
+					' nach ',
+					{ k: 'station', s: 'München', l: 'München Hbf' },
+				],
+			},
+			{
+				label: 'Mit Ankunftszeit',
+				image: 'wien',
+				segments: [
+					'Am ',
+					{ k: 'date', s: 'Freitag', w: 5, a: 1 },
+					' von ',
+					{ k: 'station', s: 'Hamburg', l: 'Hamburg Hbf', a: 3 },
+					' nach ',
+					{ k: 'station', s: 'Wien', l: 'Wien Hbf', a: 1 },
+					', ankommen bis ',
+					{ k: 'time', s: '18 Uhr', l: '18:00', r: 'ankunft' },
+				],
+			},
+			{
+				label: 'Mit Reisenden und Wunsch',
+				image: 'koeln',
+				segments: [
+					{ k: 'people', s: 'Zu zweit', l: 'zu zweit', a: 1 },
+					' mit ',
+					{ k: 'people', s: 'meiner Tochter (8)', l: 'Tochter (6–14)', a: 2 },
+					' nach ',
+					{ k: 'station', s: 'Köln', l: 'Köln Hbf', a: 1 },
+					', ',
+					{ k: 'option', s: 'ohne Umstieg', l: 'ohne Umstieg' },
+				],
+			},
+		] as { label: string; image: string; segments: Segment[] }[],
 	},
 }[lang];
 // stroke icons of the app (24 x 24, stroke 2)
@@ -48,11 +132,21 @@ const icons = {
 };
 ---
 
-<div class="travel">
+<div class="travel" data-lang={lang}>
 	<p class="travel__title">{text.title}</p>
 	<!-- sending opens the real app in a new tab, with the sentence (?q=) -->
 	<form class="travel__field" data-travel-field data-app={`https://tobias-oberpaul.github.io/travel-assistant/${lang}/`}>
-		<input class="travel__input" type="text" placeholder={text.placeholder} aria-label={text.field} autocomplete="off" />
+		<!-- editable like the app's field: an example types into it and becomes tags -->
+		<div
+			class="travel__input"
+			contenteditable="true"
+			role="textbox"
+			aria-multiline="false"
+			aria-label={text.field}
+			aria-placeholder={text.placeholder}
+			data-placeholder={text.placeholder}
+			data-empty
+			spellcheck="false"></div>
 		<button type="button" class="travel__mic" aria-label={text.dictate}>
 			<svg viewBox="0 0 24 24" aria-hidden="true">{icons.mic.map((d) => <path d={d} />)}</svg>
 		</button>
@@ -63,13 +157,13 @@ const icons = {
 	<div class="travel__stack" role="group" aria-label={text.examples} style={`--n: ${text.cards.length}`}>
 		{
 			text.cards.map((card, i) => (
-				<button type="button" class="travel__card" style={`--i: ${i}`} data-example={card.text}>
+				<button type="button" class="travel__card" style={`--i: ${i}`} data-example={JSON.stringify(card.segments)}>
 					<img class="travel__image" src={withBase(`work/travel-assistant/examples/${card.image}.jpg`)} alt="" width="38" height="38" loading="lazy" decoding="async" />
 					<span class="travel__label">
 						<svg viewBox="0 0 24 24" aria-hidden="true">{icons.play.map((d) => <path d={d} />)}</svg>
 						{card.label}
 					</span>
-					<span class="travel__text">{card.text}</span>
+					<span class="travel__text">{plain(card.segments)}</span>
 				</button>
 			))
 		}
@@ -79,21 +173,155 @@ const icons = {
 <script>
 	// sending opens the real app in a new tab with the sentence; an example card types its
 	// sentence into the field, as in the app
+	type Tag = { k: string; s: string; l?: string; d?: number; w?: number; r?: 'abfahrt' | 'ankunft'; a?: number };
+	type Segment = string | Tag;
+
+	const svg = (paths: string[]) =>
+		`<svg viewBox="0 0 24 24" aria-hidden="true">${paths.map((d) => `<path d="${d}"></path>`).join('')}</svg>`;
+	// the app's tag icons: departure and arrival, and the chevron of its picker
+	const roles = {
+		abfahrt: svg(['M4 4v16', 'M8 12h12', 'm15 7 5 5-5 5']),
+		ankunft: svg(['M20 4v16', 'M4 12h12', 'm11 7 5 5-5 5']),
+	};
+	const chevron = svg(['m6 9 6 6 6-6']);
+
+	/** the app's short date: "Mon, 21 Dec" / "Mo, 21.12." */
+	const dateLabel = (tag: Tag, lang: string) => {
+		const date = new Date();
+		const days = tag.w === undefined ? (tag.d ?? 0) : (tag.w - date.getDay() + 7) % 7;
+		date.setDate(date.getDate() + days);
+		if (lang === 'de') {
+			const pad = (n: number) => String(n).padStart(2, '0');
+			return `${['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'][date.getDay()]}, ${pad(date.getDate())}.${pad(date.getMonth() + 1)}.`;
+		}
+		return `${date.toLocaleDateString('en-GB', { weekday: 'short' })}, ${date.getDate()} ${date.toLocaleDateString('en-GB', { month: 'short' })}`;
+	};
+
+	const tagElement = (tag: Tag, lang: string) => {
+		const element = document.createElement('span');
+		element.className = `travel__tag travel__tag--${tag.k} travel__tag--fresh`;
+		element.contentEditable = 'false';
+		element.dataset.source = tag.s;
+		const label = tag.k === 'date' ? dateLabel(tag, lang) : (tag.l ?? tag.s);
+		element.innerHTML = `<span class="travel__tag-body">${tag.r ? `<span class="travel__tag-role">${roles[tag.r]}</span>` : ''}<span></span>${chevron}</span>`;
+		element.querySelector('.travel__tag-body > span:not([class])')!.textContent = label;
+		return element;
+	};
+
+	/** the sentence in the field, with the typed words in place of the tags */
+	const sentence = (input: HTMLElement) =>
+		[...input.childNodes].map((node) => (node instanceof HTMLElement ? (node.dataset.source ?? node.textContent) : node.textContent)).join('');
+
+	const placeCaretAtEnd = (input: HTMLElement) => {
+		const range = document.createRange();
+		range.selectNodeContents(input);
+		range.collapse(false);
+		const selection = getSelection();
+		selection?.removeAllRanges();
+		selection?.addRange(range);
+	};
+
+	const updateEmpty = (input: HTMLElement) => {
+		const empty = !input.textContent && !input.querySelector('.travel__tag');
+		if (empty) input.replaceChildren();
+		input.toggleAttribute('data-empty', empty);
+	};
+
+	const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+	// a newer example, or the user's own typing, stops the one being typed
+	const tokens = new WeakMap<HTMLElement, number>();
+
+	/**
+	 * As in the app: the field is cleared, then the sentence is typed character by character
+	 * (70 ms after a space, 28 to 68 ms otherwise); each part becomes its tag a few characters
+	 * later, the last part 90 ms after the sentence is complete.
+	 */
+	const play = async (input: HTMLElement, segments: Segment[], lang: string) => {
+		const token = (tokens.get(input) ?? 0) + 1;
+		tokens.set(input, token);
+		const live = () => tokens.get(input) === token;
+		input.replaceChildren();
+		updateEmpty(input);
+		input.focus({ preventScroll: true });
+		placeCaretAtEnd(input);
+
+		// where each tag's text lies in the sentence and after how many characters it is tagged
+		const full = segments.map((x) => (typeof x === 'string' ? x : x.s)).join('');
+		const tags: { tag: Tag; start: number; at: number }[] = [];
+		let offset = 0;
+		for (const x of segments) {
+			if (typeof x !== 'string') tags.push({ tag: x, start: offset, at: x.a === undefined ? Infinity : offset + x.s.length + x.a });
+			offset += typeof x === 'string' ? x.length : x.s.length;
+		}
+
+		// the text after the last tag; `nodeStart` is where it begins in the sentence
+		let tail = document.createTextNode('');
+		let nodeStart = 0;
+		const tagUpTo = (typed: number) => {
+			for (const entry of tags) {
+				if (entry.at > typed || entry.start < nodeStart) continue;
+				const after = tail.splitText(entry.start - nodeStart);
+				const rest = after.splitText(entry.tag.s.length);
+				after.replaceWith(tagElement(entry.tag, lang));
+				tail = rest;
+				nodeStart = entry.start + entry.tag.s.length;
+			}
+			placeCaretAtEnd(input);
+		};
+
+		await sleep(250);
+		if (!live()) return;
+		input.append(tail);
+		for (let i = 0; i < full.length; i++) {
+			if (!live()) return;
+			tail.appendData(full[i]);
+			updateEmpty(input);
+			tagUpTo(i + 1);
+			await sleep(full[i] === ' ' ? 70 : 28 + Math.random() * 40);
+		}
+		await sleep(90);
+		if (!live()) return;
+		tagUpTo(Infinity);
+	};
+
 	document.addEventListener('submit', (event) => {
 		const form = event.target as HTMLFormElement;
 		if (!form.matches('[data-travel-field]')) return;
 		event.preventDefault();
 		const url = new URL(form.dataset.app!);
-		const text = form.querySelector<HTMLInputElement>('.travel__input')?.value.trim();
+		const input = form.querySelector<HTMLElement>('.travel__input');
+		const text = input ? sentence(input).trim() : '';
 		if (text) url.searchParams.set('q', text);
 		window.open(url, '_blank', 'noopener');
 	});
 	document.addEventListener('click', (event) => {
 		const card = (event.target as Element).closest<HTMLElement>('.travel__card');
-		const input = card?.closest('.travel')?.querySelector<HTMLInputElement>('.travel__input');
-		if (!card || !input) return;
-		input.value = card.dataset.example ?? '';
-		input.focus();
+		const travel = card?.closest<HTMLElement>('.travel');
+		const input = travel?.querySelector<HTMLElement>('.travel__input');
+		if (!card || !travel || !input) return;
+		play(input, JSON.parse(card.dataset.example ?? '[]'), travel.dataset.lang ?? 'en');
+	});
+
+	// the field holds one line of plain text: Enter sends, pasting drops formatting
+	document.addEventListener('keydown', (event) => {
+		const input = (event.target as Element).closest?.<HTMLElement>('.travel__input');
+		if (!input || event.key !== 'Enter' || event.isComposing) return;
+		event.preventDefault();
+		input.closest('form')?.requestSubmit();
+	});
+	document.addEventListener('paste', (event) => {
+		const input = (event.target as Element).closest?.<HTMLElement>('.travel__input');
+		if (!input) return;
+		event.preventDefault();
+		document.execCommand('insertText', false, (event.clipboardData?.getData('text/plain') ?? '').replace(/\s+/g, ' '));
+	});
+	document.addEventListener('beforeinput', (event) => {
+		const input = (event.target as Element).closest?.<HTMLElement>('.travel__input');
+		if (input) tokens.set(input, (tokens.get(input) ?? 0) + 1);
+	});
+	document.addEventListener('input', (event) => {
+		const input = (event.target as Element).closest?.<HTMLElement>('.travel__input');
+		if (input) updateEmpty(input);
 	});
 </script>
 
@@ -156,27 +384,122 @@ const icons = {
 		color: var(--text-enabled);
 	}
 
-	.travel__field:has(.travel__input:focus-visible) {
+	/* as in the app, the frame lights up whenever the text is focused, also after an example */
+	.travel__field:has(.travel__input:focus) {
 		outline: 2px solid var(--focus-color);
 		outline-offset: 2px;
 	}
 
+	/* the app's editor: 12 px 8 px 12 px 20 px around a 28 px line, at most 200 px high */
 	.travel__input {
+		position: relative;
 		flex: 1;
 		min-inline-size: 0;
-		block-size: 3.25em;
-		padding: 0 0.5em 0 1.25em;
-		border: 0;
-		background: none;
-		color: inherit;
-		font: inherit;
-		font-size: 1em;
+		min-block-size: 3.25em;
+		max-block-size: 12.5em;
+		overflow-y: auto;
+		padding: 0.75em 0.5em 0.75em 1.25em;
+		line-height: 1.75;
+		white-space: pre-wrap;
+		word-break: break-word;
 		outline: none;
+		caret-color: var(--text-enabled);
 	}
 
-	.travel__input::placeholder {
+	.travel__input[data-empty]::before {
+		content: attr(data-placeholder);
+		position: absolute;
+		max-inline-size: calc(100% - 1.75em);
+		overflow: hidden;
+		white-space: nowrap;
+		text-overflow: ellipsis;
 		color: var(--text-enabled);
 		opacity: var(--opacity-low-emphasis);
+		pointer-events: none;
+	}
+
+	/*
+	 * The app's tags, created by the script (hence global): colored by kind, with the role icon
+	 * of a time and the picker's chevron; 15 px text, padding 0 6 px 0 10 px, 14 px icons.
+	 */
+	.travel__input :global(.travel__tag) {
+		--tag-bg: light-dark(#eceef1, #2c2d31);
+		--tag-fg: light-dark(#3a3d44, #d0d2d7);
+		display: inline-block;
+		margin: 0 1px;
+		vertical-align: baseline;
+		user-select: none;
+	}
+
+	.travel__input :global(.travel__tag--station) {
+		--tag-bg: light-dark(#e3eefc, #1b3152);
+		--tag-fg: light-dark(#0b4fa8, #9fc5ff);
+	}
+
+	.travel__input :global(.travel__tag--date) {
+		--tag-bg: light-dark(#fde6dc, #40241a);
+		--tag-fg: light-dark(#8a3510, #ffb696);
+	}
+
+	.travel__input :global(.travel__tag--time) {
+		--tag-bg: light-dark(#ddf3e2, #17331f);
+		--tag-fg: light-dark(#146b2e, #8edca6);
+	}
+
+	.travel__input :global(.travel__tag--people) {
+		--tag-bg: light-dark(#ece6fb, #2c2549);
+		--tag-fg: light-dark(#5131a3, #c8b8ff);
+	}
+
+	.travel__input :global(.travel__tag-body) {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.1333em;
+		padding: 0 0.4em 0 0.6667em;
+		border: 1px solid transparent;
+		border-radius: var(--radius-full);
+		background: var(--tag-bg);
+		color: var(--tag-fg);
+		font-size: 0.9375em;
+		font-weight: var(--font-weight-medium, 500);
+		line-height: 1.55;
+	}
+
+	.travel__input :global(.travel__tag svg) {
+		inline-size: 0.9333em;
+		block-size: 0.9333em;
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 2.25;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+	}
+
+	.travel__input :global(.travel__tag-body > svg) {
+		opacity: 0.65;
+	}
+
+	.travel__input :global(.travel__tag-role) {
+		display: inline-flex;
+		margin-inline-end: 0.2em;
+		opacity: 0.8;
+	}
+
+	.travel__input :global(.travel__tag--fresh .travel__tag-body) {
+		animation: travel-tag-in 0.45s ease-out;
+	}
+
+	@keyframes travel-tag-in {
+		0% {
+			transform: scale(0.92);
+			filter: brightness(1.12) saturate(1.4);
+		}
+		60% {
+			transform: scale(1.03);
+		}
+		100% {
+			transform: none;
+		}
 	}
 
 	.travel__mic,
@@ -266,6 +589,14 @@ const icons = {
 		opacity: 1;
 	}
 
+	/*
+	 * Stacked, the cards behind show only a thin edge: too small a target (WCAG 2.5.8). They take
+	 * the pointer only once the fan is open (hover on the stack, or focus).
+	 */
+	.travel__stack:not(:hover, :focus-within) .travel__card:not(:first-child) {
+		pointer-events: none;
+	}
+
 	.travel__card {
 		position: absolute;
 		inset: 0 0 auto;
@@ -351,6 +682,10 @@ const icons = {
 		.travel__card,
 		.travel__card > * {
 			transition: none;
+		}
+
+		.travel__input :global(.travel__tag--fresh .travel__tag-body) {
+			animation: none;
 		}
 	}
 </style>
