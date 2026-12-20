@@ -19,7 +19,9 @@ interface Props {
 }
 const { project, lang } = Astro.props;
 const t = useTranslations(lang);
-const { title, summary, demo } = project.data;
+const { title, summary, demo, highlights = [] } = project.data;
+// measured results already on the tile (only numbers, the statements stay in the overlay)
+const numbers = highlights.filter((item) => /^[\d€$£]/.test(item.value));
 const slug = slugOf(project);
 const Demo = demos[demo];
 ---
@@ -39,6 +41,18 @@ const Demo = demos[demo];
 				<span class="project-card__text" aria-hidden="true">{title}</span>
 			</h3>
 			<p class="project-card__summary project-card__text" data-emphasis="low">{summary}</p>
+			{
+				numbers.length > 0 && (
+					<dl class="project-card__numbers project-card__text">
+						{numbers.map((item) => (
+							<div>
+								<dt>{item.value}</dt>
+								<dd data-emphasis="low">{item.label}</dd>
+							</div>
+						))}
+					</dl>
+				)
+			}
 		</Fragment>
 		<Demo lang={lang} size="sm" />
 	</UiPreview>
@@ -151,6 +165,37 @@ const Demo = demos[demo];
 	.project-card__summary {
 		margin: var(--base-size-100) 0 0;
 		color: var(--text-enabled);
+	}
+
+	.project-card__numbers {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--base-size-200) var(--grouped-content-collections);
+		margin: var(--grouped-content-elements) 0 0;
+	}
+
+	/* on a phone the tile has no room for them; the overlay shows them */
+	@media (width < 48em) {
+		.project-card__numbers {
+			display: none;
+		}
+	}
+
+	.project-card__numbers div {
+		max-inline-size: 14rem;
+	}
+
+	.project-card__numbers dt {
+		font-size: var(--font-size-h5);
+		line-height: var(--line-height-h5);
+		font-variant-numeric: tabular-nums;
+	}
+
+	.project-card__numbers dd {
+		margin: 0;
+		color: var(--text-enabled);
+		font-size: var(--font-size-small);
+		line-height: var(--line-height-small);
 	}
 
 	/* above the stretched link, so the text can be selected; a click still opens the project */

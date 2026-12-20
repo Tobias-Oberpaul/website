@@ -92,21 +92,16 @@ document.addEventListener('click', (event) => {
 });
 
 /*
- * The step at the middle of the page. The colors fade in place (data-mode-fading, global.css);
- * no view transition: its snapshot stood still while the page scrolled on, a ghost of the content.
+ * The step at the middle of the page: the same instant switch as the buttons in the header, all
+ * at once. No view transition (its still snapshot looked like a ghost while scrolling) and no
+ * color fade (elements with their own transitions changed one after the other).
  */
-let fading = 0;
 const onScroll = () => {
 	const page = document.documentElement;
 	page.toggleAttribute('data-scrolled', scrollY > 0);
 	const past = scrollY + innerHeight / 2 > page.scrollHeight / 2;
 	if (past === shifted || page.scrollHeight <= innerHeight * 1.5) return;
 	shifted = past;
-	if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-		page.setAttribute('data-mode-fading', '');
-		clearTimeout(fading);
-		fading = window.setTimeout(() => page.removeAttribute('data-mode-fading'), 400);
-	}
 	apply(shifted || chosen ? shown() : null);
 	render();
 };

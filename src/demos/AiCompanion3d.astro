@@ -22,8 +22,19 @@ const label = {
 ---
 
 <div class="companion-3d">
+	<!-- the same companion as a still image until the 3D frame stands in the same pose: no jump -->
+	<img class="companion-3d__poster" src={withBase('aic/poster.webp')} alt="" loading="lazy" decoding="async" />
 	<iframe class="companion-3d__frame" src={withBase(`aic/embed.html?lang=${lang}`)} title={label} loading="lazy"></iframe>
 </div>
+
+<script>
+	addEventListener('message', (event) => {
+		if (event.data !== 'aic-ready') return;
+		for (const frame of document.querySelectorAll<HTMLIFrameElement>('.companion-3d__frame')) {
+			if (frame.contentWindow === event.source) frame.parentElement!.dataset.ready = '';
+		}
+	});
+</script>
 
 <style>
 	/* a square around the device: beside it the tile takes the click and opens the project */
@@ -36,11 +47,39 @@ const label = {
 		translate: -50%;
 	}
 
+	.companion-3d__poster,
+	.companion-3d__frame {
+		position: absolute;
+		inset: 0;
+	}
+
+	.companion-3d__poster {
+		inline-size: 100%;
+		block-size: 100%;
+		object-fit: contain;
+		pointer-events: none;
+	}
+
+	/* the frame takes the pointer from the start; it only becomes visible once it is drawn */
+	.companion-3d__frame {
+		opacity: 0;
+	}
+
+	.companion-3d[data-ready] .companion-3d__frame {
+		opacity: 1;
+	}
+
+	.companion-3d[data-ready] .companion-3d__poster {
+		visibility: hidden;
+	}
+
 	.companion-3d__frame {
 		display: block;
 		inline-size: 100%;
 		block-size: 100%;
 		border: 0;
 		background: transparent;
+		/* matches the frame's own color-scheme in every site mode, so it stays transparent */
+		color-scheme: normal;
 	}
 </style>

@@ -23,7 +23,9 @@
 				margin: 0;
 				block-size: 100%;
 				background: transparent;
-				color-scheme: light dark;
+				/* the same as the iframe element: with a different scheme the browser paints the
+				   frame opaque (white or black) instead of transparent */
+				color-scheme: normal;
 				overflow: hidden;
 			}
 			#case-stage {
@@ -63,5 +65,19 @@
 			</div>
 		</div>
 		<script type="module" src="preview.js?v=32bb9569c0e8598ccb03"></script>
+		<script>
+			// tell the page when the companion stands in its pose, so it can swap its poster image
+			// for this frame without a jump: the status hides after mounting, the pose follows
+			const status = document.getElementById('case-status');
+			const ready = () => {
+				setTimeout(() => requestAnimationFrame(() => requestAnimationFrame(() => parent.postMessage('aic-ready', '*'))), 600);
+			};
+			new MutationObserver((_, observer) => {
+				if (status.hidden) {
+					observer.disconnect();
+					ready();
+				}
+			}).observe(status, { attributes: true, attributeFilter: ['hidden'] });
+		</script>
 	</body>
 </html>

@@ -15,6 +15,8 @@ import { site } from '../config/site';
 import { logos, profile } from '../data/profile';
 import { localePath, otherLang, useTranslations, withBase, type Lang } from '../i18n/utils';
 import { getProjects, slugOf } from '../lib/projects';
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 
 interface Props {
 	lang: Lang;
@@ -34,6 +36,9 @@ const logoStyle = (organization: string) => {
 	const logo = logos.find((entry) => entry.name === organization);
 	return logo ? `--logo: url('${withBase(logo.src)}'); --ratio: ${logo.ratio}; --scale: ${logo.scale}` : undefined;
 };
+// the CV as PDF beside the experience, only once the file is in public/ (it is not in git by default)
+const cvFile = 'cv/tobias-oberpaul-cv.pdf';
+const hasCv = existsSync(join(process.cwd(), 'public', cvFile));
 const route = open ? `work/${openSlug}/` : cloudOpen ? 'explore/' : '';
 ---
 
@@ -46,7 +51,14 @@ const route = open ? `work/${openSlug}/` : cloudOpen ? 'explore/' : '';
 >
 	<div data-home={localePath(lang)} data-home-title={site.name} data-alternate-home={localePath(otherLang(lang))}>
 		<section class="container intro" aria-labelledby="intro-title">
-			<h1 class="intro__title" id="intro-title">{intro.title}</h1>
+			<h1 class="intro__title" id="intro-title">
+				{
+					// every sentence on its own line
+					intro.title.split(/(?<=\.)\s+/).map((sentence) => (
+						<span class="intro__line">{sentence}</span>
+					))
+				}
+			</h1>
 			<p class="intro__text" data-emphasis="low">{intro.text}</p>
 			<!-- two ways in: the work first, the person second -->
 			<p class="intro__actions" data-size="2xl">
@@ -118,6 +130,15 @@ const route = open ? `work/${openSlug}/` : cloudOpen ? 'explore/' : '';
 						))
 					}
 				</ol>
+				{
+					hasCv && (
+						<p class="about__cv" data-size="lg">
+							<Button href={withBase(cvFile)} material="outlined" download="Tobias-Oberpaul-CV.pdf">
+								{t('about.cv')}
+							</Button>
+						</p>
+					)
+				}
 			</div>
 		</section>
 	</div>
@@ -143,10 +164,15 @@ const route = open ? `work/${openSlug}/` : cloudOpen ? 'explore/' : '';
 	}
 
 	.intro__title {
-		max-inline-size: 18ch;
 		margin-block-end: var(--grouped-content-collections);
 		font-weight: var(--font-weight-regular);
 		letter-spacing: -0.02em;
+	}
+
+	/* each sentence a line of its own; a line that does not fit (phones) wraps balanced */
+	.intro__line {
+		display: block;
+		text-wrap: balance;
 	}
 
 	.intro__text {
@@ -184,6 +210,12 @@ const route = open ? `work/${openSlug}/` : cloudOpen ? 'explore/' : '';
 
 	.about__text p {
 		margin-block-start: 0;
+	}
+
+	/* under the CV, in its column */
+	.about__cv {
+		grid-column: -2;
+		margin: calc(-1 * var(--grouped-content-elements)) 0 0;
 	}
 
 	.experience {

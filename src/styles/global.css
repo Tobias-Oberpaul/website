@@ -224,17 +224,6 @@ body::before {
 :root:not([data-scrolled]) body::before {
 	visibility: hidden;
 }
-/* a mode step while scrolling: colors fade in place, nothing moves */
-:root[data-mode-fading],
-:root[data-mode-fading] *,
-:root[data-mode-fading] *::before,
-:root[data-mode-fading] *::after {
-	transition:
-		background-color 0.35s,
-		color 0.35s,
-		border-color 0.35s,
-		fill 0.35s !important;
-}
 
 body::after {
 	inset-block-end: 0;
