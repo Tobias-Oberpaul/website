@@ -41,6 +41,15 @@ const logoRatio = (() => {
 	<UiPreview label={`${title}: ${t('work.preview')}`} ratio="var(--card-ratio)" bare={split} split={split}>
 		<Fragment slot="header">
 			<h3 class="project-card__title">
+				<!-- first in the tab order: the card is the main action, the mark only the way to the live product.
+				     It takes no space in the title line (its text is visually hidden). -->
+				<a
+					class="project-card__link"
+					href={localePath(lang, `work/${slug}/`)}
+					data-project={slug}
+					aria-haspopup="dialog"
+					aria-controls={`project-${slug}`}><span class="visually-hidden">{title}</span></a
+				>
 				{
 					logo &&
 						(website ? (
@@ -52,13 +61,6 @@ const logoRatio = (() => {
 							<span class="project-card__logo" aria-hidden="true" style={`--logo: url('${withBase(logo)}'); --ratio: ${logoRatio}`} />
 						))
 				}
-				<a
-					class="project-card__link"
-					href={localePath(lang, `work/${slug}/`)}
-					data-project={slug}
-					aria-haspopup="dialog"
-					aria-controls={`project-${slug}`}><span class="visually-hidden">{title}</span></a
-				>
 				<!-- the visible title is plain text above the link, so it can be selected -->
 				<span class="project-card__text" aria-hidden="true">{title}</span>
 			</h3>
