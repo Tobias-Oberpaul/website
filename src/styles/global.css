@@ -20,6 +20,15 @@
 	text-size-adjust: 100%;
 }
 /*
+ * Phones: the page padding of the Foundation (32 px) leaves the header too little room for the
+ * name and the buttons. Content and header share 20 px instead, so their edges line up.
+ */
+@media (width < 48em) {
+	:root {
+		--page-padding: var(--base-size-500);
+	}
+}
+/*
  * Focus ring: informational blue in every mode (Tobias, 19 Dec 2026). The Foundation has no
  * public token for a color outside the current context, so the two steps of the informational
  * palette are set here: step 6 on light, step 9 on dark. In the display mode (RI theme)
