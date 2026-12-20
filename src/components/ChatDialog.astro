@@ -165,11 +165,13 @@ const [noscriptBefore, noscriptAfter] = t('chat.noscript').split('{email}');
 
 		<div class="chat__scroll">
 			<div class="chat__log" role="log" aria-labelledby="chat-title">
-				<!-- one head on the page, like the orb of the Travel Assistant: it glides to the newest
-				     answer and follows the pointer like the avatar in About (a still picture on touch devices) -->
+				<!-- the head beside the answers, like the orb of the Travel Assistant: one, it walks down to
+				     the newest answer. Both heads follow the pointer like the avatar in About (a still
+				     picture on touch devices) -->
 				<Avatar variant="head" poster={avatar} class="chat__companion" />
 				<div class="chat__turn chat__turn--start">
-					<span class="chat__slot chat__slot--start" aria-hidden="true"></span>
+					<!-- the head above the greeting stays where it is -->
+					<Avatar variant="head" poster={avatar} class="chat__head" />
 					<p class="chat__greeting">{interaction.greeting[lang]}</p>
 					<p class="chat__disclosure" data-emphasis="low">{interaction.aiDisclosure[lang]}</p>
 					<div class="chat__choices" data-size="lg">
@@ -300,21 +302,40 @@ const [noscriptBefore, noscriptAfter] = t('chat.noscript').split('{email}');
 			ids.filter((id) => data.questions[id]).map((id) => chip(data.questions[id].label, { 'data-question': id }));
 		const overviewChip = () => chip(data.overview, { 'data-overview': '' });
 
-		/** the head glides to the newest place for it: the start, a typing row or an answer */
+		/**
+		 * the head beside the answers walks to the newest place for it, a typing row or an answer;
+		 * it appears at the first answer and does not jump: only a new window width moves it at once
+		 */
 		const follow = (animate = true) => {
 			const slots = log.querySelectorAll<HTMLElement>('.chat__slot');
 			const slot = slots[slots.length - 1];
-			if (!slot) return;
-			const at = slot.getBoundingClientRect();
-			const origin = log.getBoundingClientRect();
-			const scale = at.width / companion.offsetWidth;
-			if (!at.width || !scale) return;
-			companion.style.transition = animate && !reduceMotion.matches ? '' : 'none';
-			companion.style.setProperty('--scale', String(scale));
-			companion.style.transform = `translate(${at.left - origin.left}px, ${at.top - origin.top}px) scale(${scale})`;
+			if (!slot || !slot.offsetWidth) {
+				if (!slot) delete companion.dataset.shown;
+				return;
+			}
+			// layout offsets, not the drawn box: an answer that is still rising in does not count
+			let x = 0;
+			let y = 0;
+			for (let node: HTMLElement | null = slot; node && node !== log; node = node.offsetParent as HTMLElement | null) {
+				x += node.offsetLeft;
+				y += node.offsetTop;
+			}
+			const first = !('shown' in companion.dataset);
+			companion.style.transition = animate && !first && !reduceMotion.matches ? '' : 'none';
+			companion.style.transform = `translate(${x}px, ${y}px)`;
+			if (first) {
+				companion.getBoundingClientRect(); // place it before it fades in
+				companion.style.transition = '';
+				companion.dataset.shown = '';
+			}
 		};
-		// layout changes (opening, window width, older turns removed) move the slot: follow at once
-		new ResizeObserver(() => follow(false)).observe(log);
+		// the log grows with every answer: walk along; a new width (window, opening) moves at once
+		let logWidth = 0;
+		new ResizeObserver(([entry]) => {
+			const width = entry.contentRect.width;
+			follow(width === logWidth);
+			logWidth = width;
+		}).observe(log);
 
 		/** one assistant message, with a place for the head */
 		const assistant = (turn: HTMLElement, content: HTMLElement, blockId?: string) => {
@@ -440,7 +461,8 @@ const [noscriptBefore, noscriptAfter] = t('chat.noscript').split('{email}');
 			turnElement.append(typing);
 			follow();
 			reveal();
-			await wait(450);
+			// as long as in the Travel Assistant: the head arrives, then the dots, then the answer
+			await wait(1100);
 			typing.remove();
 			const next = await answer(turnElement);
 			if (next.length) {
@@ -782,25 +804,36 @@ const [noscriptBefore, noscriptAfter] = t('chat.noscript').split('{email}');
 		block-size: var(--base-size-800);
 	}
 
-	.chat .chat__slot--start {
+	/* both heads: a circle on the theme background with a decorative border */
+	.chat :global(:is(.chat__head, .chat__companion)) {
+		box-sizing: border-box;
+		border: var(--border-width) solid var(--border-enabled-decorative);
+		border-radius: 50%;
+		background: var(--background-enabled);
+	}
+
+	.chat :global(.chat__head) {
 		inline-size: var(--base-size-1600);
 		block-size: var(--base-size-1600);
 	}
 
-	/* the one head: drawn at the large size and scaled down beside answers (--scale, set by the
-	   script), so the border stays one line wide at every scale */
+	/* the head beside the answers walks down with the conversation, in step with the scrolling */
 	.chat :global(.chat__companion) {
 		position: absolute;
 		inset: 0 auto auto 0;
 		z-index: 1;
-		inline-size: var(--base-size-1600);
-		block-size: var(--base-size-1600);
-		box-sizing: border-box;
-		border: calc(var(--border-width) / var(--scale, 1)) solid var(--border-enabled-decorative);
-		border-radius: 50%;
-		background: var(--background-enabled);
-		transform-origin: 0 0;
-		transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+		inline-size: var(--base-size-800);
+		block-size: var(--base-size-800);
+		opacity: 0;
+		/* timing of the orb of the Travel Assistant: 0.55 s with a slight overshoot */
+		--glide: 0.55s;
+		transition:
+			transform var(--glide) cubic-bezier(0.34, 1.45, 0.64, 1),
+			opacity 0.3s;
+	}
+
+	.chat :global(.chat__companion[data-shown]) {
+		opacity: 1;
 	}
 
 	/* the earlier answer a visitor is sent back to lights up briefly */
@@ -938,8 +971,10 @@ const [noscriptBefore, noscriptAfter] = t('chat.noscript').split('{email}');
 		line-height: var(--line-height-small);
 	}
 
-	/* three dots while the answer is "written" */
+	/* three dots while the answer is "written"; they appear once the head has arrived (shortly
+	   before the end of its glide, like the Travel Assistant) */
 	.chat :global(.chat__typing) {
+		animation: chat-dots-in 0.18s ease-out calc(0.55s - 0.1s) both;
 		display: flex;
 		gap: var(--base-size-100);
 		block-size: var(--base-size-800);
@@ -961,6 +996,24 @@ const [noscriptBefore, noscriptAfter] = t('chat.noscript').split('{email}');
 
 	.chat :global(.chat__typing span:nth-child(3)) {
 		animation-delay: 0.3s;
+	}
+
+	@keyframes chat-dots-in {
+		from {
+			opacity: 0;
+		}
+	}
+
+	/* an answer fades in and rises a little */
+	.chat :global(.chat__message:not(.chat__typing-row)) {
+		animation: chat-message-in 0.22s ease-out;
+	}
+
+	@keyframes chat-message-in {
+		from {
+			opacity: 0;
+			transform: translateY(6px);
+		}
 	}
 
 	@keyframes chat-typing {
@@ -1079,7 +1132,7 @@ const [noscriptBefore, noscriptAfter] = t('chat.noscript').split('{email}');
 	}
 
 	@media (prefers-reduced-motion: reduce) {
-		.chat :global(.chat__typing span) {
+		.chat :global(:is(.chat__typing, .chat__typing span, .chat__message)) {
 			animation: none;
 		}
 	}
