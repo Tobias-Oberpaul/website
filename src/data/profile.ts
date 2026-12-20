@@ -21,6 +21,8 @@ export interface Logo {
 	ratio: number;
 	/** optical height relative to the others (1 = the row height) */
 	scale: number;
+	/** the organization's website, a click on the mark opens it; none where it no longer exists */
+	href?: string;
 }
 
 /** a part of a paragraph: text, or text that links to a project (opens its overlay) */
@@ -35,9 +37,9 @@ export interface Profile {
 
 /** marks of the organizations in the experience list; the name is written next to them */
 export const logos: Logo[] = [
-	{ name: 'Deutsche Bahn', src: 'logos/deutsche-bahn.svg', ratio: 58 / 40, scale: 0.9 },
-	{ name: 'SOVYY', src: 'logos/sovyy-mark.svg', ratio: 48 / 24, scale: 0.75 },
-	{ name: 'Techpilot', src: 'logos/techpilot-mark.svg', ratio: 27.1 / 21.8, scale: 0.9 },
+	{ name: 'Deutsche Bahn', src: 'logos/deutsche-bahn.svg', ratio: 58 / 40, scale: 0.9, href: 'https://www.deutschebahn.com/' },
+	{ name: 'SOVYY', src: 'logos/sovyy-mark.svg', ratio: 48 / 24, scale: 0.75, href: 'https://sovyy.com/' },
+	{ name: 'Techpilot', src: 'logos/techpilot-mark.svg', ratio: 27.1 / 21.8, scale: 0.9, href: 'https://www.techpilot.com/' },
 	{ name: 'Fidor Bank', src: 'logos/fidor-bank-mark.png', ratio: 1, scale: 1 },
 ];
 

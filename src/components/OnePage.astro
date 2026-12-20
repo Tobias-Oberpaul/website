@@ -127,7 +127,18 @@ const route = open ? `work/${openSlug}/` : cloudOpen ? 'explore/' : chatOpen ? '
 					{
 						experience.map((item) => (
 							<li>
-								<span class="experience__logo" aria-hidden="true" style={logoStyle(item.organization)} />
+								{(() => {
+									const href = logos.find((entry) => entry.name === item.organization)?.href;
+									const mark = <span class="experience__logo" aria-hidden="true" style={logoStyle(item.organization)} />;
+									// the mark opens the organization's website where it exists (Fidor Bank: no longer)
+									return href ? (
+										<a class="experience__logo-link" href={href} target="_blank" rel="noopener noreferrer" aria-label={`${item.organization} (${t('external')})`}>
+											{mark}
+										</a>
+									) : (
+										mark
+									);
+								})()}
 								<span>
 									{item.role}, {item.organization}
 								</span>
@@ -312,6 +323,17 @@ const route = open ? `work/${openSlug}/` : cloudOpen ? 'explore/' : chatOpen ? '
 		inline-size: min(100%, calc(var(--logo-height) * var(--scale) * var(--ratio)));
 		background: var(--text-enabled);
 		mask: var(--logo) center / contain no-repeat;
+	}
+
+	.experience__logo-link {
+		display: grid;
+		place-items: center;
+		min-block-size: var(--base-size-600);
+		border-radius: var(--radius-100);
+	}
+
+	.experience__logo-link:hover .experience__logo {
+		opacity: var(--opacity-low-emphasis);
 	}
 
 	.experience__years {

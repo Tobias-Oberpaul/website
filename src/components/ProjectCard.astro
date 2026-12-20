@@ -21,7 +21,7 @@ interface Props {
 }
 const { project, lang } = Astro.props;
 const t = useTranslations(lang);
-const { title, summary, demo, logo, highlights = [] } = project.data;
+const { title, summary, demo, logo, website, highlights = [] } = project.data;
 // the results already on the tile, in the left column of a split tile (device on the right)
 const split = bareDemos.includes(demo);
 // only the highlights with a short text, and only that text: the tile stays light
@@ -41,7 +41,17 @@ const logoRatio = (() => {
 	<UiPreview label={`${title}: ${t('work.preview')}`} ratio="var(--card-ratio)" bare={split} split={split}>
 		<Fragment slot="header">
 			<h3 class="project-card__title">
-				{logo && <span class="project-card__logo" aria-hidden="true" style={`--logo: url('${withBase(logo)}'); --ratio: ${logoRatio}`} />}
+				{
+					logo &&
+						(website ? (
+							// the mark leads to the live product, the rest of the card to the case study
+							<a class="project-card__logo-link" href={website} target="_blank" rel="noopener noreferrer" aria-label={`${t('case.website')}: ${title} (${t('external')})`}>
+								<span class="project-card__logo" aria-hidden="true" style={`--logo: url('${withBase(logo)}'); --ratio: ${logoRatio}`} />
+							</a>
+						) : (
+							<span class="project-card__logo" aria-hidden="true" style={`--logo: url('${withBase(logo)}'); --ratio: ${logoRatio}`} />
+						))
+				}
 				<a
 					class="project-card__link"
 					href={localePath(lang, `work/${slug}/`)}
@@ -161,6 +171,35 @@ const logoRatio = (() => {
 		/* never wider than the visible space from the title down to the summary (about 0.7em);
 		   a margin, not a gap: the empty link in between is a flex item as well */
 		margin-inline-end: 0.5em;
+	}
+
+	/*
+	 * Above the stretched link of the card. The padding gives the small mark a target of at
+	 * least 24 px (R-03); the negative margin keeps it in its place in the title line.
+	 */
+	.project-card__logo-link {
+		position: relative;
+		z-index: 2;
+		display: inline-flex;
+		align-self: center;
+		padding: var(--base-size-200);
+		margin: calc(-1 * var(--base-size-200));
+		margin-inline-end: calc(0.5em - var(--base-size-200));
+		border-radius: var(--radius-200);
+		color: inherit;
+	}
+
+	.project-card__logo-link .project-card__logo {
+		margin-inline-end: 0;
+	}
+
+	.project-card__logo-link:hover .project-card__logo {
+		opacity: var(--opacity-low-emphasis);
+	}
+
+	.project-card__logo-link:focus-visible {
+		outline: 2px solid var(--focus-color);
+		outline-offset: 0;
 	}
 
 	.project-card__title {
