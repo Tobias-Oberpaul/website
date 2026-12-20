@@ -788,6 +788,37 @@ const placeData = (slot: number) => points[order[slot]];
 			if (sequence.length) step(Number(button.dataset.gallery));
 			else showPhoto(current + Number(button.dataset.gallery));
 		});
+		/*
+		 * Swipe (touch and pen; a mouse has the buttons): to the left the next photo, to the right the
+		 * previous one, like the buttons. Only a mainly horizontal move counts. The tap that ends a
+		 * swipe is no click: it neither closes the viewer nor toggles the sequence.
+		 */
+		const viewerStage = viewer.querySelector<HTMLElement>('.cloud-viewer__stage')!;
+		let swipe: { x: number; y: number; id: number } | null = null;
+		let swallowUntil = 0;
+		viewerStage.addEventListener('pointerdown', (event) => {
+			if (event.pointerType === 'mouse' || gallery.hidden) return;
+			swipe = { x: event.clientX, y: event.clientY, id: event.pointerId };
+		});
+		viewerStage.addEventListener('pointerup', (event) => {
+			if (!swipe || event.pointerId !== swipe.id) return;
+			const dx = event.clientX - swipe.x;
+			const dy = event.clientY - swipe.y;
+			swipe = null;
+			if (Math.abs(dx) < 40 || Math.abs(dx) < 1.5 * Math.abs(dy)) return;
+			const delta = dx < 0 ? 1 : -1;
+			if (sequence.length) step(delta);
+			else showPhoto(current + delta);
+			swallowUntil = performance.now() + 400;
+		});
+		viewerStage.addEventListener('pointercancel', () => (swipe = null));
+		viewer.addEventListener(
+			'click',
+			(event) => {
+				if (performance.now() < swallowUntil) event.stopPropagation();
+			},
+			{ capture: true }
+		);
 		viewer.addEventListener('keydown', (event) => {
 			if (gallery.hidden || !['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
 			event.preventDefault();
@@ -1478,6 +1509,8 @@ const placeData = (slot: number) => points[order[slot]];
 		place-items: center;
 		min-block-size: 0;
 		padding-block: var(--base-size-400);
+		/* horizontal moves are the swipe of the gallery (script), zooming stays with the browser */
+		touch-action: pan-y pinch-zoom;
 	}
 
 	.cloud-viewer__media {
