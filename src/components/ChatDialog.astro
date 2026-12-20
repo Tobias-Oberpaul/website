@@ -155,7 +155,7 @@ const [noscriptBefore, noscriptAfter] = t('chat.noscript').split('{email}');
 	data-alternate={localePath(otherLang(lang), 'chat/')}
 	data-title={`${t('chat.title')} · ${site.name}`}
 >
-	<div class="chat__sheet" data-material="filled-1">
+	<div class="chat__sheet">
 		<header class="chat__bar">
 			<h2 class="chat__title" id="chat-title">{t('chat.title')}</h2>
 			<span data-size="lg">
@@ -702,6 +702,8 @@ const [noscriptBefore, noscriptAfter] = t('chat.noscript').split('{email}');
 		background: transparent;
 	}
 
+	/* no material of its own: the sheet takes the material of the page, so it has the page
+	   background in every mode (display uses origin, not filled-1; Tobias, 20 Dec 2026) */
 	.chat__sheet {
 		--chat-width: 44rem;
 		--chat-padding: var(--base-size-600);

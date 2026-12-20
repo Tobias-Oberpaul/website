@@ -6,9 +6,10 @@
  *
  * The same mapping runs inline in the <head> before the first paint (BaseLayout.astro).
  *
- * Scrolling past the middle of the page shows the next mode (light, dark, display, light ...),
- * scrolling back shows the chosen one again (Tobias, 19 Dec 2026). The step is only shown, not
- * stored; the switch in the header shows the mode on screen, and a click there sets that mode.
+ * Scrolling past the middle of the page flips the mode back and forth, no loop: light and
+ * display turn dark, dark turns light; scrolling back shows the chosen one again (Tobias,
+ * 19/20 Dec 2026). The flip is only shown, not stored; the switch in the header shows the mode
+ * on screen, and a click there sets that mode for the side of the page it is clicked on.
  *
  * ?mode=light|dark|display in the URL sets the mode for this visit, before any stored choice,
  * so a link can carry it; it is not stored (Tobias, 19 Dec 2026).
@@ -43,11 +44,13 @@ let chosen: Mode | null = fromUrl() ?? stored();
 
 export const current = (): Mode => chosen ?? fallback;
 
-const order: Mode[] = ['light', 'dark', 'display'];
-const next = (mode: Mode, step: number) => order[(order.indexOf(mode) + step + order.length) % order.length];
+/** the other side of the page: back and forth, no loop; light and display both turn dark */
+const flip = (mode: Mode): Mode => (mode === 'dark' ? 'light' : 'dark');
 /** past the middle of the page */
 let shifted = false;
-const shown = (): Mode => (shifted ? next(current(), 1) : current());
+/** the side of the page the choice was made on; the other side shows the flipped mode */
+let chosenSide = false;
+const shown = (): Mode => (shifted !== chosenSide ? flip(current()) : current());
 
 export const apply = (mode: Mode | null) => {
 	const effective = mode ?? current();
@@ -64,14 +67,17 @@ const render = () => {
 	for (const button of document.querySelectorAll<HTMLButtonElement>('button[data-mode]')) {
 		button.setAttribute('aria-pressed', String(button.dataset.mode === mode));
 	}
+	// the browser bar in the color of the page
+	document.querySelector('meta[name="theme-color"]')?.setAttribute('content', getComputedStyle(document.body).backgroundColor);
 };
 
 document.addEventListener('click', (event) => {
 	const button = (event.target as Element).closest<HTMLButtonElement>('button[data-mode]');
 	if (!button) return;
-	// what is clicked is what is shown: past the middle the stored choice is the step before it
-	const mode = next(button.dataset.mode as Mode, shifted ? -1 : 0);
+	// what is clicked is what is shown, on this side of the page; the other side shows it flipped
+	const mode = button.dataset.mode as Mode;
 	chosen = mode;
+	chosenSide = shifted;
 	try {
 		localStorage.setItem('mode', mode);
 	} catch {
