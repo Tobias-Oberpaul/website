@@ -787,17 +787,22 @@ const placeData = (slot: number) => points[order[slot]];
 	 * Chromium clips the content of a 3D-transformed element that overflows to its left (or top).
 	 * The fanned photos would be cut there, so every item gets room on both sides as padding;
 	 * the padding is not hit, only the content. A turned item whose caption slides out below its
-	 * box disappears completely, so there is room above and below as well.
+	 * box disappears completely, so there is room below as well.
+	 * No room above: Edge drew the empty padding above the photo as a grey rectangle, the top row
+	 * of the photo stretched upwards (its border color). The box is shifted by half the room below
+	 * (--room) and turns around the middle of its content, so the card stays where it was.
 	 */
 	.cloud__item {
+		--room: 12rem;
 		position: absolute;
 		box-sizing: content-box;
 		padding-inline: calc(1.6 * min(21rem, 70vw));
-		padding-block: 12rem;
+		padding-block: 0 var(--room);
 		pointer-events: none;
 		inline-size: min(21rem, 70vw);
-		transform: translate(-50%, -50%) rotateY(var(--a)) rotateX(var(--b)) translateZ(calc(var(--lift, 0px) - var(--r)))
-			scale(var(--lift-scale, 1));
+		transform-origin: 50% calc(50% - var(--room) / 2);
+		transform: translate(-50%, calc(-50% + var(--room) / 2)) rotateY(var(--a)) rotateX(var(--b))
+			translateZ(calc(var(--lift, 0px) - var(--r))) scale(var(--lift-scale, 1));
 		backface-visibility: hidden;
 	}
 
