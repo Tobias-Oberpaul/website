@@ -2,8 +2,11 @@
 export const site = {
 	name: 'Tobias Oberpaul',
 	email: 'tobias@oberpaul.com',
-	/** the address of the site as people should type it, shown in the CV; Tobias forwards it to the site */
-	domain: 'oberpaul.com',
+	/**
+	 * the address of the site as shown in the CV. With www: https://oberpaul.com without www does not
+	 * open (checked 20 Dec 2026), only http:// redirects
+	 */
+	domain: 'www.oberpaul.com',
 	links: {
 		linkedin: 'https://www.linkedin.com/in/tobiasoberpaul/',
 		github: 'https://github.com/Tobias-Oberpaul',

@@ -153,11 +153,12 @@ export const GET: APIRoute = async ({ params, site: origin }) => {
 		y = write(`**${title}** · ${text}`, M, y, W - room, size.text) + 5;
 	};
 
-	// header: name and headline left, contact as short link texts right; the site under its own domain
+	// header: name and headline left, contact as short link texts right; the site links to its start page
+	// in the language of the CV
 	const contact = [
 		{ text: site.email, href: `mailto:${site.email}` },
 		{ text: short(site.links.linkedin), href: site.links.linkedin },
-		{ text: site.domain, href: `https://${site.domain}/` },
+		{ text: site.domain, href: url(localePath(lang)) },
 	];
 	write(site.name, M, y - 2, W - 210, size.name, ink, true);
 	write(content.headline, M, y + 31, W - 210, size.headline, body);
