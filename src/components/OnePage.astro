@@ -174,16 +174,26 @@ const route = open ? `work/${openSlug}/` : cloudOpen ? 'explore/' : chatOpen ? '
 				{
 					events.map((event) => (
 						<li class="events__item">
-							{event.photos[0] && (
-								<Image class="events__photo" src={event.photos[0].image} alt={event.photos[0].alt} width={480} loading="lazy" />
-							)}
-							<p class="events__when" data-emphasis="low">
-								{[event.when, event.place].filter(Boolean).join(' · ')}
-							</p>
-							<p class="events__title">{event.title.replace(/\s*\(eds\..*\)$/, '')}</p>
-							<p class="events__role" data-emphasis="low">
-								{event.role}
-							</p>
+							{/* the whole item opens the cloud with this event in the middle */}
+							<a
+								class="events__link"
+								href={localePath(lang, 'explore/')}
+								data-project="explore"
+								data-cloud-event={event.id}
+								aria-haspopup="dialog"
+								aria-controls="project-explore"
+							>
+								{event.photos[0] && (
+									<Image class="events__photo" src={event.photos[0].image} alt={event.photos[0].alt} width={480} loading="lazy" />
+								)}
+								<span class="events__when" data-emphasis="low">
+									{[event.when, event.place].filter(Boolean).join(' · ')}
+								</span>
+								<span class="events__title">{event.title.replace(/\s*\(eds\..*\)$/, '')}</span>
+								<span class="events__role" data-emphasis="low">
+									{event.role}
+								</span>
+							</a>
 						</li>
 					))
 				}
@@ -301,8 +311,21 @@ const route = open ? `work/${openSlug}/` : cloudOpen ? 'explore/' : chatOpen ? '
 		list-style: none;
 	}
 
-	.events__item p {
-		margin: 0;
+	.events__link {
+		display: grid;
+		color: inherit;
+		text-decoration: none;
+		border-radius: var(--radius-300);
+	}
+
+	.events__link:hover .events__title {
+		text-decoration: underline;
+		text-underline-offset: 0.2em;
+	}
+
+	.events__link:focus-visible {
+		outline: 2px solid var(--focus-color);
+		outline-offset: var(--base-size-200);
 	}
 
 	.events__photo {

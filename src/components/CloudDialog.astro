@@ -157,11 +157,11 @@ const placeData = (slot: number) => points[order[slot]];
 						const at = place(i + 1);
 						const data = placeData(i + 1);
 						return photos.length === 0 ? (
-							<li class="cloud__item cloud__item--event" style={at} data-x={data.x} data-y={data.y} data-z={data.z}>
+							<li class="cloud__item cloud__item--event" style={at} data-x={data.x} data-y={data.y} data-z={data.z} data-event={event.id}>
 								<article class="event-text">{facts}</article>
 							</li>
 						) : (
-							<li class="cloud__item cloud__item--stack" style={at} data-x={data.x} data-y={data.y} data-z={data.z}>
+							<li class="cloud__item cloud__item--stack" style={at} data-x={data.x} data-y={data.y} data-z={data.z} data-event={event.id}>
 								<article class="stack" style={`--n: ${photos.length}; --step: ${(photos.length > 1 ? Math.min(0.62, 2.6 / (photos.length - 1)) : 0).toFixed(3)}`}>
 									<ul class="stack__photos" role="list">
 										{photos.map((photo, k) => (
@@ -398,6 +398,20 @@ const placeData = (slot: number) => points[order[slot]];
 			request();
 		};
 
+		/*
+		 * A link with data-cloud-event (the event selection on the one-pager) opens the layer with
+		 * that event in the middle and active, instead of the life card. The click comes before the
+		 * dialog opens, so the target is noted here and taken by start().
+		 */
+		let target: string | null = null;
+		document.addEventListener(
+			'click',
+			(event) => {
+				const link = (event.target as Element).closest<HTMLElement>('[data-cloud-event]');
+				if (link) target = link.dataset.cloudEvent ?? null;
+			},
+			{ capture: true }
+		);
 		const start = () => {
 			// lazy loading does not see positions in 3D: once the layer is open, load every photo
 			for (const img of cloud.querySelectorAll<HTMLImageElement>('.cloud__world img[loading="lazy"]')) img.loading = 'eager';
@@ -411,6 +425,17 @@ const placeData = (slot: number) => points[order[slot]];
 			const length = Math.hypot(...axis);
 			if (length > 1e-6) turn([axis[0] / length, axis[1] / length, 0], angle);
 			focus = null;
+			const wanted = target && items.find((item) => item.element.dataset.event === target);
+			target = null;
+			if (wanted) {
+				// straight to it, without the turn from the life card
+				const w = apply(R, wanted.p);
+				const a = Math.acos(Math.max(-1, Math.min(1, -w[2])));
+				const ax: Vec = [-w[1], w[0], 0];
+				const l = Math.hypot(...ax);
+				if (l > 1e-6) turn([ax[0] / l, ax[1] / l, 0], a);
+				activate(wanted);
+			} else activate(null);
 			request();
 		};
 		new MutationObserver(() => cloud.open && start()).observe(cloud, { attributes: true, attributeFilter: ['open'] });
