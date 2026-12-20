@@ -1,7 +1,8 @@
 /**
  * Color modes of the site. Light and dark are the Foundation schemes; "display" is the dark
  * scheme on the navy color family (#192176) with the origin material: the look of a station
- * display. Without a stored choice the system setting decides between light and dark.
+ * display. Without a stored choice the site starts in dark, whatever the system setting says
+ * (Tobias, 20 Dec 2026).
  *
  * The same mapping runs inline in the <head> before the first paint (BaseLayout.astro).
  *
@@ -21,7 +22,7 @@ export const modes: Record<Mode, { scheme: 'light' | 'dark'; color: string; mate
 };
 
 const root = document.documentElement;
-const systemDark = matchMedia('(prefers-color-scheme: dark)');
+const fallback: Mode = 'dark';
 
 const stored = (): Mode | null => {
 	try {
@@ -40,7 +41,7 @@ const fromUrl = (): Mode | null => {
 /** the explicit choice (URL first, then storage), also when storage is blocked */
 let chosen: Mode | null = fromUrl() ?? stored();
 
-export const current = (): Mode => chosen ?? (systemDark.matches ? 'dark' : 'light');
+export const current = (): Mode => chosen ?? fallback;
 
 const order: Mode[] = ['light', 'dark', 'display'];
 const next = (mode: Mode, step: number) => order[(order.indexOf(mode) + step + order.length) % order.length];
@@ -49,14 +50,9 @@ let shifted = false;
 const shown = (): Mode => (shifted ? next(current(), 1) : current());
 
 export const apply = (mode: Mode | null) => {
-	root.dataset.siteMode = mode ?? current();
-	if (!mode) {
-		delete root.dataset.scheme;
-		root.dataset.color = 'neutral';
-		root.dataset.material = 'filled-1';
-		return;
-	}
-	const { scheme, color, material } = modes[mode];
+	const effective = mode ?? current();
+	root.dataset.siteMode = effective;
+	const { scheme, color, material } = modes[effective];
 	root.dataset.scheme = scheme;
 	root.dataset.color = color;
 	root.dataset.material = material;
@@ -123,8 +119,4 @@ if (fromUrl()) {
 }
 onScroll();
 
-systemDark.addEventListener('change', () => {
-	if (shifted && !chosen) apply(shown());
-	render();
-});
 render();

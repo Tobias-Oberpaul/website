@@ -89,7 +89,7 @@ The content config must not import Astro components (only `src/demos/keys.ts`): 
 
 ## Design tokens
 
-The site binds only to public Foundation tokens and sets modes as attributes: `data-material="filled-1"` and `data-shape="rounded"` on `<html>`, `outlined` (the default material: no fill, decorative border) on the buttons of the one-pager, `filled-2` on the buttons in overlays, `filled-3` on image placeholders, `data-size` on the container of a button. Dark mode follows the system setting. The design system itself is not part of this repository (see `.gitignore`), the site keeps a copy of `dist/foundation.css`.
+The site binds only to public Foundation tokens and sets modes as attributes: `data-material="filled-1"` and `data-shape="rounded"` on `<html>`, `outlined` (the default material: no fill, decorative border) on the buttons of the one-pager, `filled-2` on the buttons in overlays, `filled-3` on image placeholders, `data-size` on the container of a button. Without a stored choice the site starts in dark mode (Tobias, 20 Dec 2026). The design system itself is not part of this repository (see `.gitignore`), the site keeps a copy of `dist/foundation.css`.
 
 ## Custom domain
 
