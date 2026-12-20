@@ -647,8 +647,30 @@ const placeData = (slot: number) => points[order[slot]];
 		});
 		viewer.addEventListener('close', () => setPlaying(false));
 
+		/*
+		 * Shows a photo in the viewer. A large photo that is not loaded yet would leave the previous
+		 * one in place until it arrives: the thumbnail of the card (already loaded) stands in and the
+		 * large photo replaces it once it is there.
+		 */
+		let shown = '';
+		const show = (full: string, opener: Element) => {
+			shown = full;
+			const loader = new Image();
+			loader.src = full;
+			const preview = opener.querySelector('img')?.currentSrc;
+			if (loader.complete || !preview) {
+				image.src = full;
+				return;
+			}
+			image.src = preview;
+			loader.decode().then(
+				() => shown === full && (image.src = full),
+				() => shown === full && (image.src = full)
+			);
+		};
+
 		const open = (opener: HTMLElement, options: { src: string; caption: string; sequence?: string[]; pointer?: boolean }) => {
-			image.src = options.src;
+			show(options.src, opener);
 			image.alt = options.caption;
 			caption.textContent = options.caption;
 			sequence = options.sequence ?? [];
@@ -685,7 +707,7 @@ const placeData = (slot: number) => points[order[slot]];
 		const showPhoto = (index: number) => {
 			current = (index + photos.length) % photos.length;
 			const photo = photos[current];
-			image.src = photo.dataset.full!;
+			show(photo.dataset.full!, photo);
 			image.alt = photo.dataset.caption!;
 			caption.textContent = photo.dataset.caption!;
 			count.textContent = `${current + 1} / ${photos.length}`;
