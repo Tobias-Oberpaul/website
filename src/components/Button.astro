@@ -51,12 +51,15 @@ const Tag = href ? 'a' : 'button';
 			max(var(--content-height), var(--text-line-height) + 2 * var(--content-padding-block)) + 2 *
 				var(--component-padding-block)
 		);
+		/* distance from the text to the border, top and bottom: a single line fills exactly --button-height,
+		   further lines add their line height and keep the same distance (wrapping chips in the chat) */
+		--button-text-padding-block: calc((var(--button-height) - var(--text-line-height)) / 2 - var(--border-width));
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
 		gap: var(--content-gap);
 		box-sizing: border-box;
-		block-size: var(--button-height);
+		min-block-size: var(--button-height);
 		padding: 0 calc(var(--component-padding-inline) + var(--content-padding-inline));
 		border: var(--border-width) solid var(--border-enabled-decorative);
 		/* per corner, so the button can be attached (R-12) */
@@ -75,6 +78,9 @@ const Tag = href ? 'a' : 'button';
 	}
 
 	.button__text {
+		/* the negative part (small sizes without padding) overlaps the border as before instead of growing the button */
+		padding-block: max(0px, var(--button-text-padding-block));
+		margin-block: min(0px, var(--button-text-padding-block));
 		padding-inline: var(--text-padding-inline);
 	}
 

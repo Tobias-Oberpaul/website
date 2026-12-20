@@ -875,10 +875,8 @@ const [noscriptBefore, noscriptAfter] = t('chat.noscript').split('{email}');
 		gap: var(--base-size-200);
 	}
 
-	/* long questions wrap inside the chip instead of running out of the window */
+	/* long questions wrap inside the chip instead of running out of the window, the button keeps its spacing (Button.astro) */
 	.chat :global(:is(.chat__choices, .chat__actions) .button) {
-		block-size: auto;
-		min-block-size: var(--button-height);
 		white-space: normal;
 		text-align: start;
 	}
