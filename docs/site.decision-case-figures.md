@@ -20,7 +20,7 @@ Scope: `<Figure>` in `src/content/projects/**`. The preview at the top of the ov
 | --- | --- | --- | --- |
 | DB UX Design System | Relationships instead of single values | `colors.jpg` | /documentation/learn/colors-and-modes (no density: Tobias does not want to go into it, 19 Dec 2026) |
 | DB UX Design System | Themebuilder | `themebuilder.jpg` | /themebuilder/, welcome dialog closed |
-| DB UX Design System | Passenger information as a domain example | `extensions.jpg` | /documentation/learn/extensions |
+| DB UX Design System | Passenger information as a domain example | `extensions.jpg` | /documentation/extensions (overview with the extension cards, 1440 px viewport; Tobias, 20 Dec 2026) |
 | Travel Assistant | From sentence to structured data | `sentence.jpg` | typed: "Am Freitag nach Wien" |
 | Travel Assistant | Follow-up question | `question.jpg` | after sending |
 | Travel Assistant | Connections | `connections.jpg` | after answering every question with the first answer |
