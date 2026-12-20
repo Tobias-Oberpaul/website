@@ -9,6 +9,8 @@
 	--page-width: 75rem;
 	--text-width: 42rem;
 	--page-padding: var(--section-padding);
+	/* the background of the page in the current color mode, for elements on other materials */
+	--page-background: var(--background-enabled);
 	/* the one fade of the site (page edges, avatar): opaque to transparent along a smoothstep
 	   curve, which starts and ends softly; a linear ramp shows a visible edge where it begins */
 	--fade: #000 0%, rgb(0 0 0 / 0.97) 10%, rgb(0 0 0 / 0.9) 20%, rgb(0 0 0 / 0.78) 30%, rgb(0 0 0 / 0.65) 40%,

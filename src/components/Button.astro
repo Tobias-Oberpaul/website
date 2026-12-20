@@ -4,6 +4,8 @@
  * surrounding element unless set here. Icon-only buttons are square, need a label and size sm
  * or larger (R-03). Icon-only buttons show their label as a custom tooltip (data-tip,
  * src/scripts/tooltip.ts). Used for the language switch and for closing a project.
+ * Slot "start": a leading visual before the text, as large as the content area and concentric
+ * (the portrait in "Chat with me").
  */
 import type { HTMLAttributes } from 'astro/types';
 import Icon from './Icon.astro';
@@ -37,6 +39,7 @@ const Tag = href ? 'a' : 'button';
 	type={href ? undefined : type}
 >
 	{icon && <Icon name={icon} />}
+	{Astro.slots.has('start') && <span class="button__start"><slot name="start" /></span>}
 	{!iconOnly && <span class="button__text"><slot /></span>}
 </Tag>
 
@@ -72,6 +75,18 @@ const Tag = href ? 'a' : 'button';
 
 	.button__text {
 		padding-inline: var(--text-padding-inline);
+	}
+
+	/* leading visual: a circle of the content height, the same distance to the edge on every side */
+	.button__start {
+		display: flex;
+		flex: none;
+		inline-size: var(--content-height);
+		block-size: var(--content-height);
+		margin-inline-start: calc(
+			(var(--button-height) - var(--content-height)) / 2 - var(--border-width) - var(--component-padding-inline) -
+				var(--content-padding-inline)
+		);
 	}
 
 	/* icon-only: square, as wide as high */

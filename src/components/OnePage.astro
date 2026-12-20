@@ -73,8 +73,11 @@ const route = open ? `work/${openSlug}/` : cloudOpen ? 'explore/' : chatOpen ? '
 					material="outlined"
 					data-project="chat"
 					aria-haspopup="dialog"
-					aria-controls="project-chat">{t('chat.open')}</Button
+					aria-controls="project-chat"
 				>
+					<img slot="start" class="intro__avatar" src={withBase('chat-avatar.webp')} alt="" width="96" height="96" />
+					{t('chat.open')}
+				</Button>
 			</p>
 		</section>
 
@@ -193,6 +196,17 @@ const route = open ? `work/${openSlug}/` : cloudOpen ? 'explore/' : chatOpen ? '
 		color: var(--text-enabled);
 		font-size: var(--font-size-h5);
 		line-height: var(--line-height-h5);
+	}
+
+	/* the portrait in "Chat with me": on the background of the page, in every color mode */
+	.intro__avatar {
+		box-sizing: border-box;
+		inline-size: 100%;
+		block-size: 100%;
+		border: var(--border-width) solid var(--border-enabled-decorative);
+		border-radius: 50%;
+		background: var(--page-background);
+		object-fit: cover;
 	}
 
 	.intro__actions {

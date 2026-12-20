@@ -138,7 +138,8 @@ const payload = {
 	questions,
 	blocks,
 };
-const avatar = withBase('favicon-192.png');
+// the head of the avatar on a transparent ground; the circle behind it takes the theme color
+const avatar = withBase('chat-avatar.webp');
 const [noscriptBefore, noscriptAfter] = t('chat.noscript').split('{email}');
 ---
 
@@ -192,7 +193,8 @@ const [noscriptBefore, noscriptAfter] = t('chat.noscript').split('{email}');
 				<p class="chat__nomatch" id="chat-nomatch" hidden>{interaction.noMatch[lang]}</p>
 				<ul class="chat__options" id="chat-options" role="listbox" aria-label={t('chat.field')}></ul>
 			</div>
-			<div class="chat__field" data-size="md">
+			<!-- a component of its own (Foundation size 2xl, as the main actions of the page); the button inside is nested (R-06, R-07, R-08) -->
+			<div class="chat__field" data-size="2xl">
 				<input
 					class="chat__input"
 					type="text"
@@ -206,7 +208,7 @@ const [noscriptBefore, noscriptAfter] = t('chat.noscript').split('{email}');
 					enterkeyhint="send"
 					placeholder={interaction.inputPlaceholder[lang]}
 				/>
-				<Button type="submit" material="inverted" icon="arrowUp" label={t('chat.ask')} />
+				<Button type="submit" material="inverted" icon="arrowUp" label={t('chat.ask')} data-relation="nested" />
 			</div>
 			<p class="visually-hidden" id="chat-hint">{t('chat.fieldHint')}</p>
 		</form>
@@ -745,7 +747,10 @@ const [noscriptBefore, noscriptAfter] = t('chat.noscript').split('{email}');
 		grid-column: 1;
 		inline-size: var(--base-size-800);
 		block-size: var(--base-size-800);
+		box-sizing: border-box;
+		border: var(--border-width) solid var(--border-enabled-decorative);
 		border-radius: 50%;
+		background: var(--background-enabled);
 		object-fit: cover;
 	}
 
@@ -933,14 +938,22 @@ const [noscriptBefore, noscriptAfter] = t('chat.noscript').split('{email}');
 		padding: var(--base-size-200) var(--chat-padding) var(--base-size-600);
 	}
 
+	/* sized like every Foundation component: single-line height, component padding, radius of
+	   the size; the nested button then fills the content area exactly and its radius is concentric */
 	.chat__field {
 		display: flex;
 		align-items: center;
-		gap: var(--base-size-200);
-		padding: var(--base-size-100);
-		padding-inline-start: var(--base-size-500);
+		gap: var(--component-gap);
+		box-sizing: border-box;
+		block-size: calc(
+			max(var(--content-height), var(--text-line-height) + 2 * var(--content-padding-block)) + 2 *
+				var(--component-padding-block)
+		);
+		/* the border is drawn inside and adds nothing, like on the button */
+		padding: calc(var(--component-padding-block) - var(--border-width));
+		padding-inline-start: calc(var(--component-padding-inline) - var(--border-width));
 		border: var(--border-width) solid var(--border-enabled);
-		border-radius: var(--radius-full);
+		border-radius: var(--border-radius);
 		background: var(--background-enabled);
 	}
 
@@ -949,19 +962,17 @@ const [noscriptBefore, noscriptAfter] = t('chat.noscript').split('{email}');
 		outline-offset: var(--focus-offset);
 	}
 
-	.chat__field :global(.button) {
-		border-radius: 50%;
-	}
-
 	.chat__input {
 		flex: 1;
 		min-inline-size: 0;
-		block-size: var(--base-size-1000);
-		padding: 0;
+		block-size: var(--content-height);
+		padding: 0 calc(var(--content-padding-inline) + var(--text-padding-inline));
 		border: 0;
 		background: none;
 		color: var(--text-enabled);
 		font: inherit;
+		font-size: var(--text-font-size);
+		line-height: var(--text-line-height);
 		outline: none;
 	}
 
