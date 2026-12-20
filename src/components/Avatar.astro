@@ -119,7 +119,7 @@ const { label, variant = 'portrait', poster, class: className } = Astro.props;
 		const halfWidth = (radius * distance) / (distance - radius);
 		// The height of the box always shows the same part of the body (head to about the waist),
 		// so the avatar keeps its size; the box takes the width the fit needs.
-		const frameHeight = size.y * (headOnly ? 0.16 : 0.48);
+		const frameHeight = size.y * (headOnly ? 0.22 : 0.48);
 		const fit = (2 * halfWidth) / frameHeight;
 		let fittedHeight = 0;
 		// head only: the camera follows the head bone, so the idle clip never moves it out of the circle
@@ -128,7 +128,7 @@ const { label, variant = 'portrait', poster, class: className } = Astro.props;
 			if (!head) return;
 			head.getWorldPosition(point);
 			headCenter.x += (point.x - headCenter.x) * ease;
-			headCenter.y += (point.y + headTop * 0.5 - headCenter.y) * ease;
+			headCenter.y += (point.y + headTop * 0.25 - headCenter.y) * ease;
 			camera.position.set(headCenter.x, headCenter.y, distance);
 			camera.lookAt(headCenter.x, headCenter.y, 0);
 		};

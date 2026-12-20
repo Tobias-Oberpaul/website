@@ -133,6 +133,7 @@ const payload = {
 	external: t('external'),
 	shown: t('chat.shown'),
 	jump: t('chat.jump'),
+	more: t('chat.tellMore'),
 	entry,
 	secondary: known(interaction.secondaryEntryQuestionIds),
 	topics,
@@ -164,9 +165,11 @@ const [noscriptBefore, noscriptAfter] = t('chat.noscript').split('{email}');
 
 		<div class="chat__scroll">
 			<div class="chat__log" role="log" aria-labelledby="chat-title">
+				<!-- one head on the page, like the orb of the Travel Assistant: it glides to the newest
+				     answer and follows the pointer like the avatar in About (a still picture on touch devices) -->
+				<Avatar variant="head" poster={avatar} class="chat__companion" />
 				<div class="chat__turn chat__turn--start">
-					<!-- the head follows the pointer like the avatar in About; a still picture on touch devices -->
-					<Avatar variant="head" poster={avatar} class="chat__avatar chat__avatar--large" />
+					<span class="chat__slot chat__slot--start" aria-hidden="true"></span>
 					<p class="chat__greeting">{interaction.greeting[lang]}</p>
 					<p class="chat__disclosure" data-emphasis="low">{interaction.aiDisclosure[lang]}</p>
 					<div class="chat__choices" data-size="lg">
@@ -220,7 +223,6 @@ const [noscriptBefore, noscriptAfter] = t('chat.noscript').split('{email}');
 	<template data-chip><Button material="outlined">x</Button></template>
 	<template data-link><Button material="outlined" href="#">x</Button></template>
 	<script type="application/json" data-chat set:html={JSON.stringify(payload).replace(/</g, '\\u003c')} />
-	<img hidden data-avatar src={avatar} alt="" />
 	<span hidden data-typing>{t('chat.typing')}</span>
 </dialog>
 
@@ -245,6 +247,7 @@ const [noscriptBefore, noscriptAfter] = t('chat.noscript').split('{email}');
 		external: string;
 		shown: string;
 		jump: string;
+		more: string;
 		entry: string[];
 		secondary: string[];
 		topics: { id: string; label: string; questions: string[] }[];
@@ -267,7 +270,7 @@ const [noscriptBefore, noscriptAfter] = t('chat.noscript').split('{email}');
 		const noMatch = form.querySelector<HTMLElement>('.chat__nomatch')!;
 		const chipTemplate = dialog.querySelector<HTMLTemplateElement>('template[data-chip]')!;
 		const linkTemplate = dialog.querySelector<HTMLTemplateElement>('template[data-link]')!;
-		const avatarSrc = dialog.querySelector<HTMLImageElement>('[data-avatar]')!.src;
+		const companion = log.querySelector<HTMLElement>('.chat__companion')!;
 		const typingText = dialog.querySelector<HTMLElement>('[data-typing]')!.textContent ?? '';
 		let busy = false;
 
@@ -297,18 +300,31 @@ const [noscriptBefore, noscriptAfter] = t('chat.noscript').split('{email}');
 			ids.filter((id) => data.questions[id]).map((id) => chip(data.questions[id].label, { 'data-question': id }));
 		const overviewChip = () => chip(data.overview, { 'data-overview': '' });
 
-		/** one assistant message: the avatar beside the first of a turn */
+		/** the head glides to the newest place for it: the start, a typing row or an answer */
+		const follow = (animate = true) => {
+			const slots = log.querySelectorAll<HTMLElement>('.chat__slot');
+			const slot = slots[slots.length - 1];
+			if (!slot) return;
+			const at = slot.getBoundingClientRect();
+			const origin = log.getBoundingClientRect();
+			const scale = at.width / companion.offsetWidth;
+			if (!at.width || !scale) return;
+			companion.style.transition = animate && !reduceMotion.matches ? '' : 'none';
+			companion.style.setProperty('--scale', String(scale));
+			companion.style.transform = `translate(${at.left - origin.left}px, ${at.top - origin.top}px) scale(${scale})`;
+		};
+		// layout changes (opening, window width, older turns removed) move the slot: follow at once
+		new ResizeObserver(() => follow(false)).observe(log);
+
+		/** one assistant message, with a place for the head */
 		const assistant = (turn: HTMLElement, content: HTMLElement, blockId?: string) => {
 			const message = element('div', 'chat__message');
 			if (blockId) message.dataset.block = blockId;
-			if (!turn.querySelector('.chat__message')) {
-				const avatar = element('img', 'chat__avatar');
-				avatar.src = avatarSrc;
-				avatar.alt = '';
-				message.append(avatar, element('span', 'visually-hidden', `${data.name}:`));
-			}
-			message.append(content);
+			const slot = element('span', 'chat__slot');
+			slot.setAttribute('aria-hidden', 'true');
+			message.append(slot, element('span', 'visually-hidden', `${data.name}:`), content);
 			turn.append(message);
+			follow();
 		};
 
 		const external = (link: HTMLAnchorElement) => {
@@ -413,11 +429,16 @@ const [noscriptBefore, noscriptAfter] = t('chat.noscript').split('{email}');
 					behavior: reduceMotion.matches ? 'auto' : 'smooth',
 				});
 
-			const typing = element('div', 'chat__typing');
-			typing.setAttribute('aria-label', typingText);
-			typing.setAttribute('role', 'status');
-			typing.append(element('span', ''), element('span', ''), element('span', ''));
+			const typing = element('div', 'chat__message chat__typing-row');
+			const dots = element('div', 'chat__typing');
+			dots.setAttribute('aria-label', typingText);
+			dots.setAttribute('role', 'status');
+			dots.append(element('span', ''), element('span', ''), element('span', ''));
+			const slot = element('span', 'chat__slot');
+			slot.setAttribute('aria-hidden', 'true');
+			typing.append(slot, dots);
 			turnElement.append(typing);
+			follow();
 			reveal();
 			await wait(450);
 			typing.remove();
@@ -427,19 +448,25 @@ const [noscriptBefore, noscriptAfter] = t('chat.noscript').split('{email}');
 				suggestions.append(element('p', 'chat__heading', data.suggestionHeading), choices(next));
 				turnElement.append(suggestions);
 			}
+			follow();
 			reveal();
 			busy = false;
 			if (focus) turnElement.querySelector<HTMLElement>('.chat__suggestions .button, .chat__choices .button')?.focus({ preventScroll: true });
 		};
 
-		const ask = (id: string, focus: boolean) => {
+		/**
+		 * one block per turn, so an answer is short enough to be read (Tobias, 20 Dec 2026); the rest
+		 * of the answer is offered first as "Tell me more"
+		 */
+		const ask = (id: string, focus: boolean, more = false) => {
 			const question = data.questions[id];
 			if (!question) return;
 			return turn(
-				question.label,
+				more ? data.more : question.label,
 				async (turnElement) => {
 					// what the conversation already shows is not shown again: blocks and resources
-					const fresh = question.answers.filter((blockId) => !shown(blockId));
+					const unseen = question.answers.filter((blockId) => !shown(blockId));
+					const fresh = unseen.slice(0, 1);
 					const seen = new Set(
 						[...log.querySelectorAll<HTMLAnchorElement>('a.chat__resource')].map((link) => link.getAttribute('href'))
 					);
@@ -460,7 +487,8 @@ const [noscriptBefore, noscriptAfter] = t('chat.noscript').split('{email}');
 						body.append(element('p', 'chat__text', data.shown), choices([jump]));
 						assistant(turnElement, body);
 					}
-					return [...questionChips(question.followUps.filter(hasNews)), overviewChip()];
+					const rest = unseen.length > 1 ? [chip(data.more, { 'data-more': id })] : [];
+					return [...rest, ...questionChips(question.followUps.filter(hasNews)), overviewChip()];
 				},
 				focus
 			);
@@ -500,11 +528,12 @@ const [noscriptBefore, noscriptAfter] = t('chat.noscript').split('{email}');
 		};
 
 		dialog.addEventListener('click', (event) => {
-			const target = (event.target as Element).closest<HTMLElement>('[data-question], [data-overview], [data-topic]');
+			const target = (event.target as Element).closest<HTMLElement>('[data-question], [data-more], [data-overview], [data-topic]');
 			if (!target || !log.contains(target)) return;
 			// a keyboard click (detail 0) moves the focus on to the new choices
 			const focus = (event as MouseEvent).detail === 0;
 			if (target.dataset.question) ask(target.dataset.question, focus);
+			else if (target.dataset.more) ask(target.dataset.more, focus, true);
 			else if (target.dataset.topic) topic(target.dataset.topic, focus);
 			else overview(focus);
 		});
@@ -689,6 +718,7 @@ const [noscriptBefore, noscriptAfter] = t('chat.noscript').split('{email}');
 	}
 
 	.chat__log {
+		position: relative;
 		display: flex;
 		flex-direction: column;
 		gap: var(--grouped-content-collections);
@@ -745,20 +775,32 @@ const [noscriptBefore, noscriptAfter] = t('chat.noscript').split('{email}');
 		align-items: start;
 	}
 
-	.chat :global(.chat__avatar) {
+	/* places for the head: large at the start, small beside an answer; they stay empty */
+	.chat :global(.chat__slot) {
 		grid-column: 1;
 		inline-size: var(--base-size-800);
 		block-size: var(--base-size-800);
-		box-sizing: border-box;
-		border: var(--border-width) solid var(--border-enabled-decorative);
-		border-radius: 50%;
-		background: var(--background-enabled);
-		object-fit: cover;
 	}
 
-	.chat :global(.chat__avatar--large) {
+	.chat .chat__slot--start {
 		inline-size: var(--base-size-1600);
 		block-size: var(--base-size-1600);
+	}
+
+	/* the one head: drawn at the large size and scaled down beside answers (--scale, set by the
+	   script), so the border stays one line wide at every scale */
+	.chat :global(.chat__companion) {
+		position: absolute;
+		inset: 0 auto auto 0;
+		z-index: 1;
+		inline-size: var(--base-size-1600);
+		block-size: var(--base-size-1600);
+		box-sizing: border-box;
+		border: calc(var(--border-width) / var(--scale, 1)) solid var(--border-enabled-decorative);
+		border-radius: 50%;
+		background: var(--background-enabled);
+		transform-origin: 0 0;
+		transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
 	}
 
 	/* the earlier answer a visitor is sent back to lights up briefly */
@@ -785,8 +827,11 @@ const [noscriptBefore, noscriptAfter] = t('chat.noscript').split('{email}');
 		padding-block-start: var(--base-size-100);
 	}
 
+	/* answers in large type: a short answer that is read, not scrolled past */
 	.chat :global(.chat__text) {
 		margin: 0;
+		font-size: var(--font-size-h5);
+		line-height: var(--line-height-h5);
 	}
 
 	.chat :global(:is(.chat__choices, .chat__actions)) {
@@ -899,7 +944,6 @@ const [noscriptBefore, noscriptAfter] = t('chat.noscript').split('{email}');
 		gap: var(--base-size-100);
 		block-size: var(--base-size-800);
 		align-items: center;
-		padding-inline-start: calc(var(--base-size-800) + var(--base-size-300));
 	}
 
 	.chat :global(.chat__typing span) {
@@ -954,7 +998,8 @@ const [noscriptBefore, noscriptAfter] = t('chat.noscript').split('{email}');
 		/* the border is drawn inside and adds nothing, like on the button */
 		padding: calc(var(--component-padding-block) - var(--border-width));
 		padding-inline-start: calc(var(--component-padding-inline) - var(--border-width));
-		border: var(--border-width) solid var(--border-enabled);
+		/* decorative: the placeholder already says what the field is for */
+		border: var(--border-width) solid var(--border-enabled-decorative);
 		border-radius: var(--border-radius);
 		background: var(--background-enabled);
 	}

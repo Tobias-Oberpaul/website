@@ -72,6 +72,7 @@ const en = {
 	'chat.you': 'You',
 	'chat.shown': 'I have already shown you that above.',
 	'chat.jump': 'Go to the answer',
+	'chat.tellMore': 'Tell me more',
 	'chat.typing': 'Tobias is typing',
 	'chat.noscript': 'The chat needs JavaScript. You can reach me at {email}.',
 
@@ -154,6 +155,7 @@ const de: Record<keyof typeof en, string> = {
 	'chat.you': 'Du',
 	'chat.shown': 'Das habe ich dir weiter oben schon gezeigt.',
 	'chat.jump': 'Zur Antwort',
+	'chat.tellMore': 'Erzähl mir mehr',
 	'chat.typing': 'Tobias schreibt',
 	'chat.noscript': 'Der Chat braucht JavaScript. Du erreichst mich unter {email}.',
 
