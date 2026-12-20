@@ -115,22 +115,24 @@ const placeData = (slot: number) => points[order[slot]];
 >
 	<div class="cloud__stage" data-sep-other={sepOther.toFixed(4)} data-sep-life={sepLife.toFixed(4)}>
 		<!-- first in the DOM: the close button gets the focus when the layer opens -->
-		<header class="cloud__bar">
+		<!-- a div, not a header: inside a dialog a header is a second banner landmark of the page -->
+		<div class="cloud__bar">
 			<h2 class="cloud__title" id="cloud-title">{t('cloud.title')}</h2>
 			<p class="cloud__hint" id="cloud-hint" data-emphasis="low">{t('cloud.hint')}</p>
 			<div class="cloud__close" data-size="2xl">
 				<Button href={localePath(lang)} material="filled-2" icon="close" label={t('cloud.close')} data-close />
 			</div>
-		</header>
+		</div>
 		<div class="cloud__sphere" tabindex="0" role="region" aria-label={t('cloud.title')} aria-describedby="cloud-hint">
 			<ol class="cloud__world" role="list">
 				<li class="cloud__item cloud__item--life" style={place(0)} data-x={placeData(0).x} data-y={placeData(0).y} data-z={placeData(0).z}>
-					<button class="life-card" type="button" data-life={JSON.stringify(lifeUrls)} data-caption={t('cloud.life')} aria-label={`${t('cloud.life')}, ${t('cloud.play')}`}>
+					<button class="life-card" type="button" data-life={JSON.stringify(lifeUrls)} data-caption={t('cloud.life')}>
 						<span class="old-film">
-							<img src={lifeUrls[0]} width={life[0].attributes.width} height={life[0].attributes.height} alt="" decoding="async" draggable="false" />
+							<img src={lifeUrls[0]} width={life[0].attributes.width} height={life[0].attributes.height} alt="" loading="lazy" decoding="async" draggable="false" />
 						</span>
 						<span class="life-card__label">
-							<span class="life-card__title">{t('cloud.life')}</span>
+							<!-- the visible label is the accessible name; the comma is read, not seen -->
+							<span class="life-card__title">{t('cloud.life')}<span class="visually-hidden">,</span></span>{' '}
 							<span class="life-card__hint" data-emphasis="low">{t('cloud.lifeHint')}</span>
 						</span>
 					</button>

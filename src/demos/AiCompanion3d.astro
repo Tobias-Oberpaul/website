@@ -23,11 +23,33 @@ const label = {
 
 <div class="companion-3d">
 	<!-- the same companion as a still image until the 3D frame stands in the same pose: no jump -->
-	<img class="companion-3d__poster" src={withBase('aic/poster.webp')} alt="" loading="lazy" decoding="async" />
-	<iframe class="companion-3d__frame" src={withBase(`aic/embed.html?lang=${lang}`)} title={label} loading="lazy"></iframe>
+	<img
+		class="companion-3d__poster"
+		src={withBase('aic/poster.webp')}
+		srcset={`${withBase('aic/poster-400.webp')} 400w, ${withBase('aic/poster.webp')} 800w`}
+		sizes="(width < 48em) 70vw, 40vw"
+		alt=""
+		loading="lazy"
+		decoding="async"
+	/>
+	<!-- src is set once the companion is in view and the page is idle (script below) -->
+	<iframe class="companion-3d__frame" data-src={withBase(`aic/embed.html?lang=${lang}`)} title={label}></iframe>
 </div>
 
 <script>
+	/*
+	 * The 3D frame (firmware face as WebAssembly, WebGL) loads only when the companion is in view,
+	 * and then when the browser is idle: it must not compete with the start of the page.
+	 */
+	const idle = (run: () => void) => ('requestIdleCallback' in window ? requestIdleCallback(run, { timeout: 2000 }) : setTimeout(run, 300));
+	for (const frame of document.querySelectorAll<HTMLIFrameElement>('.companion-3d__frame[data-src]')) {
+		const observer = new IntersectionObserver(([entry]) => {
+			if (!entry.isIntersecting) return;
+			observer.disconnect();
+			idle(() => (frame.src = frame.dataset.src!));
+		});
+		observer.observe(frame);
+	}
 	addEventListener('message', (event) => {
 		if (event.data !== 'aic-ready') return;
 		for (const frame of document.querySelectorAll<HTMLIFrameElement>('.companion-3d__frame')) {

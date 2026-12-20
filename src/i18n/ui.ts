@@ -3,7 +3,12 @@
  * the type of `de` is derived from `en`, so a missing key fails `npm run check`.
  */
 const en = {
-	'meta.description': 'Portfolio of Tobias Oberpaul. Lorem ipsum dolor sit amet, consectetur adipiscing elit.',
+	'meta.description': 'Tobias Oberpaul, designer at Deutsche Bahn: design systems, product design and his own digital and physical products. Understanding complexity, designing simplicity.',
+	'meta.explore': 'Events, talks, media and photos of Tobias Oberpaul, in a sphere to explore.',
+	'meta.chat': 'Ask Tobias Oberpaul about his work, projects and experience.',
+	'meta.imprint': 'Imprint of the website of Tobias Oberpaul.',
+	'meta.privacy': 'Privacy policy of the website of Tobias Oberpaul.',
+	'meta.imageAlt': 'Tobias Oberpaul, designer: preview of the page',
 	'skip': 'Skip to content',
 	'lang.switchLabel': 'Diese Seite auf Deutsch',
 	'mode.label': 'Color mode',
@@ -88,7 +93,12 @@ const en = {
 };
 
 const de: Record<keyof typeof en, string> = {
-	'meta.description': 'Portfolio von Tobias Oberpaul. Lorem ipsum dolor sit amet, consectetur adipiscing elit.',
+	'meta.description': 'Tobias Oberpaul, Designer bei der Deutschen Bahn: Design Systems, Produktdesign und eigene digitale und physische Produkte. Komplexes verstehen, einfache Lösungen gestalten.',
+	'meta.explore': 'Events, Vorträge, Medien und Fotos von Tobias Oberpaul, in einer Kugel zum Erkunden.',
+	'meta.chat': 'Fragen an Tobias Oberpaul zu seiner Arbeit, seinen Projekten und seiner Erfahrung.',
+	'meta.imprint': 'Impressum der Website von Tobias Oberpaul.',
+	'meta.privacy': 'Datenschutzerklärung der Website von Tobias Oberpaul.',
+	'meta.imageAlt': 'Tobias Oberpaul, Designer: Vorschau der Seite',
 	'skip': 'Zum Inhalt springen',
 	'lang.switchLabel': 'This page in English',
 	'mode.label': 'Farbmodus',

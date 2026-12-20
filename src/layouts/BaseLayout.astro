@@ -7,6 +7,9 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import { site } from '../config/site';
 import { langs, localePath, otherLang, useTranslations, withBase, type Lang } from '../i18n/utils';
+import { profile } from '../data/profile';
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 
 interface Props {
 	lang: Lang;
@@ -20,13 +23,84 @@ interface Props {
 	image?: string;
 }
 
-const { lang, route, alternateRoute = route, title, description, image = 'og-image.png' } = Astro.props;
+const { lang, route, alternateRoute = route, title, description, image } = Astro.props;
 const t = useTranslations(lang);
 const pageTitle = title ? `${title} · ${site.name}` : site.name;
-const pageDescription = description ?? t('meta.description');
 const absolute = (path: string) => new URL(path, Astro.site).href;
 const canonical = absolute(localePath(lang, route));
 const alternateHref = localePath(otherLang(lang), alternateRoute);
+// a project route (work/<slug>/) gets its own preview image and structured data
+const slug = route.match(/^work\/([^/]+)\/$/)?.[1];
+// descriptions of the pages without their own (layers, legal pages)
+const routeDescription: Record<string, string> = {
+	'explore/': t('meta.explore'),
+	'chat/': t('meta.chat'),
+	'imprint/': t('meta.imprint'),
+	'privacy/': t('meta.privacy'),
+};
+const pageDescription = description ?? routeDescription[route] ?? t('meta.description');
+// social preview: scripts/og-images.mjs renders one per project and language, and the home page
+const projectImage = slug && `og/${slug}-${lang}.png`;
+const ogImage =
+	image ?? (projectImage && existsSync(join(process.cwd(), 'public', projectImage)) ? projectImage : `og/home-${lang}.png`);
+const ogImageAlt = title ? `${title}: ${pageDescription}` : t('meta.imageAlt');
+const { intro, experience } = profile[lang];
+// structured data: the person on every page, the project as a creative work on its route
+const person = {
+	'@type': 'Person',
+	'@id': `${absolute(withBase(''))}#person`,
+	name: site.name,
+	jobTitle: intro.role.replace(/\s*@.*/, ''),
+	worksFor: { '@type': 'Organization', name: experience[0].organization },
+	url: absolute(localePath(lang)),
+	email: `mailto:${site.email}`,
+	image: absolute(withBase('chat-avatar.webp')),
+	sameAs: [site.links.linkedin, site.links.github],
+	knowsLanguage: ['de', 'en'],
+};
+const jsonLd = {
+	'@context': 'https://schema.org',
+	'@graph': [
+		person,
+		{
+			'@type': 'WebSite',
+			'@id': `${absolute(withBase(''))}#website`,
+			url: absolute(withBase('')),
+			name: site.name,
+			inLanguage: ['de', 'en'],
+			publisher: { '@id': person['@id'] },
+		},
+		slug
+			? {
+					'@type': 'CreativeWork',
+					name: title,
+					description: pageDescription,
+					url: canonical,
+					inLanguage: lang,
+					image: absolute(withBase(ogImage)),
+					author: { '@id': person['@id'] },
+				}
+			: {
+					'@type': route === '' ? 'ProfilePage' : 'WebPage',
+					name: pageTitle,
+					description: pageDescription,
+					url: canonical,
+					inLanguage: lang,
+					...(route === '' ? { mainEntity: { '@id': person['@id'] } } : {}),
+				},
+		...(slug
+			? [
+					{
+						'@type': 'BreadcrumbList',
+						itemListElement: [
+							{ '@type': 'ListItem', position: 1, name: site.name, item: absolute(localePath(lang)) },
+							{ '@type': 'ListItem', position: 2, name: title, item: canonical },
+						],
+					},
+				]
+			: []),
+	],
+};
 ---
 
 <!doctype html>
@@ -36,6 +110,18 @@ const alternateHref = localePath(otherLang(lang), alternateRoute);
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<title>{pageTitle}</title>
 		<meta name="description" content={pageDescription} />
+		<meta name="author" content={site.name} />
+		<meta name="referrer" content="strict-origin-when-cross-origin" />
+		<!--
+			Content Security Policy as meta tag: GitHub Pages cannot send headers. Everything comes from
+			this site; inline scripts (mode before the first paint) and styles (custom properties in style
+			attributes) are needed, wasm-unsafe-eval for the face engine of the AI Companion.
+			connect-src blob: and data: for the textures of the 3D avatar (GLTFLoader). frame-ancestors and the other header-only directives cannot be set this way.
+		-->
+		<meta
+			http-equiv="Content-Security-Policy"
+			content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' blob: data:; media-src 'self' blob:; frame-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'"
+		/>
 		{site.draft && <meta name="robots" content="noindex, nofollow" />}
 		<link rel="canonical" href={canonical} />
 		{langs.map((l) => <link rel="alternate" hreflang={l} href={absolute(localePath(l, l === lang ? route : alternateRoute))} />)}
@@ -44,18 +130,33 @@ const alternateHref = localePath(otherLang(lang), alternateRoute);
 		<link rel="icon" href={withBase('favicon-32.png')} type="image/png" sizes="32x32" />
 		<link rel="icon" href={withBase('favicon-192.png')} type="image/png" sizes="192x192" />
 		<link rel="apple-touch-icon" href={withBase('apple-touch-icon.png')} />
+		<link rel="manifest" href={withBase('site.webmanifest')} />
+		<!-- the color of the browser bar follows the mode (src/scripts/mode.ts), dark until then -->
+		<meta name="theme-color" content="#000000" />
 		<!-- the font is needed for the first paint; without preload the text can swap fonts on every page load -->
 		<link rel="preload" href={interLatin} as="font" type="font/woff2" crossorigin />
 		<meta name="color-scheme" content="light dark" />
 
-		<meta property="og:type" content="website" />
+		<meta property="og:type" content={slug ? 'article' : route === '' ? 'profile' : 'website'} />
 		<meta property="og:site_name" content={site.name} />
 		<meta property="og:title" content={pageTitle} />
 		<meta property="og:description" content={pageDescription} />
 		<meta property="og:url" content={canonical} />
 		<meta property="og:locale" content={lang === 'de' ? 'de_DE' : 'en_US'} />
-		<meta property="og:image" content={absolute(withBase(image))} />
+		<meta property="og:locale:alternate" content={lang === 'de' ? 'en_US' : 'de_DE'} />
+		<meta property="og:image" content={absolute(withBase(ogImage))} />
+		<meta property="og:image:type" content="image/png" />
+		<meta property="og:image:width" content="1200" />
+		<meta property="og:image:height" content="630" />
+		<meta property="og:image:alt" content={ogImageAlt} />
+		{route === '' && <meta property="profile:first_name" content={site.name.split(' ')[0]} />}
+		{route === '' && <meta property="profile:last_name" content={site.name.split(' ').slice(1).join(' ')} />}
 		<meta name="twitter:card" content="summary_large_image" />
+		<meta name="twitter:title" content={pageTitle} />
+		<meta name="twitter:description" content={pageDescription} />
+		<meta name="twitter:image" content={absolute(withBase(ogImage))} />
+		<meta name="twitter:image:alt" content={ogImageAlt} />
+		<script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
 		<script is:inline>
 			// before the first paint: the color mode (same mapping as src/scripts/mode.ts) and the
 			// effective mode in data-site-mode, so the mode switch shows its state without waiting for scripts

@@ -21,7 +21,15 @@ const { src, poster, alt } = Astro.props;
 ---
 
 <figure class="laptop" role="img" aria-label={alt} data-src={withBase(src)}>
-	<img class="laptop__poster" src={withBase(poster)} alt="" loading="lazy" decoding="async" />
+	<img
+		class="laptop__poster"
+		src={withBase(poster)}
+		srcset={`${withBase(poster.replace(/\.webp$/, '-700.webp'))} 700w, ${withBase(poster)} 1400w`}
+		sizes="(width < 48em) 90vw, 50vw"
+		alt=""
+		loading="lazy"
+		decoding="async"
+	/>
 	<canvas class="laptop__canvas" aria-hidden="true"></canvas>
 </figure>
 
@@ -305,16 +313,23 @@ const { src, poster, alt } = Astro.props;
 		resize();
 	};
 
+	/*
+	 * The poster shows the same laptop in the same pose, so three.js is only needed once the
+	 * visitor wants to turn it: it starts on the first pointer or focus on the laptop (or its tile),
+	 * not on page load. That keeps about 2 s of script and shader work off the start of the page.
+	 */
 	for (const figure of document.querySelectorAll<HTMLElement>('.laptop')) {
-		const observer = new IntersectionObserver(
-			([entry]) => {
-				if (!entry.isIntersecting) return;
-				observer.disconnect();
-				start(figure).catch((error) => console.warn('laptop', error));
-			},
-			{ rootMargin: '200px' }
-		);
-		observer.observe(figure);
+		const area = figure.closest<HTMLElement>('.project-card, .ui-preview') ?? figure;
+		const events = ['pointerenter', 'pointerdown', 'focusin', 'touchstart'] as const;
+		const go = () => {
+			for (const type of events) area.removeEventListener(type, go);
+			start(figure).catch((error) => console.warn('laptop', error));
+		};
+		for (const type of events) area.addEventListener(type, go, { passive: true });
+		// a click before three.js is ready opens the project like the rest of the tile
+		figure.addEventListener('click', () => {
+			if (!('ready' in figure.dataset)) figure.closest('.project-card')?.querySelector<HTMLElement>('.project-card__link')?.click();
+		});
 	}
 </script>
 

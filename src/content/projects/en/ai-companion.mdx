@@ -30,10 +30,10 @@ Coding agents such as Codex, Kiro and Claude Code work independently for minutes
 A small physical companion shows the agent's state with an animated face, out of the screen and into the room. The round display composes eyes, expressions, menus, numbers and icons from round points of light. One accent color and differences in brightness separate the states. Three characters (DOT, MONS and BIT) have their own eyes, expressions and voices.
 
 <Gallery>
-	<Figure src="work/ai-companion/idle.jpg" alt="The AI Companion with a yellow enclosure, two eyes and a small smile on the round display" caption="Ready" ratio="1/1" eager />
-	<Figure src="work/ai-companion/working.jpg" alt="The AI Companion, the eyes on the display look aside, the mouth focused" caption="Working" ratio="1/1" />
-	<Figure src="work/ai-companion/done.jpg" alt="The AI Companion, a check mark as mouth on the display" caption="Done" ratio="1/1" />
-	<Figure src="work/ai-companion/approval.jpg" alt="The display shows the request CODEX $ GIT PUSH ORIGIN MAIN with NO and YES" caption="Approval: the request itself, answered with a swipe" ratio="1/1" />
+	<Figure src="work/ai-companion/idle.webp" alt="The AI Companion with a yellow enclosure, two eyes and a small smile on the round display" caption="Ready" ratio="1/1" eager />
+	<Figure src="work/ai-companion/working.webp" alt="The AI Companion, the eyes on the display look aside, the mouth focused" caption="Working" ratio="1/1" />
+	<Figure src="work/ai-companion/done.webp" alt="The AI Companion, a check mark as mouth on the display" caption="Done" ratio="1/1" />
+	<Figure src="work/ai-companion/approval.webp" alt="The display shows the request CODEX $ GIT PUSH ORIGIN MAIN with NO and YES" caption="Approval: the request itself, answered with a swipe" ratio="1/1" />
 </Gallery>
 
 ### Designing for 39 millimeters
@@ -56,15 +56,15 @@ Gestures are defined in one central mapping from input and context to action. Ea
 
 The enclosure is generated in a custom parametric editor from soft geometric forms and printed in transparent TPU. A design check estimates stability and resistance to tapping; that is a calculation, not a physical test. The same form generates the logo, the favicon and the app icons. The editor previews the enclosure and the animated face live.
 
-<Figure src="work/ai-companion/creator-case-en.jpg" alt="The AI Companion Creator in the Case view: on the left the shapes ear, arm and foot of the form MONS v2, in the middle the yellow enclosure from the front, on the right type, effect, mirroring, position and size of the selected ear" caption="The enclosure is made of a few soft base shapes. Each has a type, an effect, a position and a size in millimetres." ratio="16/10" wide />
+<Figure src="work/ai-companion/creator-case-en.webp" alt="The AI Companion Creator in the Case view: on the left the shapes ear, arm and foot of the form MONS v2, in the middle the yellow enclosure from the front, on the right type, effect, mirroring, position and size of the selected ear" caption="The enclosure is made of a few soft base shapes. Each has a type, an effect, a position and a size in millimetres." ratio="16/10" wide />
 
 ### One product, not parts
 
 An ESP32-S3 with round display, touch, microphone, speaker, motion sensor and battery runs the firmware. A portable face engine written in C runs on the device and, through WebAssembly, in the browser, so the web preview shows the same states as the device instead of a copy. A desktop app for Windows and macOS connects over Bluetooth or USB and receives the agent's events through hooks. The [product website](https://tobias-oberpaul.github.io/aic/en/) lets you turn the 3D model, try the gestures and states, and use a [live demo](https://tobias-oberpaul.github.io/aic/en/docs/#app) of the [desktop app](https://github.com/Tobias-Oberpaul/aic-app).
 
-<Figure src="work/ai-companion/system-en.jpg" alt="System map in three areas: on the left the agents Kiro IDE, Codex, Claude Code and Kiro CLI and ACP editors, in the middle the AI Companion app with bridge, agent hooks, Whisper, voice delivery and updates, on the right the companion firmware with approvals, face and status, push-to-talk and more, connected over bonded and encrypted Bluetooth. Below, privacy and safety, such as Loopback only and Decisions only on the device" caption="The connection map from the documentation: from the agents through the desktop app to the device and back." href="https://tobias-oberpaul.github.io/aic/en/docs/#flow-map" linkLabel="Open the map in the documentation" ratio="1600/828" wide />
+<Figure src="work/ai-companion/system-en.webp" alt="System map in three areas: on the left the agents Kiro IDE, Codex, Claude Code and Kiro CLI and ACP editors, in the middle the AI Companion app with bridge, agent hooks, Whisper, voice delivery and updates, on the right the companion firmware with approvals, face and status, push-to-talk and more, connected over bonded and encrypted Bluetooth. Below, privacy and safety, such as Loopback only and Decisions only on the device" caption="The connection map from the documentation: from the agents through the desktop app to the device and back." href="https://tobias-oberpaul.github.io/aic/en/docs/#flow-map" linkLabel="Open the map in the documentation" ratio="1600/828" wide />
 
-<Figure src="work/ai-companion/website-en.jpg" alt="The AI Companion product website: on the left the headline Your connection to your agent with an install command and three features, on the right the rotatable 3D model with the animated face and the hint Button: louder" caption="The product website: the 3D model runs the same face engine as the device and responds to tap, hold, swipe and the buttons." href="https://tobias-oberpaul.github.io/aic/en/" linkLabel="Open the website" ratio="16/10" wide />
+<Figure src="work/ai-companion/website-en.webp" alt="The AI Companion product website: on the left the headline Your connection to your agent with an install command and three features, on the right the rotatable 3D model with the animated face and the hint Button: louder" caption="The product website: the 3D model runs the same face engine as the device and responds to tap, hold, swipe and the buttons." href="https://tobias-oberpaul.github.io/aic/en/" linkLabel="Open the website" ratio="16/10" wide />
 
 ### Status
 

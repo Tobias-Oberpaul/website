@@ -32,7 +32,7 @@ const modes = [
 			<div data-attached="horizontal" role="group" aria-label={t('mode.label')}>
 				{modes.map(({ mode, icon, label }) => <Button material="outlined" icon={icon} label={label} data-mode={mode} aria-pressed="false" />)}
 			</div>
-			<Button class="lang-switch" href={alternateHref} material="outlined" hreflang={other} lang={other} aria-label={t('lang.switchLabel')}>
+			<Button class="lang-switch" href={alternateHref} material="outlined" hreflang={other} lang={other} aria-label={`${other.toUpperCase()}, ${t('lang.switchLabel')}`}>
 				{other.toUpperCase()}
 			</Button>
 		</div>

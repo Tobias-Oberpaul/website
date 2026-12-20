@@ -87,6 +87,13 @@ Figures in the case studies are screenshots of the live products (design-system.
 
 The content config must not import Astro components (only `src/demos/keys.ts`): otherwise the dev server fails to load it and shows no projects.
 
+## Metadata, performance, security
+
+- Every page: title, description (own text for projects, layers and legal pages, `meta.*` in `src/i18n/ui.ts`), canonical, hreflang, Open Graph and Twitter tags with a 1200 x 630 preview, theme color (follows the mode), web manifest, and structured data (Person, WebSite, ProfilePage or CreativeWork with breadcrumb), all in `src/layouts/BaseLayout.astro`.
+- Preview images: `node scripts/og-images.mjs` renders `public/og/<home|slug>-<lang>.png` with the font of the site. Run it after changing a title, summary or the intro.
+- Performance: the laptop starts three.js only on the first pointer or focus (its poster is the same image); the companion frame loads when in view and the browser is idle. Lighthouse (mobile, 19 Dec 2026): 98 home, 97 project page; total blocking time 0 ms.
+- Security: a Content Security Policy as meta tag (GitHub Pages sends no headers; `frame-ancestors` is not possible that way), every external link with `rel="noopener noreferrer"`, referrer policy `strict-origin-when-cross-origin`.
+
 ## Design tokens
 
 The site binds only to public Foundation tokens and sets modes as attributes: `data-material="filled-1"` and `data-shape="rounded"` on `<html>`, `outlined` (the default material: no fill, decorative border) on the buttons of the one-pager, `filled-2` on the buttons in overlays, `filled-3` on image placeholders, `data-size` on the container of a button. Without a stored choice the site starts in dark mode (Tobias, 20 Dec 2026). The design system itself is not part of this repository (see `.gitignore`), the site keeps a copy of `dist/foundation.css`.

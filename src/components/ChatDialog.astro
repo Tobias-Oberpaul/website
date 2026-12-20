@@ -156,12 +156,12 @@ const [noscriptBefore, noscriptAfter] = t('chat.noscript').split('{email}');
 	data-title={`${t('chat.title')} · ${site.name}`}
 >
 	<div class="chat__sheet">
-		<header class="chat__bar">
+		<div class="chat__bar">
 			<h2 class="chat__title" id="chat-title">{t('chat.title')}</h2>
 			<span data-size="lg">
 				<Button href={localePath(lang)} material="filled-2" icon="close" label={t('chat.close')} data-close />
 			</span>
-		</header>
+		</div>
 
 		<div class="chat__scroll">
 			<div class="chat__log" role="log" aria-labelledby="chat-title">

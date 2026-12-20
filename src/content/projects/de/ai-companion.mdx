@@ -30,10 +30,10 @@ Coding-Agenten wie Codex, Kiro und Claude Code arbeiten minutenlang selbstständ
 Ein kleiner Begleiter zeigt den Zustand des Agenten mit einem animierten Gesicht, raus aus dem Bildschirm und hinein in den Raum. Das runde Display setzt Augen, Ausdrücke, Menüs, Zahlen und Icons aus runden Lichtpunkten zusammen. Eine Akzentfarbe und Unterschiede in der Helligkeit trennen die Zustände. Drei Charaktere (DOT, MONS und BIT) haben eigene Augen, Ausdrücke und Stimmen.
 
 <Gallery>
-	<Figure src="work/ai-companion/idle.jpg" alt="Der AI Companion mit gelbem Gehäuse, auf dem runden Display zwei Augen und ein kleines Lächeln" caption="Bereit" ratio="1/1" eager />
-	<Figure src="work/ai-companion/working.jpg" alt="Der AI Companion, auf dem Display blicken die Augen zur Seite, der Mund konzentriert" caption="Arbeitet" ratio="1/1" />
-	<Figure src="work/ai-companion/done.jpg" alt="Der AI Companion, auf dem Display ein Haken als Mund" caption="Fertig" ratio="1/1" />
-	<Figure src="work/ai-companion/approval.jpg" alt="Das Display zeigt die Anfrage CODEX $ GIT PUSH ORIGIN MAIN mit NO und YES" caption="Freigabe: die Anfrage selbst, beantwortet mit einer Wischgeste" ratio="1/1" />
+	<Figure src="work/ai-companion/idle.webp" alt="Der AI Companion mit gelbem Gehäuse, auf dem runden Display zwei Augen und ein kleines Lächeln" caption="Bereit" ratio="1/1" eager />
+	<Figure src="work/ai-companion/working.webp" alt="Der AI Companion, auf dem Display blicken die Augen zur Seite, der Mund konzentriert" caption="Arbeitet" ratio="1/1" />
+	<Figure src="work/ai-companion/done.webp" alt="Der AI Companion, auf dem Display ein Haken als Mund" caption="Fertig" ratio="1/1" />
+	<Figure src="work/ai-companion/approval.webp" alt="Das Display zeigt die Anfrage CODEX $ GIT PUSH ORIGIN MAIN mit NO und YES" caption="Freigabe: die Anfrage selbst, beantwortet mit einer Wischgeste" ratio="1/1" />
 </Gallery>
 
 ### Gestalten für 39 Millimeter
@@ -56,15 +56,15 @@ Gesten sind in einer zentralen Zuordnung von Eingabe und Kontext zu Aktion festg
 
 Das Gehäuse entsteht in einem eigenen parametrischen Editor aus weichen geometrischen Formen und wird in transparentem TPU gedruckt. Eine Prüfung schätzt Stabilität und Belastbarkeit beim Tippen; das ist eine Berechnung, kein physischer Test. Aus derselben Form entstehen Logo, Favicon und App-Icons. Der Editor zeigt Gehäuse und animiertes Gesicht live.
 
-<Figure src="work/ai-companion/creator-case-de.jpg" alt="Der AI Companion Creator in der Ansicht Gehäuse: links die Formen Ohr, Arm und Fuß der Form MONS v2, in der Mitte das gelbe Gehäuse von vorne, rechts Typ, Wirkung, Spiegelung, Position und Größe des gewählten Ohrs" caption="Das Gehäuse besteht aus wenigen weichen Grundformen. Jede hat Typ, Wirkung, Position und Größe in Millimetern." ratio="16/10" wide />
+<Figure src="work/ai-companion/creator-case-de.webp" alt="Der AI Companion Creator in der Ansicht Gehäuse: links die Formen Ohr, Arm und Fuß der Form MONS v2, in der Mitte das gelbe Gehäuse von vorne, rechts Typ, Wirkung, Spiegelung, Position und Größe des gewählten Ohrs" caption="Das Gehäuse besteht aus wenigen weichen Grundformen. Jede hat Typ, Wirkung, Position und Größe in Millimetern." ratio="16/10" wide />
 
 ### Ein Produkt, keine Einzelteile
 
 Ein ESP32-S3 mit rundem Display, Touch, Mikrofon, Lautsprecher, Bewegungssensor und Akku führt die Firmware aus. Eine portable Gesichts-Engine in C läuft auf dem Gerät und per WebAssembly im Browser, damit die Web-Vorschau dieselben Zustände zeigt wie das Gerät und keine Nachbildung. Eine Desktop-App für Windows und macOS verbindet sich per Bluetooth oder USB und erhält die Ereignisse des Agenten über Hooks. Auf der [Produkt-Website](https://tobias-oberpaul.github.io/aic/de/) kann man das 3D-Modell drehen, Gesten und Zustände ausprobieren und eine [Live-Demo](https://tobias-oberpaul.github.io/aic/de/doku/#app) der [Desktop-App](https://github.com/Tobias-Oberpaul/aic-app) nutzen.
 
-<Figure src="work/ai-companion/system-de.jpg" alt="Systemkarte in drei Bereichen: links die Agenten Kiro IDE, Codex, Claude Code sowie Kiro CLI und ACP-Editoren, in der Mitte die AI Companion App mit Bridge, Agent-Hooks, Whisper, Sprachzustellung und Updates, rechts die Companion-Firmware mit Freigaben, Gesicht und Status, Push-to-Talk und weiteren Funktionen, dazwischen Bluetooth, gekoppelt und verschlüsselt. Darunter Datenschutz und Sicherheit, etwa Nur lokal und Entscheidung nur am Gerät" caption="Die Verbindungskarte aus der Dokumentation: von den Agenten über die Desktop-App zum Gerät und zurück." href="https://tobias-oberpaul.github.io/aic/de/doku/#flow-map" linkLabel="Zur Karte in der Dokumentation" ratio="1600/828" wide />
+<Figure src="work/ai-companion/system-de.webp" alt="Systemkarte in drei Bereichen: links die Agenten Kiro IDE, Codex, Claude Code sowie Kiro CLI und ACP-Editoren, in der Mitte die AI Companion App mit Bridge, Agent-Hooks, Whisper, Sprachzustellung und Updates, rechts die Companion-Firmware mit Freigaben, Gesicht und Status, Push-to-Talk und weiteren Funktionen, dazwischen Bluetooth, gekoppelt und verschlüsselt. Darunter Datenschutz und Sicherheit, etwa Nur lokal und Entscheidung nur am Gerät" caption="Die Verbindungskarte aus der Dokumentation: von den Agenten über die Desktop-App zum Gerät und zurück." href="https://tobias-oberpaul.github.io/aic/de/doku/#flow-map" linkLabel="Zur Karte in der Dokumentation" ratio="1600/828" wide />
 
-<Figure src="work/ai-companion/website-de.jpg" alt="Die Produkt-Website des AI Companion: links die Überschrift Deine Verbindung zu deinem Agenten mit Installationsbefehl und drei Funktionen, rechts das drehbare 3D-Modell mit animiertem Gesicht und dem Hinweis Taste: lauter" caption="Die Produkt-Website: das 3D-Modell läuft mit derselben Gesichts-Engine wie das Gerät und reagiert auf Tippen, Halten, Wischen und die Tasten." href="https://tobias-oberpaul.github.io/aic/de/" linkLabel="Zur Website" ratio="16/10" wide />
+<Figure src="work/ai-companion/website-de.webp" alt="Die Produkt-Website des AI Companion: links die Überschrift Deine Verbindung zu deinem Agenten mit Installationsbefehl und drei Funktionen, rechts das drehbare 3D-Modell mit animiertem Gesicht und dem Hinweis Taste: lauter" caption="Die Produkt-Website: das 3D-Modell läuft mit derselben Gesichts-Engine wie das Gerät und reagiert auf Tippen, Halten, Wischen und die Tasten." href="https://tobias-oberpaul.github.io/aic/de/" linkLabel="Zur Website" ratio="16/10" wide />
 
 ### Stand
 
