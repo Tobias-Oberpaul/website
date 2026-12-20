@@ -56,6 +56,10 @@ Gestures are defined in one central mapping from input and context to action. Ea
 
 The enclosure is generated in a custom parametric editor from soft geometric forms and printed in transparent TPU. A design check estimates stability and resistance to tapping; that is a calculation, not a physical test. The same form generates the logo, the favicon and the app icons. The editor previews the enclosure and the animated face live.
 
+<Figure src="work/ai-companion/creator-case-en.jpg" alt="The AI Companion Creator in the Case view: on the left the shapes ear, arm and foot of the form MONS v2, in the middle the yellow enclosure from the front, on the right type, effect, mirroring, position and size of the selected ear" caption="The enclosure is made of a few soft base shapes. Each has a type, an effect, a position and a size in millimetres." ratio="16/10" wide />
+
+<Figure src="work/ai-companion/creator-face-en.jpg" alt="The AI Companion Creator in the Face view, mode In the case (3D): the animated face on the display inside the yellow enclosure, below it the result Check passed with a minimum wall of 1.99 mm, about 132 g and a stable standing position" caption="Face and enclosure together, live. The check below is a calculation on the print geometry: wall thickness, weight and standing position." ratio="16/10" wide />
+
 ### One product, not parts
 
 An ESP32-S3 with round display, touch, microphone, speaker, motion sensor and battery runs the firmware. A portable face engine written in C runs on the device and, through WebAssembly, in the browser, so the web preview shows the same states as the device instead of a copy. A desktop app for Windows and macOS connects over Bluetooth or USB and receives the agent's events through hooks. The [product website](https://tobias-oberpaul.github.io/aic/) lets you turn the 3D model, try the gestures and states, and use a live demo of the [desktop app](https://github.com/Tobias-Oberpaul/aic-app).
