@@ -109,7 +109,12 @@ const icons = {
 		align-content: center;
 		justify-items: center;
 		inline-size: max(18em, 100cqi - var(--preview-inset) - 3em);
-		min-block-size: calc(100cqb - 5.5em);
+		min-block-size: calc(100cqb - var(--panel-start, 0px) - 5.5em);
+		/*
+		 * smaller on a low stage: question, chat bar and the fanned out cards (about 18.5em) plus
+		 * the 5.5em above have to fit in the visible part, else the stage cuts off the fan
+		 */
+		font-size: clamp(0.75em, (100cqb - var(--panel-start, 0px)) / 24, 1em);
 	}
 
 	.travel > * {
@@ -119,6 +124,11 @@ const icons = {
 	/* only as wide as its text: beside it, the tile opens the project */
 	.travel > .travel__title {
 		inline-size: fit-content;
+	}
+
+	/* narrower than the chat bar, as in the app (.travel > * would set the full width) */
+	.travel > .travel__stack {
+		inline-size: calc(min(30em, 100%) - 3.25em);
 	}
 
 	.travel__title {
@@ -236,7 +246,19 @@ const icons = {
 		position: relative;
 		inline-size: calc(min(30em, 100%) - 3.25em);
 		block-size: calc(var(--card-h) + (var(--n) - 1) * var(--peek));
-		margin: 0.375em auto 0;
+		/* room for the fan, so the stage does not cut off the cards when they fan out */
+		margin: 0.375em auto calc((var(--n) - 1) * (var(--card-h) + var(--gap) - var(--peek)));
+	}
+
+	/* the cards behind show only their edge: their text would peek out below the front card */
+	.travel__card:not(:first-child) > * {
+		opacity: 0;
+		transition: opacity 0.2s;
+	}
+
+	.travel__stack:hover .travel__card > *,
+	.travel__stack:focus-within .travel__card > * {
+		opacity: 1;
 	}
 
 	.travel__card {
@@ -320,7 +342,8 @@ const icons = {
 	}
 
 	@media (prefers-reduced-motion: reduce) {
-		.travel__card {
+		.travel__card,
+		.travel__card > * {
 			transition: none;
 		}
 	}

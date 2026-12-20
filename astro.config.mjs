@@ -5,13 +5,11 @@ import sitemap from '@astrojs/sitemap';
 
 /*
  * Hosting
- * Until oberpaul.com points to GitHub Pages, the site runs at
- * https://tobias-oberpaul.github.io/website/ and needs the base path /website.
- * Switch to the custom domain: set SITE to https://oberpaul.com and BASE to '/'
- * (all steps in README.md, "Custom domain").
+ * GitHub Pages serves the site at its custom domain www.oberpaul.com (oberpaul.com redirects to it),
+ * so it runs at the domain root (all steps in README.md, "Custom domain").
  */
-const SITE = 'https://tobias-oberpaul.github.io';
-const BASE = '/website';
+const SITE = 'https://www.oberpaul.com';
+const BASE = '/';
 
 export default defineConfig({
 	site: SITE,
@@ -27,7 +25,7 @@ export default defineConfig({
 				locales: { en: 'en', de: 'de' },
 			},
 			// the root page only forwards to a language
-			filter: (page) => page !== `${SITE}${BASE}/`,
+			filter: (page) => page !== new URL(BASE, SITE).href,
 		}),
 	],
 });

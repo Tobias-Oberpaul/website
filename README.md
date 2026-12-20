@@ -8,7 +8,7 @@ Status: structure and functionality are done, all texts are placeholders (lorem 
 
 ```bash
 npm install
-npm run dev        # http://localhost:4321/website/
+npm run dev        # http://localhost:4321/
 npm run check      # types and content schema
 npm run build      # static site in dist/
 npm run preview    # serves dist/
@@ -93,19 +93,16 @@ The site binds only to public Foundation tokens and sets modes as attributes: `d
 
 ## Custom domain
 
-The site runs at https://tobias-oberpaul.github.io/website/ until oberpaul.com points to GitHub Pages. oberpaul.com currently points to Figma Sites; switching DNS takes the old site offline.
+The custom domain in the repository's Pages settings is `www.oberpaul.com`; `astro.config.mjs` builds for it at the root (`SITE = 'https://www.oberpaul.com'`, `BASE = '/'`). https://tobias-oberpaul.github.io/website/ redirects there. The DNS is at STRATO (nameservers `rzone.de`).
 
-Order matters: GitHub recommends adding the domain on GitHub before changing DNS, otherwise someone else could claim it for their Pages site.
-
-1. Verify the domain for the GitHub account: profile Settings → Pages → Verified domains → `oberpaul.com`. GitHub shows a `TXT` record to add at the domain provider.
-2. In `astro.config.mjs` set `SITE = 'https://oberpaul.com'` and `BASE = '/'`, push.
-3. Repository Settings → Pages → Custom domain: `oberpaul.com`. With a GitHub Actions deployment this setting replaces a `CNAME` file, none is needed.
-4. At the domain provider remove the current records for `oberpaul.com` and `www` (they point to Figma Sites) and set:
-   - `@`, type `A`: `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153`
-   - `@`, type `AAAA`: `2606:50c0:8000::153`, `2606:50c0:8001::153`, `2606:50c0:8002::153`, `2606:50c0:8003::153`
-   - `www`, type `CNAME`: `tobias-oberpaul.github.io`
-5. Once the certificate is issued (up to 24 hours), enable "Enforce HTTPS" in the Pages settings. `www.oberpaul.com` then redirects to `oberpaul.com`.
-6. Before the launch: set `draft: false` in `src/config/site.ts`, fill in imprint and privacy policy.
+1. Verify the domain for the GitHub account: profile Settings → Pages → Verified domains → `oberpaul.com`. GitHub shows a `TXT` record to add at the domain provider. This keeps others from claiming the domain for their Pages site.
+2. Repository Settings → Pages → Custom domain: `www.oberpaul.com`. With a GitHub Actions deployment this setting replaces a `CNAME` file, none is needed.
+3. At STRATO (Domains → Domainverwaltung → gear at `oberpaul.com` → DNS) replace the records that point to Figma Sites:
+   - A record of `oberpaul.com`: own IP address `185.199.108.153`. STRATO takes one IPv4 address; GitHub lists `185.199.108.153` to `185.199.111.153`, each of them works.
+   - AAAA record of `oberpaul.com`, if STRATO shows one: own address `2606:50c0:8000::153`.
+   - CNAME of the subdomain `www` (create `www` as a subdomain first if it is missing): `tobias-oberpaul.github.io`.
+4. Once the certificate is issued (up to 24 hours), enable "Enforce HTTPS" in the Pages settings. `oberpaul.com` then redirects to `www.oberpaul.com`.
+5. Before the launch: set `draft: false` in `src/config/site.ts`, fill in imprint and privacy policy.
 
 Check the DNS: `dig oberpaul.com +noall +answer -t A` and `dig www.oberpaul.com +noall +answer`.
 

@@ -100,8 +100,10 @@ const hasHeader = Astro.slots.has('header');
 
 	/* the panel has its own width and is cut by the frame, it never squeezes its content */
 	.ui-preview__panel {
+		/* where the panel starts in the stage; a demo reads it to center itself in the visible part */
+		--panel-start: 16cqb;
 		position: absolute;
-		inset-block-start: 16%;
+		inset-block-start: var(--panel-start);
 		inset-inline-start: var(--preview-inset);
 		inline-size: max(44em, 110%);
 		/* runs past the bottom edge too: cut straight, no rounded corner visible at the bottom */
@@ -115,7 +117,7 @@ const hasHeader = Astro.slots.has('header');
 	}
 
 	.ui-preview__header + .ui-preview__stage .ui-preview__panel {
-		inset-block-start: 0;
+		--panel-start: 0px;
 	}
 
 	@media (width >= 48em) {
