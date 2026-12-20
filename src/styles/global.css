@@ -79,8 +79,10 @@ body {
    signal yellow of passenger information; navy text on it has about 11:1 contrast.
    #ffd500 is a site value, the Foundation yellow (#ffea00) is a different shade */
 :root,
-[data-material] {
-	/* taken where the color mode is set, so low-emphasis text inside selects like the rest */
+[data-material]:not([data-material='outlined'], [data-material^='transparent']) {
+	/* taken where the color mode is set, so low-emphasis text inside selects like the rest.
+	   Not on materials without a background of their own (outlined, transparent): their
+	   background token is transparent, the selected text would vanish; they keep the parent's */
 	--selection-background: rgb(from var(--text-enabled) r g b);
 	--selection-text: var(--background-enabled);
 }
