@@ -41,7 +41,11 @@ export const GET: APIRoute = async ({ params, site: origin }) => {
 	const t = useTranslations(lang);
 	const { experience } = profile[lang];
 	const content = cv[lang];
-	const projects = (await getProjects(lang)).filter((project) => content.projects[slugOf(project)]);
+	const all = await getProjects(lang);
+	const projects = all.filter((project) => content.projects[slugOf(project)]);
+	// the figures of the design system: the values and short labels of its tile, so they are the same everywhere
+	const designSystem = 'db-ux-design-system';
+	const metrics = (all.find((project) => slugOf(project) === designSystem)?.data.highlights ?? []).map((item) => ({ value: item.value, label: item.short ?? item.label }));
 	const url = (path: string) => new URL(path, origin).href;
 	const short = (href: string) => href.replace(/^https:\/\/(www\.)?/, '').replace(/\/$/, '');
 
@@ -179,17 +183,17 @@ export const GET: APIRoute = async ({ params, site: origin }) => {
 		if (i === 1) {
 			// the figures of the design system, value large, what it counts below, then its case study
 			y += 2;
-			const count = content.metrics.length;
+			const count = metrics.length;
 			const gap = 12;
 			const col = (W - (count - 1) * gap) / count;
 			let low = y;
-			content.metrics.forEach((metric, k) => {
+			metrics.forEach((metric, k) => {
 				const x = M + k * (col + gap);
 				write(metric.value, x, y, col, size.metric, ink, true);
 				low = Math.max(low, write(metric.label, x, y + leading(size.metric) - 2, col, size.small, muted));
 			});
-			y = low + 5;
-			linkLine(`${t('cv.caseStudy')}: DB UX Design System`, url(localePath(lang, 'work/db-ux-design-system/')));
+			y = low + 7;
+			linkLine(`${t('cv.caseStudy')}: DB UX Design System`, url(localePath(lang, `work/${designSystem}/`)));
 			y += 6;
 			y = write(content.across, M, y, W, size.text) + 10;
 		}

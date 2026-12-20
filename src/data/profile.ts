@@ -91,7 +91,8 @@ export const profile: Record<Lang, Profile> = {
 /**
  * Content of the generated CV (src/pages/[lang]/cv.pdf.ts), exactly one A4 page. Roles,
  * organizations and years come from the experience list above, title, period and link of each
- * project from its case study; everything here is only in the CV.
+ * project and the figures of the design system from its case study (the same values and short
+ * labels as on its tile); everything here is only in the CV.
  *
  * Direction from Tobias (20 Dec 2026): a quick, self-contained overview beside the site, which is
  * the detailed portfolio. A hands-on designer with leadership experience; contributions and results
@@ -108,8 +109,6 @@ export interface CvContent {
 	profile: string;
 	/** per role, in the order of the experience list: up to three points, or one short line */
 	details: string[][];
-	/** figures of the DB UX Design System, shown large under its role */
-	metrics: { value: string; label: string }[];
 	/** work that belongs to both Deutsche Bahn roles, one line after them */
 	across: string;
 	/** by slug of the case study, two to three lines each; projects without an entry are not in the CV */
@@ -143,12 +142,6 @@ export const cv: Record<Lang, CvContent> = {
 			['Co-created a design system, redesigned website and platform'],
 			['Led the rebrand and website relaunch, campaigns for email and social'],
 		],
-		metrics: [
-			{ value: '40', label: 'products fully integrated' },
-			{ value: '26', label: 'products partially integrated' },
-			{ value: '1.4M+', label: 'component insertions in Figma' },
-			{ value: '€16.2M', label: 'avoided effort in five years, projected' },
-		],
 		across: '**Passenger information:** long-standing close collaboration with the specialist team on the **RI Extension**.',
 		projects: {
 			'travel-assistant':
@@ -165,7 +158,7 @@ export const cv: Record<Lang, CvContent> = {
 			{ group: 'Leadership and collaboration', items: 'Interdisciplinary teams · Open source · Community building · Facilitation' },
 		],
 		engagement:
-			'Hack4Rail 2025 in Bern and 2026 in Vienna (Audience Choice Award). Exchange on design systems and open source with ÖBB, SBB and NS, and across industries with SAP, Deutsche Bank and Volkswagen.',
+			'Hack4Rail 2023, 2025 and 2026 (Audience Award 2026). Exchange on design systems and open source with ÖBB, SBB, NS and cross-industry with SAP, Deutsche Bank, Volkswagen and others.',
 		education: '**Apprenticeship:** Mediadesign Hochschule Munich, 2013–2016',
 		languages: 'German (native), English (professional)',
 	},
@@ -188,12 +181,6 @@ export const cv: Record<Lang, CvContent> = {
 			['Designsystem mitentwickelt, Website und Plattform neu gestaltet'],
 			['Rebrand und Website-Relaunch geleitet, Kampagnen für E-Mail und Social'],
 		],
-		metrics: [
-			{ value: '40', label: 'Produkte vollständig integriert' },
-			{ value: '26', label: 'Produkte teilweise integriert' },
-			{ value: '1,4 Mio.+', label: 'Component Insertions in Figma' },
-			{ value: '16,2 Mio. €', label: 'vermiedener Aufwand in fünf Jahren, hochgerechnet' },
-		],
 		across: '**Reisendeninformation:** langjährige enge Zusammenarbeit mit dem Fachteam an der **RI Extension**.',
 		projects: {
 			'travel-assistant':
@@ -210,7 +197,7 @@ export const cv: Record<Lang, CvContent> = {
 			{ group: 'Leadership und Zusammenarbeit', items: 'Interdisziplinäre Teams · Open Source · Community-Aufbau · Moderation' },
 		],
 		engagement:
-			'Hack4Rail 2025 in Bern und 2026 in Wien (Publikumspreis). Austausch zu Designsystemen und Open Source mit ÖBB, SBB und NS sowie branchenübergreifend mit SAP, Deutsche Bank und Volkswagen.',
+			'Hack4Rail 2023, 2025 und 2026 (Publikumspreis 2026). Austausch zu Designsystemen und Open Source mit ÖBB, SBB, NS und branchenübergreifend mit SAP, Deutsche Bank, Volkswagen und weiteren.',
 		education: '**Ausbildung:** Mediadesign Hochschule München, 2013–2016',
 		languages: 'Deutsch (Muttersprache), Englisch (beruflich)',
 	},
