@@ -373,19 +373,32 @@ const route = open ? `work/${openSlug}/` : cloudOpen ? 'explore/' : chatOpen ? '
 		padding-block-start: 0;
 	}
 
-	/* small portrait left of the text; Avatar.astro sets the width the avatar needs to never be cut, the inline-size
-	   here only holds the place until then. On narrow windows the column would be too thin, so the portrait floats
-	   and the text flows on below it */
-	.about__intro {
-		display: flow-root;
+	/* Phones: beside the text the column would be too thin, so the portrait stands above it, larger,
+	   and shows the upper body: the box holds the whole body (--avatar-height), the part below the
+	   waist (--avatar-cut) is clipped and pulled out of the flow, and the body fades out towards the
+	   cut (Tobias 20 Dec 2026). The clip and the fade reach out sideways for the turn of the canvas.
+	   Avatar.astro sets the width the avatar needs; the inline-size here only holds the place until then */
+	.about__intro :global(.avatar) {
+		--avatar-room: 1;
+		--avatar-height: 28rem;
+		--avatar-cut: 14rem;
+		inline-size: 12rem;
+		block-size: var(--avatar-height);
+		aspect-ratio: auto;
+		margin-block-end: calc(var(--grouped-content-elements) - var(--avatar-cut));
+		clip-path: inset(0 -100vw var(--avatar-cut) -100vw);
 	}
 
-	.about__intro :global(.avatar) {
-		float: inline-start;
-		inline-size: 8rem;
-		block-size: 8rem;
-		aspect-ratio: auto;
-		margin-inline-end: var(--grouped-content-elements);
+	/* the page background laid over the lower part, faded along the fade of the site (global.css) */
+	.about__intro :global(.avatar)::after {
+		content: '';
+		position: absolute;
+		inset-block-end: var(--avatar-cut);
+		inset-inline: -50%;
+		block-size: 5rem;
+		background: var(--page-background);
+		mask-image: linear-gradient(to top, var(--fade));
+		pointer-events: none;
 	}
 
 	@media (width >= 40em) {
@@ -406,11 +419,27 @@ const route = open ? `work/${openSlug}/` : cloudOpen ? 'explore/' : chatOpen ? '
 		}
 
 		.about__intro :global(.avatar) {
+			--avatar-room: 0.4;
 			align-self: stretch;
-			float: none;
 			inline-size: 6rem;
 			block-size: auto;
 			margin: 0;
+			clip-path: none;
+		}
+
+		.about__intro :global(.avatar)::after {
+			content: none;
+		}
+	}
+
+	/* phones: the buttons of the content over the full width, one below the other */
+	@media (width < 40em) {
+		.intro__actions {
+			flex-direction: column;
+		}
+
+		:is(.intro__actions, .about__cv, .events__more) :global(.button) {
+			inline-size: 100%;
 		}
 	}
 

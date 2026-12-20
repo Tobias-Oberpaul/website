@@ -7,7 +7,8 @@
  * the avatar comes into view. It plays the Avaturn idle clip; the head also turns towards the
  * pointer. A small portrait: the whole body, head to feet, in the height the parent gives the box;
  * the box is as wide as the body at rest, the canvas reaches out of it for the turn
- * (Tobias 20 Dec 2026: no fade, as high as the content beside it). Drag turns the avatar.
+ * (Tobias 20 Dec 2026: no fade, as high as the content beside it). On phones the parent puts it
+ * above the text, larger, cut at the waist with a fade (OnePage.astro). Drag turns the avatar.
  * With reduced motion the clip stands still.
  *
  * Variant "head" (the chat, Tobias 20 Dec 2026): only the head, in the square box of the parent,
@@ -165,8 +166,10 @@ const { label, variant = 'portrait', poster, class: className } = Astro.props;
 			if (!height) return;
 			if (!headOnly) {
 				// the portrait may take the height of the content beside it; its width follows the
-				// height, but at most 40 % of the parent, so the text beside it keeps its room
-				const room = (figure.parentElement?.getBoundingClientRect().width ?? Infinity) * 0.4;
+				// height, but at most 40 % of the parent, so the text beside it keeps its room. Above the
+				// text (phones) there is nothing beside it: the parent sets --avatar-room: 1
+				const share = parseFloat(getComputedStyle(figure).getPropertyValue('--avatar-room')) || 0.4;
+				const room = (figure.parentElement?.getBoundingClientRect().width ?? Infinity) * share;
 				const box = Math.floor(Math.min(height * rest, room));
 				const wanted = `${box}px`;
 				if (wanted !== fittedWidth) {
