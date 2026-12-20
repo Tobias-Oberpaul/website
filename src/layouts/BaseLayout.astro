@@ -61,13 +61,15 @@ const alternateHref = localePath(otherLang(lang), alternateRoute);
 			// effective mode in data-site-mode, so the mode switch shows its state without waiting for scripts
 			(() => {
 				const root = document.documentElement;
-				let stored = null;
+				// ?mode= in the URL first (not stored), then the stored choice
+				let stored = new URLSearchParams(location.search).get('mode');
 				try {
-					stored = localStorage.getItem('mode');
+					if (!['light', 'dark', 'display'].includes(stored)) stored = localStorage.getItem('mode');
 				} catch {}
 				const mode = { light: ['light', 'neutral', 'filled-1'], dark: ['dark', 'neutral', 'filled-1'], display: ['dark', 'navy', 'origin'] }[stored];
 				if (mode) Object.assign(root.dataset, { scheme: mode[0], color: mode[1], material: mode[2] });
 				root.dataset.siteMode = mode ? stored : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+				if (scrollY > 0) root.dataset.scrolled = '';
 			})();
 		</script>
 

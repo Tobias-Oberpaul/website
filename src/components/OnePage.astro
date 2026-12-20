@@ -198,9 +198,8 @@ const route = open ? `work/${openSlug}/` : cloudOpen ? 'explore/' : '';
 		padding-block-start: 0;
 	}
 
-	/* small portrait left of the heading and the text. On wide windows it is exactly as tall as
-	   both (grid stretch); Avatar.astro then sets the width the avatar needs to never be cut, the
-	   inline-size here only holds the place until then. On narrow windows the column would be too
+	/* small portrait left of the text, with a fixed height; Avatar.astro sets the width the avatar
+	   needs to never be cut, the inline-size here only holds the place until then. On narrow windows the column would be too
 	   thin, so the portrait floats and the text flows on below it */
 	.about__intro {
 		display: flow-root;
@@ -221,10 +220,13 @@ const route = open ? `work/${openSlug}/` : cloudOpen ? 'explore/' : '';
 			gap: var(--grouped-content-elements);
 		}
 
+		/* a fixed height: stretched to the text, its width (set from the height) changed the text
+		   width, which changed the height again, and the avatar grew while the window shrank */
 		.about__intro :global(.avatar) {
+			align-self: start;
 			float: none;
 			inline-size: 9rem;
-			block-size: auto;
+			block-size: 12rem;
 			margin: 0;
 		}
 	}

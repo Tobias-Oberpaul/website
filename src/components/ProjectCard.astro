@@ -33,10 +33,12 @@ const Demo = demos[demo];
 					href={localePath(lang, `work/${slug}/`)}
 					data-project={slug}
 					aria-haspopup="dialog"
-					aria-controls={`project-${slug}`}>{title}</a
+					aria-controls={`project-${slug}`}><span class="visually-hidden">{title}</span></a
 				>
+				<!-- the visible title is plain text above the link, so it can be selected -->
+				<span class="project-card__text" aria-hidden="true">{title}</span>
 			</h3>
-			<p class="project-card__summary" data-emphasis="low">{summary}</p>
+			<p class="project-card__summary project-card__text" data-emphasis="low">{summary}</p>
 		</Fragment>
 		<Demo lang={lang} size="sm" />
 	</UiPreview>
@@ -60,6 +62,26 @@ const Demo = demos[demo];
 		// into an iframe (the companion) the card gets no more pointer events
 		card.addEventListener('pointerout', (event) => !event.relatedTarget && hide());
 		card.addEventListener('pointerdown', hide);
+
+		// title and description can be selected: after selecting, the click does not open the
+		// project; a plain click on the description opens it like the rest of the card
+		const link = card.querySelector<HTMLAnchorElement>('.project-card__link')!;
+		const selecting = () => {
+			const selection = getSelection();
+			return !!selection && !selection.isCollapsed && card.contains(selection.anchorNode);
+		};
+		card.addEventListener(
+			'click',
+			(event) => {
+				const text = (event.target as Element).closest('.project-card__text');
+				if (!text) return;
+				if (selecting()) {
+					event.preventDefault();
+					event.stopImmediatePropagation();
+				} else if (!text.closest('a')) link.click();
+			},
+			{ capture: true }
+		);
 	}
 </script>
 
@@ -122,13 +144,22 @@ const Demo = demos[demo];
 	}
 
 	.project-card__link:focus-visible::after {
-		outline: 2px solid var(--border-enabled);
+		outline: 2px solid var(--focus-color);
 		outline-offset: var(--base-size-200);
 	}
 
 	.project-card__summary {
 		margin: var(--base-size-100) 0 0;
 		color: var(--text-enabled);
+	}
+
+	/* above the stretched link, so the text can be selected; a click still opens the project */
+	.project-card__text {
+		position: relative;
+		z-index: 2;
+		user-select: text;
+		-webkit-user-drag: none;
+		cursor: pointer;
 	}
 
 	.project-card__tip {

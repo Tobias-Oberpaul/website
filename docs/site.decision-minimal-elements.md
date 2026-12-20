@@ -60,7 +60,10 @@ Observation (screenshots of the three references, 19 Dec 2026): one large statem
 
 - One width per context, no jumps: on the one-pager the projects and the about section use the full content width, the about section in two columns (portrait and text, CV) under the same small label as the projects. In a project overlay every element (text, results, preview, figures) has the width of the text column, 44rem.
 - In the about text, "digital" and "physical products" link to the Travel Assistant and the AI Companion: the claim and its proof.
-- Past the middle of the page the color mode steps on by one (light, dark, display), back above it returns; only shown, not stored.
+- Past the middle of the page the color mode steps on by one (light, dark, display), back above it returns; only shown, not stored. The colors fade in place (no view transition: its still snapshot looked like a ghost while scrolling). `?mode=light|dark|display` in the URL sets the mode for the visit without storing it; the language switch keeps it.
+- The focus ring is informational blue in every mode (`--focus-color`, global.css).
+- The top fade under the header only appears once the page is scrolled.
+- Project tiles: title and description can be selected; a plain click on them still opens the project. Text and panel share one inset (`--preview-inset`, 32 px).
 
 ## Open questions
 

@@ -767,7 +767,7 @@ const placeData = (slot: number) => points[order[slot]];
 	}
 
 	.cloud__sphere:focus-visible .cloud__item[data-front] > :is(.life-card, .stack, .event-text) {
-		outline: 2px solid var(--border-enabled);
+		outline: 2px solid var(--focus-color);
 		outline-offset: var(--base-size-200);
 		border-radius: var(--radius-300);
 	}
@@ -984,7 +984,7 @@ const placeData = (slot: number) => points[order[slot]];
 	}
 
 	.photo-card:focus-visible {
-		outline: 2px solid var(--border-enabled);
+		outline: 2px solid var(--focus-color);
 		outline-offset: var(--base-size-100);
 	}
 
@@ -1050,12 +1050,17 @@ const placeData = (slot: number) => points[order[slot]];
 		padding-block-start: var(--base-size-1000);
 		color: var(--text-enabled);
 		text-align: center;
-		opacity: 0;
+		/*
+		 * Hidden with visibility, not opacity: an invisible element with opacity 0 keeps its own
+		 * compositing layer, and inside the 3D sphere Chromium drew that layer as a grey rectangle
+		 * above the photo (always visible on stacks with one photo). Hidden, it has no layer.
+		 */
+		visibility: hidden;
 		translate: 0 -100%;
 		pointer-events: none;
 		transition:
-			opacity 0.25s,
-			translate 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+			translate 0.35s cubic-bezier(0.2, 0.8, 0.2, 1),
+			visibility 0s 0.35s;
 	}
 
 	.stack__info p,
@@ -1070,16 +1075,17 @@ const placeData = (slot: number) => points[order[slot]];
 	/* on hover already, before the click: the tooltip then only says what the click does */
 	.cloud__item:is([data-active], :has(:focus-visible)) .stack .stack__info,
 	.cloud__sphere:not([data-has-active], [data-dragging]) .cloud__item:not([data-away]) .stack:hover .stack__info {
-		opacity: 1;
+		visibility: visible;
 		translate: 0 0;
 		pointer-events: auto;
+		transition: translate 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
 	}
 
 	/* without hover (touch) the facts are always shown */
 	@media (hover: none) {
 		.stack__info {
 			position: static;
-			opacity: 1;
+			visibility: visible;
 			translate: 0;
 			pointer-events: auto;
 		}
@@ -1106,7 +1112,7 @@ const placeData = (slot: number) => points[order[slot]];
 	}
 
 	.life-card:focus-visible {
-		outline: 2px solid var(--border-enabled);
+		outline: 2px solid var(--focus-color);
 		outline-offset: var(--base-size-200);
 		border-radius: var(--radius-300);
 	}

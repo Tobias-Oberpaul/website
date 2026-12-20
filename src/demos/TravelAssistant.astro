@@ -92,15 +92,15 @@ const icons = {
 <style>
 	/* measures of the app in px at 16 px, here in em so the preview follows its size */
 	/*
-	 * Centered in the visible part of the panel: the panel starts 7 % from the left of the stage
-	 * (with header at its top) and runs past the right and bottom edge; 1.5em is its padding, about
-	 * 2.5em its window bar. So the visible content area is 93cqi - 3em wide and 100cqb - 5.5em high.
+	 * Centered in the visible part of the panel: the panel starts --preview-inset from the left of
+	 * the stage (with header at its top) and runs past the right and bottom edge; 1.5em is its
+	 * padding, about 2.5em its window bar.
 	 */
 	.travel {
 		display: grid;
 		align-content: center;
 		justify-items: center;
-		inline-size: max(18em, 93cqi - 3em);
+		inline-size: max(18em, 100cqi - var(--preview-inset) - 3em);
 		min-block-size: calc(100cqb - 5.5em);
 	}
 
@@ -133,7 +133,7 @@ const icons = {
 	}
 
 	.travel__field:has(.travel__input:focus-visible) {
-		outline: 2px solid var(--border-enabled);
+		outline: 2px solid var(--focus-color);
 		outline-offset: 2px;
 	}
 
@@ -183,7 +183,7 @@ const icons = {
 	.travel__mic:focus-visible,
 	.travel__send:focus-visible,
 	.travel__card:focus-visible {
-		outline: 2px solid var(--border-enabled);
+		outline: 2px solid var(--focus-color);
 		outline-offset: 2px;
 	}
 

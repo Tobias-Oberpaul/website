@@ -78,8 +78,13 @@ const hasHeader = Astro.slots.has('header');
 		translate: -50%;
 	}
 
+	/* the same inset above and to the left of the text, and the panel starts at the same line */
+	.ui-preview {
+		--preview-inset: var(--base-size-800);
+	}
+
 	.ui-preview__header {
-		padding: var(--base-size-600) 7% var(--base-size-500);
+		padding: var(--preview-inset) var(--preview-inset) var(--base-size-500);
 	}
 
 	/* the rest of the frame below the header; without header the panel starts 16 % down */
@@ -95,7 +100,7 @@ const hasHeader = Astro.slots.has('header');
 	.ui-preview__panel {
 		position: absolute;
 		inset-block-start: 16%;
-		inset-inline-start: 7%;
+		inset-inline-start: var(--preview-inset);
 		inline-size: max(44em, 110%);
 		/* runs past the bottom edge too: cut straight, no rounded corner visible at the bottom */
 		min-block-size: calc(100% + var(--radius-300) + 1em);

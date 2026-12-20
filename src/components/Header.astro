@@ -63,6 +63,10 @@ const modes = [
 		pointer-events: auto;
 	}
 
+	:global(:root:not([data-scrolled])) .header::after {
+		visibility: hidden;
+	}
+
 	/*
 	 * Below about 90em the window edges have no room beside the content column: the header gets
 	 * the page background, so content scrolls under it instead of through the name and buttons.

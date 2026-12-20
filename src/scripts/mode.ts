@@ -8,6 +8,9 @@
  * Scrolling past the middle of the page shows the next mode (light, dark, display, light ...),
  * scrolling back shows the chosen one again (Tobias, 19 Dec 2026). The step is only shown, not
  * stored; the switch in the header shows the mode on screen, and a click there sets that mode.
+ *
+ * ?mode=light|dark|display in the URL sets the mode for this visit, before any stored choice,
+ * so a link can carry it; it is not stored (Tobias, 19 Dec 2026).
  */
 export type Mode = 'light' | 'dark' | 'display';
 
@@ -29,8 +32,13 @@ const stored = (): Mode | null => {
 	}
 };
 
-/** the explicit choice, also when storage is blocked */
-let chosen: Mode | null = stored();
+const fromUrl = (): Mode | null => {
+	const value = new URLSearchParams(location.search).get('mode');
+	return value && value in modes ? (value as Mode) : null;
+};
+
+/** the explicit choice (URL first, then storage), also when storage is blocked */
+let chosen: Mode | null = fromUrl() ?? stored();
 
 export const current = (): Mode => chosen ?? (systemDark.matches ? 'dark' : 'light');
 
@@ -73,25 +81,45 @@ document.addEventListener('click', (event) => {
 	} catch {
 		/* storage blocked: the choice lasts for this page */
 	}
+	// a mode from the URL is replaced by the click: the address shows the new one
+	if (fromUrl()) {
+		const url = new URL(location.href);
+		url.searchParams.set('mode', mode);
+		history.replaceState(history.state, '', url);
+	}
 	apply(shown());
 	render();
 });
 
-/** the step at the middle of the page, with a short cross-fade where the browser has one */
+/*
+ * The step at the middle of the page. The colors fade in place (data-mode-fading, global.css);
+ * no view transition: its snapshot stood still while the page scrolled on, a ghost of the content.
+ */
+let fading = 0;
 const onScroll = () => {
 	const page = document.documentElement;
+	page.toggleAttribute('data-scrolled', scrollY > 0);
 	const past = scrollY + innerHeight / 2 > page.scrollHeight / 2;
 	if (past === shifted || page.scrollHeight <= innerHeight * 1.5) return;
 	shifted = past;
-	const change = () => {
-		apply(shifted || chosen ? shown() : null);
-		render();
-	};
-	const transition = (document as Document & { startViewTransition?: (update: () => void) => unknown }).startViewTransition;
-	if (transition && !matchMedia('(prefers-reduced-motion: reduce)').matches) transition.call(document, change);
-	else change();
+	if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+		page.setAttribute('data-mode-fading', '');
+		clearTimeout(fading);
+		fading = window.setTimeout(() => page.removeAttribute('data-mode-fading'), 400);
+	}
+	apply(shifted || chosen ? shown() : null);
+	render();
 };
 addEventListener('scroll', onScroll, { passive: true });
+if (fromUrl()) {
+	apply(chosen);
+	// the language switch keeps it
+	for (const link of document.querySelectorAll<HTMLAnchorElement>('a[hreflang]')) {
+		const url = new URL(link.href);
+		url.searchParams.set('mode', chosen!);
+		link.href = url.href;
+	}
+}
 onScroll();
 
 systemDark.addEventListener('change', () => {
