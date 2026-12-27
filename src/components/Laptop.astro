@@ -246,16 +246,21 @@ const { src, poster, alt } = Astro.props;
 		scene.add(pivot);
 
 		const camera = new THREE.PerspectiveCamera(28, 1, 0.1, 20);
+		// the distance at which 28° show the 2.1 high fit (the poster, aspect 2.9:2.1)
+		const DISTANCE = 2.1 / 2 / Math.tan(THREE.MathUtils.degToRad(14));
 		const target = new THREE.Vector3(0, 0, 0);
 		const resize = () => {
 			const { width, height } = figure.getBoundingClientRect();
 			if (!width || !height) return;
 			renderer.setSize(width, height, false);
 			camera.aspect = width / height;
-			// fit the laptop (about 2.9 wide and 2.1 high, room to turn with room to turn) into the box
+			// fit the laptop (about 2.9 wide and 2.1 high, room to turn) into the box. The camera stays
+			// where it is, only the angle of view grows in a narrower box: the picture is then the
+			// poster scaled down in the middle, as object-fit: contain shows it (Tobias 27 Dec 2026).
+			// A camera moving back with the box saw the laptop from higher up than the poster
 			const fitHeight = Math.max(2.1, 2.9 / camera.aspect);
-			const distance = fitHeight / 2 / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
-			camera.position.set(0, target.y + distance * 0.22, distance);
+			camera.fov = THREE.MathUtils.radToDeg(2 * Math.atan(fitHeight / 2 / DISTANCE));
+			camera.position.set(0, target.y + DISTANCE * 0.22, DISTANCE);
 			camera.lookAt(target);
 			camera.updateProjectionMatrix();
 			request();
