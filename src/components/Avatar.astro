@@ -48,7 +48,7 @@ const REST = 0.3468;
 	aria-label={label}
 	aria-hidden={label ? undefined : 'true'}
 >
-	{poster && <img class="avatar__poster" src={poster} alt="" width={portrait ? 464 : 96} height={portrait ? 1344 : 96} decoding="async" />}
+	{poster && <img class="avatar__poster" src={poster} alt="" width={portrait ? 464 : 96} height={portrait ? 1344 : 96} decoding="async" draggable="false" />}
 	<canvas class="avatar__canvas"></canvas>
 </figure>
 {
@@ -337,6 +337,13 @@ const REST = 0.3468;
 		inline-size: 100%;
 		block-size: 100%;
 		object-fit: cover;
+	}
+
+	/* the still is never dragged as an image: the drag turns the avatar, the box takes it */
+	.avatar__poster {
+		pointer-events: none;
+		-webkit-user-drag: none;
+		user-select: none;
 	}
 
 	/* the portrait canvas reaches out of the box (see the script); only the box takes the drag */

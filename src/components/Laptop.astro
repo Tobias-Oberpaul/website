@@ -29,6 +29,7 @@ const { src, poster, alt } = Astro.props;
 		alt=""
 		loading="lazy"
 		decoding="async"
+		draggable="false"
 	/>
 	<canvas class="laptop__canvas" aria-hidden="true"></canvas>
 </figure>
@@ -381,6 +382,9 @@ const { src, poster, alt } = Astro.props;
 		block-size: 100%;
 		object-fit: contain;
 		transition: opacity 0.2s 0.1s;
+		/* never dragged as an image: the drag turns the laptop, the figure takes it */
+		pointer-events: none;
+		-webkit-user-drag: none;
 	}
 
 	.laptop__canvas {
