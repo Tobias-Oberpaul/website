@@ -9,6 +9,8 @@
  * the box is as wide as the body at rest, the canvas reaches out of it for the turn
  * (Tobias 20 Dec 2026: no fade, as high as the content beside it). On phones the parent puts it
  * above the text, larger, cut at the waist with a fade (OnePage.astro). Drag turns the avatar.
+ * Until the model is ready a still of it holds the place, in the final width from the first paint
+ * on, so the text beside it does not jump (Tobias 20 Dec 2026).
  * With reduced motion the clip stands still.
  *
  * Variant "head" (the chat, Tobias 20 Dec 2026): only the head, in the square box of the parent,
@@ -25,20 +27,59 @@ interface Props {
 	poster?: string;
 	class?: string;
 }
-const { label, variant = 'portrait', poster, class: className } = Astro.props;
+const { label, variant = 'portrait', class: className } = Astro.props;
+const portrait = variant === 'portrait';
+/*
+ * Portrait: a still of the model (public/avatar-poster.webp, taken from the canvas at rest with
+ * reduced motion, transparent) shows until the model is ready, so the place is filled at once.
+ * REST: width of the box per height (the body at rest, turned towards the content), measured from
+ * the model. Take both again when the model changes.
+ */
+const poster = Astro.props.poster ?? (portrait ? withBase('avatar-poster.webp') : undefined);
+const REST = 0.3468;
 ---
 
 <figure
 	class:list={['avatar', `avatar--${variant}`, className]}
 	data-src={withBase('models/avatar.glb')}
 	data-variant={variant}
+	data-rest={portrait ? REST : undefined}
 	role={label ? 'img' : undefined}
 	aria-label={label}
 	aria-hidden={label ? undefined : 'true'}
 >
-	{poster && <img class="avatar__poster" src={poster} alt="" width="96" height="96" />}
+	{poster && <img class="avatar__poster" src={poster} alt="" width={portrait ? 464 : 96} height={portrait ? 1344 : 96} decoding="async" />}
 	<canvas class="avatar__canvas"></canvas>
 </figure>
+{
+	/*
+	 * The portrait's width before the first paint: the height the parent gives it times the width
+	 * of the body at rest per height (data-rest), at most a share of the parent. Here and not in the
+	 * module script, which runs after the first paint: the text beside it would jump. A
+	 * ResizeObserver reports after layout and before paint.
+	 */
+	portrait && (
+		<script is:inline>
+			(() => {
+				const figure = document.currentScript.previousElementSibling;
+				const rest = Number(figure.dataset.rest);
+				const fit = () => {
+					const { height } = figure.getBoundingClientRect();
+					if (!height) return;
+					// at most 40 % of the parent, so the text beside it keeps its room; above the text
+					// (phones) nothing is beside it: the parent sets --avatar-room: 1
+					const share = parseFloat(getComputedStyle(figure).getPropertyValue('--avatar-room')) || 0.4;
+					const room = (figure.parentElement ? figure.parentElement.getBoundingClientRect().width : Infinity) * share;
+					const width = `${Math.floor(Math.min(height * rest, room))}px`;
+					if (figure.style.inlineSize !== width) figure.style.inlineSize = width;
+				};
+				const observer = new ResizeObserver(fit);
+				observer.observe(figure);
+				if (figure.parentElement) observer.observe(figure.parentElement);
+			})();
+		</script>
+	)
+}
 
 <script>
 	import type { Bone, Vector3 } from 'three';
@@ -149,8 +190,9 @@ const { label, variant = 'portrait', poster, class: className } = Astro.props;
 		}
 		if (action) action.time = 0;
 		mixer.update(0);
-		const rest = Math.min(fit, (2 * restHalf * 1.02) / frameHeight);
-		let fittedWidth = '';
+		// the box width per height is set before the model loads (data-rest, the inline script below);
+		// measured here it is the same value, so the box does not move once the model is there
+		const rest = Number(figure.dataset.rest) || Math.min(fit, (2 * restHalf * 1.02) / frameHeight);
 		// head only: the camera follows the head bone, so the idle clip never moves it out of the circle
 		const headCenter = new THREE.Vector3();
 		const aimAtHead = (ease: number) => {
@@ -165,22 +207,12 @@ const { label, variant = 'portrait', poster, class: className } = Astro.props;
 			const { height } = figure.getBoundingClientRect();
 			if (!height) return;
 			if (!headOnly) {
-				// the portrait may take the height of the content beside it; its width follows the
-				// height, but at most 40 % of the parent, so the text beside it keeps its room. Above the
-				// text (phones) there is nothing beside it: the parent sets --avatar-room: 1
-				const share = parseFloat(getComputedStyle(figure).getPropertyValue('--avatar-room')) || 0.4;
-				const room = (figure.parentElement?.getBoundingClientRect().width ?? Infinity) * share;
-				const box = Math.floor(Math.min(height * rest, room));
-				const wanted = `${box}px`;
-				if (wanted !== fittedWidth) {
-					fittedWidth = wanted;
-					figure.style.inlineSize = wanted;
-					const overflow = (box * fit) / rest - box;
-					// a canvas does not stretch between two insets (it keeps its pixel size): set the width
-					canvas.style.insetInlineStart = `${-overflow / 2}px`;
-					canvas.style.inlineSize = `${box + overflow}px`;
-					return; // the observer calls again with the new width
-				}
+				// the box width is set by the inline script; the canvas reaches out of it for the turn.
+				// A canvas does not stretch between two insets (it keeps its pixel size): set the width
+				const box = figure.getBoundingClientRect().width;
+				const overflow = (box * fit) / rest - box;
+				canvas.style.insetInlineStart = `${-overflow / 2}px`;
+				canvas.style.inlineSize = `${box + overflow}px`;
 			}
 			const width = canvas.getBoundingClientRect().width;
 			renderer.setSize(width, height, false);
@@ -198,7 +230,6 @@ const { label, variant = 'portrait', poster, class: className } = Astro.props;
 		};
 		const observer = new ResizeObserver(resize);
 		observer.observe(figure);
-		if (!headOnly && figure.parentElement) observer.observe(figure.parentElement);
 		resize();
 
 		// pointer: the head looks towards it; drag turns the whole avatar
@@ -258,8 +289,8 @@ const { label, variant = 'portrait', poster, class: className } = Astro.props;
 			observer.disconnect();
 			start(figure).catch((error) => {
 				console.warn('avatar', error);
-				// the head keeps its poster, the portrait has none
-				if (figure.dataset.variant !== 'head') figure.hidden = true;
+				// the poster stays; without one the figure goes
+				if (!figure.querySelector('.avatar__poster')) figure.hidden = true;
 			});
 		}, { rootMargin: '200px' });
 		observer.observe(figure);
@@ -281,13 +312,21 @@ const { label, variant = 'portrait', poster, class: className } = Astro.props;
 		opacity: 1;
 	}
 
-	/* head: visible from the start through its poster; the model fades in over it */
+	/* with a poster: visible from the start; the model fades in over it */
+	.avatar:has(.avatar__poster) {
+		opacity: 1;
+	}
+
 	.avatar--head {
 		position: relative;
 		aspect-ratio: 1;
 		overflow: hidden;
 		cursor: default;
-		opacity: 1;
+	}
+
+	/* the still in the box, whole: it has the proportions of the box (REST) */
+	.avatar--portrait .avatar__poster {
+		object-fit: contain;
 	}
 
 	/* out of the flow: the canvas size (set by the renderer) never sizes the box, the parent does */
@@ -305,16 +344,16 @@ const { label, variant = 'portrait', poster, class: className } = Astro.props;
 		pointer-events: none;
 	}
 
-	.avatar--head .avatar__canvas {
+	.avatar:has(.avatar__poster) .avatar__canvas {
 		opacity: 0;
 		transition: opacity 0.6s;
 	}
 
-	.avatar--head[data-ready] .avatar__canvas {
+	.avatar[data-ready] .avatar__canvas {
 		opacity: 1;
 	}
 
-	.avatar--head[data-ready] .avatar__poster {
+	.avatar[data-ready] .avatar__poster {
 		opacity: 0;
 		transition: opacity 0.6s;
 	}
